@@ -1,0 +1,10 @@
+# Series: posts order = order inside the series. slug = file name without the date and .md.
+# When a new part is written, add its slug at its place in the series' posts list.
+# group: Series page group (_data/series_groups.yml). Without it, the series goes under "own".
+- id: iceberg
+  title: "Apache Iceberg"
+  posts:
+    - iceberg-overview
+    - iceberg-keywords
+    - iceberg-mechanism
+    - iceberg-features

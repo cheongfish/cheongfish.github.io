@@ -1,6 +1,6 @@
 # Site settings. Restart `jekyll serve` after editing this file.
 theme: minimal-mistakes-jekyll
-minimal_mistakes_skin: default # air, aqua, contrast, dark, dirt, neon, mint, plum, sunrise
+minimal_mistakes_skin: dirt # air, aqua, contrast, dark, dirt, neon, mint, plum, sunrise, default
 
 locale: ko-KR
 title: cheongfish
@@ -10,6 +10,7 @@ baseurl: ""
 repository: "cheongfish/cheongfish.github.io"
 timezone: Asia/Seoul
 search: true
+search_full_content: true
 
 author:
   name: cheongfish
@@ -27,7 +28,7 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
 
-permalink: /:categories/:title/
+permalink: /:title/
 paginate: 10
 paginate_path: /page:num/
 
@@ -38,6 +39,7 @@ plugins:
   - jekyll-paginate
   - jekyll-gist
   - jekyll-include-cache
+  - jekyll-redirect-from
 
 include:
   - _pages
@@ -55,6 +57,7 @@ exclude:
   - Gemfile.lock
   - vendor
   - .claude
+  - THEME-LICENSE
 
 category_archive:
   type: liquid
@@ -64,11 +67,6 @@ tag_archive:
   path: /tags/
 
 defaults:
-  # `wide` drops the empty right-sidebar column the theme reserves (200-300px).
-  - scope:
-      path: ""
-    values:
-      classes: wide
   - scope:
       path: ""
       type: posts
@@ -76,8 +74,9 @@ defaults:
       layout: single
       author_profile: true
       read_time: true
-      share: false
-      related: true
+      share: true
+      related: false
+      use_math: true
       toc: true
       toc_sticky: true
   - scope:

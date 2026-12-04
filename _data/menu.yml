@@ -1,0 +1,21 @@
+# Topic menu (topic -> sub-menus) and post natures.
+# A post's `categories` holds one or more sub-menu ids and exactly one nature id.
+#   e.g. categories: [data-lakehouse, concept]
+# Sub-menu order = display order. Sub-menus with no posts are not drawn.
+# Each topic with nav: true needs a page in _pages/ (layout: topic) and an entry in navigation.yml.
+topics:
+  - id: Data
+    title: Data
+    url: /categories/Data/
+    nav: true
+    groups:
+      - subs:
+          - { id: data-lakehouse, title: Lakehouse }
+
+# Display order = order below.
+natures:
+  - { id: troubleshooting, title: 트러블슈팅 }
+  - { id: dev-log, title: 개발 기록 }
+  - { id: concept, title: 개념 }
+  - { id: study, title: 스터디 }
+  - { id: retrospective, title: 회고 }

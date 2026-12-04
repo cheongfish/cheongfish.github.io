@@ -10,6 +10,7 @@ group :jekyll_plugins do
   gem "jekyll-paginate"
   gem "jekyll-gist"
   gem "jekyll-include-cache"
+  gem "jekyll-redirect-from"
 end
 
 gem "webrick" # `jekyll serve` on Ruby 3+

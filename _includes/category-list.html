@@ -1,0 +1,21 @@
+{%- comment -%} 글 footer 분류: 하위 메뉴는 "주제 › 하위 메뉴" 링크(주제 페이지 앵커), 성격은 라벨. 정의: _data/menu.yml {%- endcomment -%}
+{%- if page.categories and page.categories.size > 0 -%}
+<p class="page__taxonomy">
+  <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 분류: </strong>
+  <span itemprop="keywords">
+  {%- for cl_c in page.categories -%}
+    {%- for cl_t in site.data.menu.topics -%}{%- for cl_g in cl_t.groups -%}{%- for cl_sub in cl_g.subs -%}
+      {%- if cl_sub.id == cl_c -%}
+    <a href="{{ cl_t.url | relative_url }}#{{ cl_sub.id }}" class="page__taxonomy-item" rel="tag">{% if cl_t.title != cl_sub.title %}{{ cl_t.title }} › {% endif %}{{ cl_sub.title }}</a>
+      {%- endif -%}
+    {%- endfor -%}{%- endfor -%}{%- endfor -%}
+  {%- endfor -%}
+  {%- for cl_c in page.categories -%}
+    {%- assign cl_n = site.data.menu.natures | where: "id", cl_c | first -%}
+    {%- if cl_n -%}
+    <span class="page__taxonomy-item page__nature">{{ cl_n.title }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+  </span>
+</p>
+{%- endif -%}

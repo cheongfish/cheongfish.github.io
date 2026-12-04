@@ -1,13 +1,12 @@
 ---
 title: "[Iceberg] Overview"
 date: 2024-12-02 17:41:42 +0900
-categories: [data-engineering]
+categories: [data-lakehouse, concept]
 tags: [iceberg]
-series: Iceberg
+redirect_from:
+  - /data-engineering/iceberg-overview/
 excerpt: "Iceberg가 무엇이고 왜 등장했는지 정리한 글"
 ---
-
-{% include series.html %}
 
 최근에 업무 하면서 Iceberg에 대해 공부해볼 기회가 생겨, 발표했던 자료를 토대로 기록을 남기려고 한다.
 이번 글에선 Iceberg가 무엇이고 어떤 배경에서 등장했는지 적었다.

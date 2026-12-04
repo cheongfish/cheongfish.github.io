@@ -1,13 +1,12 @@
 ---
 title: "[Iceberg] Features"
 date: 2024-12-04 18:13:25 +0900
-categories: [data-engineering]
+categories: [data-lakehouse, concept]
 tags: [iceberg]
-series: Iceberg
+redirect_from:
+  - /data-engineering/iceberg-features/
 excerpt: "Iceberg의 특징을 간단하게 적은 글"
 ---
-
-{% include series.html %}
 
 이번 글에선 왜 Iceberg가 많은 관심을 받고, 현대의 Data Lakehouse를 구축할 때 많이 사용되는지 알아보려고 한다.
 

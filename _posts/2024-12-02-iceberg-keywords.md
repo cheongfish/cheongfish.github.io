@@ -1,13 +1,12 @@
 ---
 title: "[Iceberg] Keywords"
 date: 2024-12-02 18:28:13 +0900
-categories: [data-engineering]
+categories: [data-lakehouse, concept]
 tags: [iceberg]
-series: Iceberg
+redirect_from:
+  - /data-engineering/iceberg-keywords/
 excerpt: "Iceberg의 동작원리를 이해하기 위한 핵심 단어에 대한 설명을 적은 글"
 ---
-
-{% include series.html %}
 
 이번 글에선 Iceberg를 이해하기 위한 핵심 단어들을 설명할 것이다.
 중요한 단어들이 더 많지만, 원리를 이해하는 데는 이 단어들만 알아도 큰 무리가 없기 때문에 정말 중요하다고 생각되는 개념만 선별해서 적었다.

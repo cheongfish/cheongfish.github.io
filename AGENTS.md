@@ -10,24 +10,25 @@ Deploy surface: pushing `main` is production. `.github/workflows/pages.yml` buil
 
 The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and deployment). While it still says "Deploy from a branch", GitHub serves `main` as-is and the workflow's deploy job fails.
 
-- Theme: `minimal-mistakes-jekyll` 4.28 as a gem (`theme:` in `_config.yml`), Jekyll 4.4. To override a theme file, copy it from the gem (`bundle info --path minimal-mistakes-jekyll`) to the same path here.
+- Theme: Minimal Mistakes, `dirt` skin, Jekyll 4.4. The layout is ported from [sirzzang/sirzzang.github.io](https://github.com/sirzzang/sirzzang.github.io): its full copy of the theme in `_layouts/`, `_includes/`, `_sass/`, `assets/js/` and `assets/css/main.scss` overrides the `minimal-mistakes-jekyll` gem, which is kept only as the fallback. Edit those local files, not the gem. `THEME-LICENSE` is the theme's MIT license; keep it. The port left out that site's ads, analytics, favicons and content.
 - Site language: Korean. Multilingual posts: TODO
 
 ## Repository Map
 
 - `.github/workflows/pages.yml` - build (Ruby 3.3, `bundle exec jekyll build`) and Pages deploy.
-- `_config.yml` - site settings: locale `ko-KR`, timezone `Asia/Seoul`, permalink `/:categories/:title/`, post defaults (`layout: single`, TOC, read time). `description` and `author.bio` are TODO. `jekyll serve` does not reload this file; restart it.
+- `_config.yml` - site settings: locale `ko-KR`, timezone `Asia/Seoul`, permalink `/:title/` (old `/data-engineering/...` URLs redirect through `redirect_from`), post defaults (`layout: single`, TOC, read time). `description` and `author.bio` are TODO. `jekyll serve` does not reload this file; restart it.
 - `_data/navigation.yml` - header menu.
-- `index.html` - home page (`layout: home`, paginated 10 per page).
-- `_pages/` - non-post pages: category, tag and year archives, and `404.md`.
+- `index.html` - home page (`layout: home`): a topic map built from `_data/menu.yml`, then recent updates (a series counts as one row).
+- `_data/menu.yml` - topics and their sub-menus, plus post natures. Each topic with `nav: true` needs a `_pages/<Topic>.md` (`layout: topic`) and an entry in `_data/navigation.yml`.
+- `_data/series.yml`, `_data/series_groups.yml` - series and the order of their parts (by post slug), shown at `/series/` and as the series line under each post title.
+- `_data/backlinks.yml` - "posts that link here" per URL; empty for now.
+- `_pages/` - non-post pages: topic pages (`Data.md`), `Series.md`, All Posts (`category-archive.md`, `/categories/`), tags, `404.md`.
 - `_portfolio/` - portfolio collection, listed at `/portfolio/` (`_pages/portfolio-archive.md`, grid, sorted by `order`). `example-project.md` is an unpublished template: copy it to a new file and drop `published: false`.
 - `_pages/resume.md` - resume at `/resume/`. Unpublished until filled in; then also uncomment its entry in `_data/navigation.yml`.
 - `Gemfile` / `Gemfile.lock` - Jekyll, theme and plugin versions. Because the site builds in Actions, plugins are not limited to the GitHub Pages allow-list. Commit `Gemfile.lock` so CI and local builds use the same gems.
 - `_posts/` - published posts.
 - `_drafts/` - unpublished drafts; not built in production.
-- `assets/css/main.scss` - theme Sass entry; overrides theme variables before the import (`$max-width: 1440px`). Every page also gets `classes: wide` from `_config.yml` defaults, which drops the theme's empty right-sidebar column; keep both when restyling layout width.
-- `_includes/series.html` - series table of contents. Posts with the same `series:` frontmatter value are listed by date; put `{% include series.html %}` at the top of each post in the series instead of hand-written links.
-- `_layouts/`, `_sass/` - theme overrides; none yet.
+- `assets/css/main.scss` - theme Sass entry plus the ported site styles (topic map, series, links, Nanum Gothic).
 - `assets/images/` - post images (create on first use), referenced as `/assets/images/...`.
 - `.claude/skills/humanize-ko/` - Korean prose review skill used before publishing (see Korean Prose Review).
 - `README.md` - repository intro.
@@ -45,9 +46,10 @@ bundle exec jekyll build            # same build CI runs (CI also sets JEKYLL_EN
 
 - Posts are named `_posts/YYYY-MM-DD-{slug}.md`; the slug is lowercase English words joined by hyphens.
 - Posts are written in Korean.
-- Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. Use `categories` (one per post; it becomes the URL prefix) and `tags`. Optional: `excerpt`, `toc: false`, `header` images.
-- Preserve existing frontmatter: do not drop or rename keys. `date` sets publishing order and the URL; do not change it unless asked.
+- Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. `categories` holds one or more sub-menu ids from `_data/menu.yml` and exactly one nature id (e.g. `[data-lakehouse, concept]`); a post whose sub-menu id is not in `menu.yml` shows up in no topic. Add a new sub-menu or topic to `menu.yml` first (ask the maintainer before inventing a topic). Categories do not affect the URL. Also use `tags`. Optional: `excerpt`, `toc: false`, `header` images.
+- Preserve existing frontmatter: do not drop or rename keys. `date` sets publishing order; do not change it unless asked. The URL is `/{slug}/`, so a renamed file needs `redirect_from` with its old URL.
 - Preserve the author's voice: do not turn casual Korean into formal prose, do not add emoji, and do not append summaries or closing remarks nobody asked for.
+- A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - A new post you are asked to draft goes in `_drafts/` (no date in the file name) until the maintainer asks to publish it.
 
 ## Korean Prose Review
@@ -77,7 +79,7 @@ When: whenever Korean prose is added or changed, before the change is committed 
 
 - Content or layout changes: `bundle exec jekyll build` must finish without errors. The theme's Sass prints many deprecation warnings; they are expected and not errors.
 - Visible changes: open the affected page with `bundle exec jekyll serve` and check it at a mobile width (~390px) and a desktop width.
-- Frontmatter changes: confirm the post appears where expected (home list, categories/tags, `feed.xml`).
+- Frontmatter changes: confirm the post appears where expected (home topic map and recent updates, its topic page, `/series/`, tags, `feed.xml`).
 - Workflow changes: check action versions, `permissions`, and that pull requests still build without deploying. After a push to `main`, confirm the run succeeded with `gh run list --workflow pages.yml`.
 
 ## GitHub Operations

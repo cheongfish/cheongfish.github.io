@@ -1,12 +1,427 @@
 ---
 # Only the main Sass file needs front matter (the dashes are enough)
-search: false
 ---
 
 @charset "utf-8";
 
-// Site overrides of theme variables; they must come before the theme import.
-$max-width: 1440px; // theme default 1280px
-
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
+@import url('https://fonts.googleapis.com/css?family=Nanum+Gothic');
+
+.page__content details {
+  margin-bottom: 1.75em; /* 접은 블록 아래 본문과 간격 */
+}
+
+/*
+   출처 캡션(<center><sup>...) 아래 여백
+   `<center><sup>출처: ...</sup></center>` 캡션 패턴은 raw HTML 블록이라
+   기본 margin이 없어 바로 다음 문단과 붙어 보인다. 문단 하단 여백과
+   동일한 폭으로 캡션 아래에도 여백을 준다.
+   ========================================================================== */
+
+.page__content center {
+  margin-bottom: 1.75em;
+}
+
+/*
+   본문 링크 가시성
+   dirt 스킨은 링크색이 본문 글자색과 동일하고 밑줄도 없어 링크가 일반
+   텍스트와 구분되지 않는다. 본문 링크는 글자색(검정)을 유지한 채 밑줄만
+   그어 클릭 가능함을 드러낸다. TOC(.toc)는 page__content 안에 있으므로
+   규칙에서 명시적으로 제외해 원래 스타일을 유지한다.
+   ========================================================================== */
+
+.page__content a:not(.btn):not(.no-link-style):not(.toc a) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+
+  // 모든 상태에서 본문 글자색(검정)을 유지
+  &,
+  &:hover,
+  &:visited {
+    color: inherit;
+  }
+
+  // 이미지를 감싼 링크는 밑줄 제외
+  &:has(img) {
+    text-decoration: none;
+  }
+}
+
+/*
+   검색 오버레이 가독성
+   테마 기본값은 결과 항목 폭이 large 75% / x-large 50%로 좁고, 전역 form
+   패딩(1em) 때문에 검색 input이 결과 리스트보다 오른쪽에서 시작해 좌측
+   라인이 어긋난다. 결과 영역을 넓히고 input과 결과의 좌측을 정렬한다.
+   ========================================================================== */
+
+/*
+   mermaid 다이어그램 중앙 정렬
+   mermaid.run()이 pre.mermaid 안에 svg를 삽입하는데, svg width가 auto라
+   text-align만으로는 정렬되지 않는다. flex로 자식 svg를 가운데 배치한다.
+   ========================================================================== */
+
+pre.mermaid {
+  display: flex;
+  justify-content: center;
+}
+
+.search-content {
+  // 전역 form 좌우 패딩 제거 → input 좌측 라인을 결과 리스트와 정렬
+  .search-content__form {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .archive__item {
+    @include breakpoint($large) {
+      width: 100%;
+    }
+
+    @include breakpoint($x-large) {
+      width: 75%;
+    }
+  }
+}
+
+/*
+   메뉴 개편: 주제 페이지(_layouts/topic*.html), 홈(_layouts/home.html), 시리즈(_layouts/series.html), 글 위치 줄(_includes/post-context.html)
+   글자 크기 2단 (테마와 같은 체계, html 16px 기준)
+     - 내용(글 제목 행·시리즈 제목·홈 하위 메뉴 이름): $type-size-5 (16px)
+     - 메타·내비(날짜·글 수·성격 라벨·묶음 이름·칩·왼쪽 하위 메뉴): $type-size-6 (12px)
+     13~15px 는 쓰지 않는다. 테마에 없는 크기다
+   em 은 부모 크기에 곱해진다. 크기는 한 단계에만 건다
+   ========================================================================== */
+
+$menu-meta-color: mix(#000, $muted-text-color, 25%); // #6a6862: dirt muted 와 같은 따뜻한 회색, 배경 대비 5.0:1
+$menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__taxonomy-item 테두리와 같은 값
+
+/* 주제 페이지 하위 메뉴: 글 페이지의 오른쪽 목차 상자(.toc)를 그대로 쓴다 */
+
+.topic__toc-group {
+  display: block;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid $border-color;
+  color: $muted-text-color;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.topic__toc .topic__count {
+  font-size: 1em;
+}
+
+// 묶음(플랫폼 기반 등) 아래 목록: 불릿·브라우저 기본 들여쓰기 없이 테마 목차의 하위 항목처럼
+.topic__toc .toc__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// 지금 보는 구역(해시가 없으면 "전체")을 글 페이지 목차의 현재 항목(.active)과 같은 모양으로 강조한다
+.topic__toc a[aria-current] {
+  @include yiq-contrasted($active-color);
+}
+
+/* 글 수·성격 라벨 */
+
+.topic__count,
+.topic__nature-count,
+.topic__series-count {
+  color: $menu-meta-color;
+  font-size: $type-size-6;
+  font-weight: normal;
+}
+
+/* 하위 메뉴 구역 */
+
+// #<하위 메뉴 id> 로 들어오면 그 구역만 보인다. 해시가 없으면 전부
+.topic__subs:has(.topic__sub:target) .topic__sub:not(:target) {
+  display: none;
+}
+
+.topic__sub {
+  margin-bottom: 2.5em;
+  scroll-margin-top: 4em;
+}
+
+.topic__sub-title {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid $border-color;
+}
+
+.topic__group-label {
+  // 크기는 제목과 같게. 접두어라는 것은 색·굵기로만 보인다
+  color: $menu-meta-color;
+  font-weight: normal;
+}
+
+.topic__nature-title {
+  margin: 2em 0 0.5em;
+  color: $menu-meta-color;
+  font-size: $type-size-6; // 테마 TOC·태그 색인과 같은 12px 굵은 라벨
+
+  .topic__nature-count {
+    font-size: 1em;
+  }
+}
+
+/* 글 행 (주제 페이지·홈 최근 업데이트) */
+
+.topic__list,
+.home__recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: $type-size-5;
+
+  // 펼친 시리즈의 편 목록: 왼쪽 선으로 묶음을 보인다
+  ul {
+    margin: 0.2em 0 0.4em 0.3em;
+    padding: 0 0 0 1em;
+    border-left: 2px solid $border-color;
+    list-style: none;
+  }
+}
+
+.topic__row,
+.topic__series-item,
+.home__recent-row {
+  margin: 0;
+  padding: 0.2em 0; // 줄 간격 약 30px: 모바일에서 링크 사이 24px 간격 기준을 넘는다
+}
+
+// 긴 제목이 날짜 아래가 아니라 제목 시작 위치에 맞춰 줄바꿈된다
+.topic__row,
+.home__recent-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.topic__row a:hover,
+.home__recent a:hover,
+.series__posts a:hover {
+  text-decoration: underline;
+}
+
+.topic__date {
+  flex: none;
+  margin-right: 0.8em;
+  color: $menu-meta-color;
+  font-size: $type-size-6;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic__series-title,
+.home__recent-series,
+.series__title {
+  font-weight: bold;
+}
+
+/* 접힌 시리즈 줄: 기본 ▶ 대신 "N편" 칩 + 셰브런 */
+
+.topic__series > summary,
+.series__item > summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-color;
+    outline-offset: 2px;
+  }
+
+  .topic__series-count {
+    display: inline-block;
+    margin-left: 0.4em;
+    padding: 0 0.5em;
+    border: 1px solid $menu-chip-border;
+    border-radius: $border-radius; // 4px: 테마 태그·TOC·버튼과 같은 모서리
+    line-height: 1.6;
+    white-space: nowrap;
+    transition: background-color 0.2s ease-in-out;
+
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 0.4em;
+      height: 0.4em;
+      margin: 0 0 0.2em 0.45em;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg); // 아래를 향한 셰브런 = 펼칠 수 있음
+      transition: transform 0.2s ease-in-out;
+    }
+  }
+
+  &:hover .topic__series-count {
+    background-color: $border-color;
+    color: $dark-gray;
+  }
+}
+
+.topic__series[open] > summary .topic__series-count,
+.series__item[open] > summary .topic__series-count {
+  border-color: $border-color;
+  background-color: $border-color;
+  color: $text-color;
+
+  &::after {
+    margin-bottom: -0.05em;
+    transform: rotate(-135deg); // 위를 향한 셰브런 = 접을 수 있음
+  }
+}
+
+.topic__series-more {
+  font-size: $type-size-6;
+
+  a {
+    color: $menu-meta-color;
+  }
+}
+
+/* 홈: 주제 하나가 한 줄(왼쪽 주제, 오른쪽 하위 메뉴가 문장처럼 흐름) */
+
+.home__map {
+  margin-bottom: 2.5em;
+  border-bottom: 1px solid $border-color;
+}
+
+.home__row {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: 1.5em;
+  align-items: baseline; // 주제명과 첫 줄 하위 메뉴의 글자 밑선을 맞춘다
+  padding: 0.75em 0;
+  border-top: 1px solid $border-color;
+
+  @include breakpoint(max-width $medium) {
+    grid-template-columns: 1fr;
+    gap: 0.3em;
+  }
+}
+
+.home__topic-title {
+  display: block;
+  font-weight: bold;
+  font-size: $type-size-4;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.home__subs {
+  p {
+    margin: 0 0 0.25em;
+    line-height: 1.5; // 테마 본문과 같은 줄 간격
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  a {
+    margin-right: 1.35em;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.home__n {
+  margin-left: 0.3em;
+  color: $menu-meta-color;
+  font-size: $type-size-6; // 위첨자 대신 테마 글 수처럼 밑선에 둔다
+}
+
+.home__grp {
+  display: inline-block;
+  margin-right: 1em;
+  white-space: nowrap;
+  color: $menu-meta-color;
+  font-size: $type-size-6;
+
+  @include breakpoint(max-width $medium) {
+    display: block;
+  }
+}
+
+/* 시리즈 */
+
+.series__group {
+  margin-bottom: 2.5em;
+}
+
+.series__group-title {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid $border-color;
+}
+
+.series__item {
+  padding: 0.5em 0;
+  border-bottom: 1px solid $border-color;
+}
+
+.series__range,
+.series__topics {
+  margin-left: 0.5em;
+  color: $menu-meta-color;
+  font-size: $type-size-6;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; // 날짜 범위가 "2026-" 에서 끊기지 않게
+}
+
+.series__posts {
+  margin: 0.4em 0 0.2em 0.3em;
+  padding-left: 2em;
+  border-left: 2px solid $border-color; // 주제 페이지의 펼친 편 목록과 같은 묶음 표시
+}
+
+/* 글 페이지: 제목 아래 위치(분류)·시리즈 줄 */
+
+.page__context,
+.page__series {
+  margin: 0.25em 0 0;
+  color: $menu-meta-color;
+  font-size: $type-size-6;
+
+  a {
+    color: inherit;
+  }
+}
+
+.page__context-sep,
+.page__series-sep {
+  margin: 0 0.4em;
+}
+
+/* 포스트의 위치·시리즈 안내와 본문 첫 문단 사이 간격 */
+.page__inner-wrap > header:has(.page__context) + .page__content {
+  margin-top: 1em;
+}
+
+.page__nature {
+  color: $menu-meta-color;
+}
+
+/*
+   상단 사이트 제목: 아래 프로필 칸(#main)과 왼쪽 시작선을 맞춘다
+   - 테마의 .greedy-nav a { margin: 0 1rem } 이 제목 링크에도 걸린다
+   - 상단 바 좌우 여백(1.5~2rem)이 본문 #main(1rem)보다 넓다
+   ========================================================================== */
+
+.greedy-nav .site-title {
+  margin-left: 0;
+}
+
+.masthead__inner-wrap {
+  padding-left: 1rem; // #main 과 같은 값. 이 요소는 font-size 1.25em 이라 em 대신 rem
+  padding-right: 1rem;
+}

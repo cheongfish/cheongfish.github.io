@@ -1,13 +1,12 @@
 ---
 title: "[Iceberg] Mechanism"
 date: 2024-12-04 08:45:56 +0900
-categories: [data-engineering]
+categories: [data-lakehouse, concept]
 tags: [iceberg]
-series: Iceberg
+redirect_from:
+  - /data-engineering/iceberg-mechanism/
 excerpt: "Iceberg에서 Select쿼리를 질의하면 어떤 원리로 동작하는지 적은 글"
 ---
-
-{% include series.html %}
 
 이번 글에선 Iceberg의 작동 원리를 설명할 것이다.
 Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저 보고 오는 것을 추천한다.
