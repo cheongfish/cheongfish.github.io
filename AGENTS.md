@@ -18,7 +18,7 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - `.github/workflows/pages.yml` - build (Ruby 3.3, `bundle exec jekyll build`) and Pages deploy.
 - `_config.yml` - site settings: locale `ko-KR`, timezone `Asia/Seoul`, permalink `/:title/` (old `/data-engineering/...` URLs redirect through `redirect_from`), post defaults (`layout: single`, TOC, read time). `description` and `author.bio` are TODO. `jekyll serve` does not reload this file; restart it.
 - `_data/navigation.yml` - header menu.
-- `index.html` - home page (`layout: home`): a topic map built from `_data/menu.yml`, then recent updates (a series counts as one row).
+- `index.html` - home page (`layout: home`): the 12 latest posts as cards (thumbnail = `header.teaser`, else the first image in the post, else a block with the sub-menu name; series badge; excerpt). The topic map (`_includes/topic-map.html`) is on All Posts (`/categories/`).
 - `_data/menu.yml` - topics and their sub-menus, plus post natures. Each topic with `nav: true` is drawn on the home topic map and needs a `_pages/<Topic>.md` (`layout: topic`). Topics are not in the header menu: their series are grouped under the topic on `/series/`, so give each topic a group in `_data/series_groups.yml` and set `group:` on its series.
 - `_data/series.yml`, `_data/series_groups.yml` - series and the order of their parts (by post slug), shown at `/series/` and as the series line under each post title.
 - `_data/backlinks.yml` - "posts that link here" per URL; empty for now.

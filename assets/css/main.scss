@@ -525,3 +525,108 @@ $menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__t
 .toc .active a {
   @include yiq-contrasted($accent-color);
 }
+
+/*
+   홈 카드 (cheongfish, _layouts/home.html)
+   화면 폭에 따라 1~3열. 썸네일 칸은 16:9 이고, 이미지는 자르지 않고 칸 안에 맞춘다
+   (본문 첫 이미지가 가로로 긴 캡처인 경우가 많아서 cover 로 자르면 글자가 잘린다)
+   ========================================================================== */
+
+.post-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+}
+
+.post-card {
+  overflow: hidden;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  background: #fff;
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba($accent-color, 0.15);
+  }
+}
+
+.post-card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:visited {
+    color: inherit;
+  }
+}
+
+.post-card__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid $border-color;
+  background: $sky-color;
+
+  img {
+    width: 100%;
+    height: 100%;
+    padding: 0.5rem;
+    object-fit: contain;
+  }
+}
+
+.post-card__placeholder {
+  color: darken($accent-color, 10%);
+  font-size: $type-size-4;
+  font-weight: bold;
+}
+
+.post-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.9rem 1rem 1rem;
+  font-size: 14px;
+}
+
+.post-card__series {
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: $sky-color;
+  color: darken($accent-color, 10%);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.post-card__title {
+  margin: 0 0 0.4rem;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.post-card__excerpt {
+  margin: 0 0 0.75rem;
+  color: $muted-text-color;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.post-card__meta {
+  margin: auto 0 0;
+  color: $muted-text-color;
+  font-size: 12px;
+}
+
+.post-cards__more {
+  text-align: right;
+  font-size: 14px;
+}

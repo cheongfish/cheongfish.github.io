@@ -1,0 +1,30 @@
+{%- comment -%} 주제 지도(_data/menu.yml): 주제 한 줄에 하위 메뉴와 글 수. All Posts 페이지 위쪽에 쓴다 {%- endcomment -%}
+<div class="home__map">
+{%- for t in site.data.menu.topics -%}
+  {%- if t.nav -%}
+    {%- assign tp = "" | split: "" -%}
+    {%- for g in t.groups -%}{%- for sub in g.subs -%}
+      {%- if site.categories[sub.id] -%}{%- assign tp = tp | concat: site.categories[sub.id] -%}{%- endif -%}
+    {%- endfor -%}{%- endfor -%}
+    {%- assign tp = tp | uniq -%}
+    {%- if tp.size > 0 -%}
+  <div class="home__row">
+    <div class="home__topic"><a class="home__topic-title" href="{{ t.url | relative_url }}">{{ t.title }}</a></div>
+    <div class="home__subs">
+      {%- for g in t.groups -%}
+        {%- capture hm_items -%}
+          {%- for sub in g.subs -%}
+            {%- assign n = site.categories[sub.id].size | default: 0 -%}
+            {%- if n > 0 -%}<a href="{{ t.url | relative_url }}#{{ sub.id }}">{{ sub.title }}<span class="home__n">{{ n }}</span></a>{%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if hm_items != "" -%}
+      <p>{% if g.title %}<span class="home__grp">{{ g.title }}</span>{% endif %}{{ hm_items }}</p>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+</div>

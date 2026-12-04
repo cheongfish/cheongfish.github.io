@@ -4,36 +4,44 @@ layout: archive
 
 {{ content }}
 
-{%- comment -%} 홈: 주제 지도(_data/menu.yml) + 최근 업데이트 {%- endcomment -%}
-<div class="home__map">
-{%- for t in site.data.menu.topics -%}
-  {%- if t.nav -%}
-    {%- assign tp = "" | split: "" -%}
-    {%- for g in t.groups -%}{%- for sub in g.subs -%}
-      {%- if site.categories[sub.id] -%}{%- assign tp = tp | concat: site.categories[sub.id] -%}{%- endif -%}
-    {%- endfor -%}{%- endfor -%}
-    {%- assign tp = tp | uniq -%}
-    {%- if tp.size > 0 -%}
-  <div class="home__row">
-    <div class="home__topic"><a class="home__topic-title" href="{{ t.url | relative_url }}">{{ t.title }}</a></div>
-    <div class="home__subs">
-      {%- for g in t.groups -%}
-        {%- capture hm_items -%}
-          {%- for sub in g.subs -%}
-            {%- assign n = site.categories[sub.id].size | default: 0 -%}
-            {%- if n > 0 -%}<a href="{{ t.url | relative_url }}#{{ sub.id }}">{{ sub.title }}<span class="home__n">{{ n }}</span></a>{%- endif -%}
-          {%- endfor -%}
-        {%- endcapture -%}
-        {%- if hm_items != "" -%}
-      <p>{% if g.title %}<span class="home__grp">{{ g.title }}</span>{% endif %}{{ hm_items }}</p>
+{%- comment -%}
+  홈 (cheongfish): 최근 글을 카드로 보여 준다.
+  썸네일 = front matter header.teaser, 없으면 본문 첫 이미지, 그것도 없으면 하위 메뉴 이름을 쓴 색 블록.
+  주제 지도는 All Posts 페이지(_pages/category-archive.md, _includes/topic-map.html)로 옮겼다.
+{%- endcomment -%}
+<div class="post-cards">
+{%- for post in site.posts limit: 12 -%}
+  {%- include series-lookup.html slug=post.slug -%}
+  {%- assign pc_thumb = post.header.teaser -%}
+  {%- unless pc_thumb -%}
+    {%- assign pc_parts = post.content | split: '<img src="' -%}
+    {%- if pc_parts.size > 1 -%}{%- assign pc_thumb = pc_parts[1] | split: '"' | first -%}{%- endif -%}
+  {%- endunless -%}
+  {%- assign pc_sub = nil -%}
+  {%- for pc_c in post.categories -%}{%- for pc_t in site.data.menu.topics -%}{%- for pc_g in pc_t.groups -%}{%- for pc_s in pc_g.subs -%}
+    {%- if pc_s.id == pc_c and pc_sub == nil -%}{%- assign pc_sub = pc_s.title -%}{%- endif -%}
+  {%- endfor -%}{%- endfor -%}{%- endfor -%}{%- endfor -%}
+  <article class="post-card">
+    <a class="post-card__link" href="{{ post.url | relative_url }}">
+      <div class="post-card__thumb">
+        {%- if pc_thumb -%}
+        <img src="{{ pc_thumb | relative_url }}" alt="" loading="lazy">
+        {%- else -%}
+        <span class="post-card__placeholder">{{ pc_sub | default: site.title }}</span>
         {%- endif -%}
-      {%- endfor -%}
-    </div>
-  </div>
-    {%- endif -%}
-  {%- endif -%}
+      </div>
+      <div class="post-card__body">
+        {%- if series_hit %}<span class="post-card__series">{{ series_hit.title }}</span>{% endif %}
+        <h2 class="post-card__title">{{ post.title | escape }}</h2>
+        {%- assign pc_excerpt = post.excerpt | strip_html | strip | truncate: 110 -%}
+        {%- if pc_excerpt != "" %}<p class="post-card__excerpt">{{ pc_excerpt }}</p>{% endif %}
+        <p class="post-card__meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>{% if pc_sub %} · {{ pc_sub }}{% endif %}</p>
+      </div>
+    </a>
+  </article>
 {%- endfor -%}
 </div>
 
-<h3 class="archive__subtitle">최근 업데이트</h3>
-{% include recent-updates.html %}
+{%- if site.posts.size > 12 %}
+<p class="post-cards__more"><a href="{{ '/categories/' | relative_url }}">전체 글 보기 →</a></p>
+{%- endif %}
