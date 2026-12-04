@@ -1,2 +1,3 @@
 # Series page groups. Display order = order below.
+- { id: data, title: Data }
 - { id: own, title: 개인 연재 }

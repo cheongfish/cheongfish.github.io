@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .masthead#site-nav.greedy-nav{
-  background-color: #E9DBBE;
+  background-color: $masthead-background-color;
 
 }
 
@@ -15,7 +15,7 @@
   -webkit-animation-delay: 0.15s;
   animation-delay: 0.15s;
   z-index: 20;
-  background-color: #E9DBBE;
+  background-color: $masthead-background-color;
   margin-bottom: 20px;
 
   &__inner-wrap {
@@ -33,7 +33,7 @@
     font-family: $sans-serif-narrow;
     font-size: $type-size-4;
     font-weight: bold;
-    background-color: #E9DBBE;
+    background-color: $masthead-background-color;
 
 
     @include breakpoint($x-large) {

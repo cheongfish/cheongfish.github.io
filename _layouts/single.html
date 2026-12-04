@@ -18,7 +18,6 @@ layout: default
   {% include mathjax_support.html %}
 {% endif %}
 
-{% assign page_urls = page.url | split: "/" %}
 
 <div id="main" role="main">
   {% include sidebar.html %}
@@ -83,10 +82,6 @@ layout: default
       </footer>
 
       {% if page.share %}{% include social-share.html %}{% endif %}
-	  <br>
-	  <br>
-    {% assign full_url = site.url | append: page_urls[1] | append: '/' | append: page_urls[2]  %}
-    {% unless page.hide_hits %}<img src="https://myhits.vercel.app/api/hit/{{ full_url | url_encode }}?color=green&label=hits&size=small" alt="hit count">{% endunless %}
       {% include post_pagination.html %}
     </div>
 

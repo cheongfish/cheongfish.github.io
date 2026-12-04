@@ -1,9 +1,8 @@
-# main links (topic entries must match _data/menu.yml)
+# main links. Topics are not listed here: they appear on the home topic map,
+# and their series are grouped by topic on /series/ (_data/series_groups.yml).
 main:
   - title: "Blog"
     url: /
-  - title: "Data"
-    url: /categories/Data/
   - title: "Series"
     url: /series/
   - title: "Portfolio"

@@ -10,7 +10,7 @@ Deploy surface: pushing `main` is production. `.github/workflows/pages.yml` buil
 
 The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and deployment). While it still says "Deploy from a branch", GitHub serves `main` as-is and the workflow's deploy job fails.
 
-- Theme: Minimal Mistakes, `dirt` skin, Jekyll 4.4. The layout is ported from [sirzzang/sirzzang.github.io](https://github.com/sirzzang/sirzzang.github.io): its full copy of the theme in `_layouts/`, `_includes/`, `_sass/`, `assets/js/` and `assets/css/main.scss` overrides the `minimal-mistakes-jekyll` gem, which is kept only as the fallback. Edit those local files, not the gem. `THEME-LICENSE` is the theme's MIT license; keep it. The port left out that site's ads, analytics, favicons and content.
+- Theme: Minimal Mistakes, `dirt` skin restyled at the top of `assets/css/main.scss`: sky blue (`$sky-color`, `$border-color`; `_masthead.scss` reads `$masthead-background-color`), accent `$accent-color` for links, buttons and the TOC, Pretendard font (loaded in `_includes/head/custom.html`), light GitHub-style code colors (`$base00`-`$base0f`). Posts are two columns (body + right TOC) without the left author profile (`author_profile: false`, `classes: no-profile` in `_config.yml` post defaults) and without share buttons. Jekyll 4.4. The layout is ported from [sirzzang/sirzzang.github.io](https://github.com/sirzzang/sirzzang.github.io): its full copy of the theme in `_layouts/`, `_includes/`, `_sass/`, `assets/js/` and `assets/css/main.scss` overrides the `minimal-mistakes-jekyll` gem, which is kept only as the fallback. Edit those local files, not the gem. `THEME-LICENSE` is the theme's MIT license; keep it. The port left out that site's ads, analytics, favicons and content.
 - Site language: Korean. Multilingual posts: TODO
 
 ## Repository Map
@@ -19,7 +19,7 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - `_config.yml` - site settings: locale `ko-KR`, timezone `Asia/Seoul`, permalink `/:title/` (old `/data-engineering/...` URLs redirect through `redirect_from`), post defaults (`layout: single`, TOC, read time). `description` and `author.bio` are TODO. `jekyll serve` does not reload this file; restart it.
 - `_data/navigation.yml` - header menu.
 - `index.html` - home page (`layout: home`): a topic map built from `_data/menu.yml`, then recent updates (a series counts as one row).
-- `_data/menu.yml` - topics and their sub-menus, plus post natures. Each topic with `nav: true` needs a `_pages/<Topic>.md` (`layout: topic`) and an entry in `_data/navigation.yml`.
+- `_data/menu.yml` - topics and their sub-menus, plus post natures. Each topic with `nav: true` is drawn on the home topic map and needs a `_pages/<Topic>.md` (`layout: topic`). Topics are not in the header menu: their series are grouped under the topic on `/series/`, so give each topic a group in `_data/series_groups.yml` and set `group:` on its series.
 - `_data/series.yml`, `_data/series_groups.yml` - series and the order of their parts (by post slug), shown at `/series/` and as the series line under each post title.
 - `_data/backlinks.yml` - "posts that link here" per URL; empty for now.
 - `_pages/` - non-post pages: topic pages (`Data.md`), `Series.md`, All Posts (`category-archive.md`, `/categories/`), tags, `404.md`.
@@ -29,12 +29,19 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - `_posts/` - published posts.
 - `_drafts/` - unpublished drafts; not built in production.
 - `assets/css/main.scss` - theme Sass entry plus the ported site styles (topic map, series, links, Nanum Gothic).
+- Font sizes: post body (`.page__content`) is 14px and the header menu is fixed in px (menu 20px, site title 16/20/24px), both set at the end of `assets/css/main.scss`. The base size (`html`, 16px in `_sass/minimal-mistakes/_reset.scss`) still drives everything else, so changing it does not move the menu or the body.
 - `assets/images/` - post images (create on first use), referenced as `/assets/images/...`.
 - `.claude/skills/humanize-ko/` - Korean prose review skill used before publishing (see Korean Prose Review).
 - `README.md` - repository intro.
 - `AGENTS.md` - this file; the rules every agent follows. `CLAUDE.md` imports it.
 
 ## Commands
+
+```bash
+./scripts/preview.sh   # preview at http://localhost:4000 (drafts, live reload), in Docker; gems cached in vendor/bundle
+```
+
+The maintainer checks changes in this local preview before they are pushed. Without Docker, with Ruby and Bundler installed:
 
 ```bash
 bundle install
@@ -78,7 +85,8 @@ When: whenever Korean prose is added or changed, before the change is committed 
 ## Verification
 
 - Content or layout changes: `bundle exec jekyll build` must finish without errors. The theme's Sass prints many deprecation warnings; they are expected and not errors.
-- Visible changes: open the affected page with `bundle exec jekyll serve` and check it at a mobile width (~390px) and a desktop width.
+- Images: keep each image on its own line with blank lines around it; an image in the same paragraph as text sits inline next to the text. Image-only paragraphs are centered by `assets/css/main.scss`.
+- Visible changes: open the affected page with `./scripts/preview.sh` and check it at a mobile width (~390px) and a desktop width.
 - Frontmatter changes: confirm the post appears where expected (home topic map and recent updates, its topic page, `/series/`, tags, `feed.xml`).
 - Workflow changes: check action versions, `permissions`, and that pull requests still build without deploying. After a push to `main`, confirm the run succeeded with `gh run list --workflow pages.yml`.
 

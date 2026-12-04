@@ -15,6 +15,7 @@ Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저
 ## Layers
 
 ![](/assets/images/posts/iceberg/mechanism-01.png)
+
 Iceberg의 계층은 크게 Catalog, Metadata layer, Data layer 세 가지로 구분되어 있다.
 
 ### Catalog
@@ -38,6 +39,7 @@ Delete Data도 여기에 같이 저장하는데, Snapshot을 기반으로 동작
 ### 1. Catalog
 
 ![](/assets/images/posts/iceberg/mechanism-02.png)
+
 ![](/assets/images/posts/iceberg/mechanism-03.png)
 
 Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있는데, 쿼리 엔진은 이것을 통해 읽을 테이블의 가장 최근 Snapshot을 기준으로 어떤 Metadata file로 접근해야 하는지 알 수 있다.
@@ -45,6 +47,7 @@ Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있는데, �
 ### 2. Metadata file
 
 ![](/assets/images/posts/iceberg/mechanism-04.png)
+
 ![](/assets/images/posts/iceberg/mechanism-05.png)
 
 Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여기서 Current Snapshot, 즉 가장 최근의 Snapshot id를 확인할 수 있고, 해당 Snapshot을 포함하고 있는 ManifestList file의 경로를 확인할 수 있다.
@@ -52,6 +55,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 ### 3. ManifestList file
 
 ![](/assets/images/posts/iceberg/mechanism-06.png)
+
 ![](/assets/images/posts/iceberg/mechanism-07.png)
 
 쿼리 엔진이 ManifestList file에 접근하면 Snapshot id부터 시작해서 Manifest file의 경로를 확인할 수 있는데, 결정적으로 partitioning spec을 확인해서 작업하는 데 읽지 않아도 될 manifest 파일을 식별할 수 있다.
@@ -60,6 +64,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 ### 4. Manifest file
 
 ![](/assets/images/posts/iceberg/mechanism-08.png)
+
 ![](/assets/images/posts/iceberg/mechanism-09.png)
 
 이 파일에선 원본 파일의 경로와 형식, 각 컬럼의 통계정보를 확인할 수 있기 때문에, 쿼리의 조건절에 부합하는 Row를 식별해서 원본 파일에서 어디까지 읽을지 확인할 수 있다.
@@ -67,6 +72,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 ### 5. Data file
 
 ![](/assets/images/posts/iceberg/mechanism-10.png)
+
 ![](/assets/images/posts/iceberg/mechanism-11.png)
 
 이제 모든 Scan-planning이 완료되었고, 쿼리 엔진은 어떤 파일에서 어떤 데이터까지 읽을지 Query-plan을 세운 뒤 쿼리 결과를 돌려줄 수 있을 것이다.
@@ -74,6 +80,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 ---
 
 # Reference
-<https://www.dremio.com/blog/the-life-of-a-read-query-for-apache-iceberg-tables/#h-metadata-layer>
-<https://iceberg.apache.org/docs/nightly/>
-<https://tech.kakao.com/posts/656>
+
+- <https://www.dremio.com/blog/the-life-of-a-read-query-for-apache-iceberg-tables/#h-metadata-layer>
+- <https://iceberg.apache.org/docs/nightly/>
+- <https://tech.kakao.com/posts/656>

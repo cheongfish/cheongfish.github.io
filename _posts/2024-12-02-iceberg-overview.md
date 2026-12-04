@@ -15,7 +15,9 @@ Iceberg를 이해하려면 숙지해야 할 핵심 단어들이 몇 가지 있�
 ## What is Iceberg?
 
 ![공식문서 Docs](/assets/images/posts/iceberg/overview-01.png)
+
 ![AWS ](/assets/images/posts/iceberg/overview-02.png)
+
 위에 사진들은 Iceberg 공식문서와 AWS 공식문서에서 Iceberg의 설명을 캡쳐한 사진이다.
 
 요약하자면 **대용량 데이터 처리를 위한 테이블 포맷**이며, Spark, Trino, Flink 등등의 컴퓨팅 엔진과 결합하여 **SQL 테이블처럼 동작하는 고성능 테이블 포맷**이다.
@@ -32,5 +34,6 @@ Hive와 비교해서 무엇이 다른지는 마지막 글인 Features에서 특�
 ---
 
 # Reference
-[Iceberg Docs](https://iceberg.apache.org/docs/nightly/)
-[https://developers-haven.tistory.com/50](https://developers-haven.tistory.com/50)
+
+- [Iceberg Docs](https://iceberg.apache.org/docs/nightly/)
+- [https://developers-haven.tistory.com/50](https://developers-haven.tistory.com/50)

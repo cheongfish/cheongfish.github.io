@@ -2,7 +2,8 @@
 # A post's `categories` holds one or more sub-menu ids and exactly one nature id.
 #   e.g. categories: [data-lakehouse, concept]
 # Sub-menu order = display order. Sub-menus with no posts are not drawn.
-# Each topic with nav: true needs a page in _pages/ (layout: topic) and an entry in navigation.yml.
+# Each topic with nav: true is drawn on the home topic map and needs a page in _pages/ (layout: topic).
+# Its series go under a matching group in _data/series_groups.yml.
 topics:
   - id: Data
     title: Data

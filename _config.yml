@@ -19,9 +19,6 @@ author:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/cheongfish"
-    - label: "velog"
-      icon: "fas fa-fw fa-link"
-      url: "https://velog.io/@cheongfish"
 
 markdown: kramdown
 kramdown:
@@ -72,9 +69,10 @@ defaults:
       type: posts
     values:
       layout: single
-      author_profile: true
+      author_profile: false
+      classes: no-profile
       read_time: true
-      share: true
+      share: false
       related: false
       use_math: true
       toc: true

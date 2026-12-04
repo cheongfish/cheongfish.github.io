@@ -4,9 +4,40 @@
 
 @charset "utf-8";
 
+// 하늘색 테마 (cheongfish): dirt 스킨의 베이지(#e9dcbe)를 하늘색으로 바꾼다.
+// 스킨 변수는 !default 라 import 전에 정한 값이 이긴다. 상단 메뉴 배경은 _masthead.scss 가 이 변수를 쓴다.
+$sky-color: #d6ecfa;
+$accent-color: #1d8fd1; // 링크·버튼·목차 현재 위치
+$border-color: #bcdcf2;
+$footer-background-color: $sky-color;
+$masthead-background-color: $sky-color;
+$primary-color: $accent-color;
+
+// 글꼴: Pretendard (_includes/head/custom.html 에서 불러온다)
+$sans-serif: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
+  "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+$monospace: "JetBrains Mono", "D2Coding", Menlo, Consolas, monospace;
+
+// 코드 블록: dirt 의 어두운 갈색 대신 밝은 GitHub 계열 (base16 순서)
+$base00: #f6f8fa; // 배경
+$base01: #eaeef2;
+$base02: #d0d7de;
+$base03: #6e7781;
+$base04: #6e7781; // 주석, 줄 번호
+$base05: #24292f; // 기본 글자
+$base06: #fff8c5; // 강조한 줄 배경
+$base07: #ffffff;
+$base08: #cf222e;
+$base09: #953800;
+$base0a: #9a6700;
+$base0b: #116329;
+$base0c: #0550ae;
+$base0d: #0969da;
+$base0e: #8250df;
+$base0f: #6e7781;
+
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
-@import url('https://fonts.googleapis.com/css?family=Nanum+Gothic');
 
 .page__content details {
   margin-bottom: 1.75em; /* 접은 블록 아래 본문과 간격 */
@@ -36,11 +67,14 @@
   text-underline-offset: 0.15em;
   text-decoration-thickness: 1px;
 
-  // 모든 상태에서 본문 글자색(검정)을 유지
+  // 본문 링크는 강조색(하늘색 계열). 방문 여부와 관계없이 같은 색
   &,
-  &:hover,
   &:visited {
-    color: inherit;
+    color: $accent-color;
+  }
+
+  &:hover {
+    color: darken($accent-color, 12%);
   }
 
   // 이미지를 감싼 링크는 밑줄 제외
@@ -424,4 +458,70 @@ $menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__t
 .masthead__inner-wrap {
   padding-left: 1rem; // #main 과 같은 값. 이 요소는 font-size 1.25em 이라 em 대신 rem
   padding-right: 1rem;
+}
+
+/*
+   글자 크기 (cheongfish)
+   - 본문(.page__content)만 14px. 본문 안 제목·코드는 em 이라 같이 비례해 줄어든다
+   - 본문 안에 들어 있는 오른쪽 목차(.sidebar__right)는 본문을 줄이기 전 크기(16px 기준)를 유지한다
+   - 상단 메뉴는 기준 크기(html)와 무관하게 px 로 고정한다: 메뉴 20px, 사이트 제목 16/20/24px
+   ========================================================================== */
+
+.page__content {
+  font-size: 14px;
+
+  .sidebar__right {
+    font-size: 16px;
+  }
+}
+
+.masthead__inner-wrap {
+  font-size: 20px;
+}
+
+.site-title {
+  font-size: 16px;
+
+  @include breakpoint($medium) {
+    font-size: 20px;
+  }
+
+  @include breakpoint($large) {
+    font-size: 24px;
+  }
+}
+
+/*
+   본문 이미지 (cheongfish)
+   이미지만 있는 문단은 가운데 정렬한다. 폭이 본문보다 좁은 캡처가 왼쪽에 붙어 보이지 않게.
+   큰 이미지는 테마 기본값(max-width: 100%)대로 본문 폭에 맞춰 줄어든다
+   ========================================================================== */
+
+.page__content p > img:only-child {
+  display: block;
+  margin: 0 auto;
+}
+
+/*
+   글 페이지 2단 (cheongfish)
+   글에는 왼쪽 프로필을 두지 않는다(_config.yml 의 posts 기본값 author_profile: false, classes: no-profile).
+   테마는 .page 를 왼쪽 프로필 폭만큼 줄여 오른쪽에 띄우므로, 프로필이 없으면 본문을 전체 폭으로 편다.
+   오른쪽 목차(.sidebar__right)가 쓰는 padding-right 는 그대로 둔다
+   ========================================================================== */
+
+.no-profile .page {
+  @include breakpoint($large) {
+    float: none;
+    width: 100%;
+  }
+}
+
+/* 제목 밑줄과 목차의 현재 위치를 강조색으로 */
+
+.page__content h2 {
+  border-bottom-color: $sky-color;
+}
+
+.toc .active a {
+  @include yiq-contrasted($accent-color);
 }

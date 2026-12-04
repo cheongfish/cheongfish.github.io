@@ -11,6 +11,7 @@ excerpt: "Iceberg의 특징을 간단하게 적은 글"
 이번 글에선 왜 Iceberg가 많은 관심을 받고, 현대의 Data Lakehouse를 구축할 때 많이 사용되는지 알아보려고 한다.
 
 ![](/assets/images/posts/iceberg/features-01.png)
+
 이 사진은 공식문서 하단에서 기본 원리를 이해하는 데 중요하다고 생각하는 특징들을 강조한 것이다.
 구축해보고 테스트 단계까지만 진행했던 수준이라서, 추후 실제로 도입하고 운영할 때 나머지 특징들에 대해서도 소개할 예정이다.
 
@@ -26,8 +27,11 @@ Hive와 달리 새로운 **디렉토리를 만들지 않고 같은 파일에서 
 ## Hidden Partitioning
 
 Hive에서 파티션을 지정하게 되면 디렉토리가 생겨서, 작업할 때 디렉토리 안에 숨겨진 데이터 파일을 찾는 작업 때문에 **테이블이 많고 파티션 깊이가 깊어지면 성능이 떨어질 수 있다.**
+
 ![hive](/assets/images/posts/iceberg/features-02.png)
+
 반면에 Iceberg는 Partition Spec이 Metadata의 key로 명시되어 있어서 디렉토리 구조로 보이지 않고 파일 안에 포함되어 있기 때문에 Hidden Partitioning이라고 할 수 있다.
+
 ![](/assets/images/posts/iceberg/features-03.png)
 
 ## Speed
@@ -64,7 +68,8 @@ Iceberg가 격리수준을 엄격하게 가져가면서도 높은 성능을 발�
 ---
 
 # Reference
-<https://iceberg.apache.org/docs/nightly/>
-<https://mangkyu.tistory.com/299>
-<https://tech.kakao.com/posts/656>
-[https://developers-haven.tistory.com/50](https://developers-haven.tistory.com/50)
+
+- <https://iceberg.apache.org/docs/nightly/>
+- <https://mangkyu.tistory.com/299>
+- <https://tech.kakao.com/posts/656>
+- [https://developers-haven.tistory.com/50](https://developers-haven.tistory.com/50)
