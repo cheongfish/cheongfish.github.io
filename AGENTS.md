@@ -25,7 +25,9 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - `Gemfile` / `Gemfile.lock` - Jekyll, theme and plugin versions. Because the site builds in Actions, plugins are not limited to the GitHub Pages allow-list. Commit `Gemfile.lock` so CI and local builds use the same gems.
 - `_posts/` - published posts.
 - `_drafts/` - unpublished drafts; not built in production.
-- `_layouts/`, `_includes/`, `_sass/`, `assets/css/main.scss` - theme overrides; none yet.
+- `assets/css/main.scss` - theme Sass entry; overrides theme variables before the import (`$max-width: 1440px`). Every page also gets `classes: wide` from `_config.yml` defaults, which drops the theme's empty right-sidebar column; keep both when restyling layout width.
+- `_includes/series.html` - series table of contents. Posts with the same `series:` frontmatter value are listed by date; put `{% include series.html %}` at the top of each post in the series instead of hand-written links.
+- `_layouts/`, `_sass/` - theme overrides; none yet.
 - `assets/images/` - post images (create on first use), referenced as `/assets/images/...`.
 - `.claude/skills/humanize-ko/` - Korean prose review skill used before publishing (see Korean Prose Review).
 - `README.md` - repository intro.

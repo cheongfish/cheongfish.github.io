@@ -3,44 +3,55 @@ title: "[Iceberg] Keywords"
 date: 2024-12-02 18:28:13 +0900
 categories: [data-engineering]
 tags: [iceberg]
+series: Iceberg
 excerpt: "Iceberg의 동작원리를 이해하기 위한 핵심 단어에 대한 설명을 적은 글"
 ---
 
-Iceberg를 이해하기 위한 핵심적인 단어들에 대해 설명할 것이다. 
-중요한 단어들이 더 많지만 원리를 이해하는데 이 단어들만 알아도 큰 무리가 없기 때문에
-정말 중요하다고 생각되는 개념만 선별해서 적었다.
+{% include series.html %}
 
-## 1.Snapshot
-* 테이블의 **``특정 시점의 상태를 저장하며, 파일 경로, 파티션 정보, 통계 정보 표현``**한다.
-* 데이터 **``변경 작업(Insert, Update, Delete)이 발생할 때 뿐만 아니라 스키마 및 파티션이 변경돼도 생성``**한다
-* 데이터의 **``버전 관리 및 복원과 무결성을 보장하는 핵심단위``**이며, **``핵심기능을 구현하는데 반드시 필요한 요소``**이다.
+이번 글에선 Iceberg를 이해하기 위한 핵심 단어들을 설명할 것이다.
+중요한 단어들이 더 많지만, 원리를 이해하는 데는 이 단어들만 알아도 큰 무리가 없기 때문에 정말 중요하다고 생각되는 개념만 선별해서 적었다.
+아래 네 단어는 다음 글인 Mechanism에서 쿼리가 읽히는 순서대로 다시 나온다.
 
+## 1. Snapshot
+
+Snapshot은 테이블의 **특정 시점의 상태**를 저장하며, 파일 경로, 파티션 정보, 통계 정보를 표현한다.
+데이터 변경 작업(Insert, Update, Delete)이 발생할 때뿐만 아니라 스키마나 파티션이 변경돼도 생성된다.
+데이터의 **버전 관리 및 복원과 무결성을 보장하는 핵심 단위**이며, Iceberg의 핵심 기능을 구현하는 데 반드시 필요한 요소이다.
 
 ### Snapshot in Trino
-Trino에서 Iceberg Catalog에 포함된 테이블에 대해서 Snapshot을 조회하는 쿼리를 질의한 사진이다.
-이 테이블을 통해 Snapshot들에 대한 정보를 확인할 수 있다
-[Trino-Docs](https://trino.io/docs/current/connector/iceberg.html#snapshots-table)
-  ```
-  select * from {Iceberg_catalog}.{Schema}."${Table}$snapshots"
-  ```
+
+Trino에서 Iceberg Catalog에 포함된 테이블에 대해 Snapshot을 조회하는 쿼리를 질의한 사진이다.
+이 테이블을 통해 Snapshot들에 대한 정보를 확인할 수 있다. ([Trino-Docs](https://trino.io/docs/current/connector/iceberg.html#snapshots-table))
+
+```sql
+select * from {Iceberg_catalog}.{Schema}."${Table}$snapshots"
+```
+
 ![](/assets/images/posts/iceberg/keywords-01.png)
 
-## 2.Table Metadata (.json)
-Iceberg 테이블은 metadata.json 파일을 통해 테이블의 상태를 관리하며 다음의 정보들을 포함한다
-  * 스냅샷 정보, 스키마, 파티션 정보
-  * 테이블 변경 이력(스키마 변경, 파티션 추가 등)
+## 2. Table Metadata (.json)
+
+Iceberg 테이블은 metadata.json 파일을 통해 테이블의 상태를 관리하며, 다음의 정보들을 포함한다.
+
+* 스냅샷 정보, 스키마, 파티션 정보
+* 테이블 변경 이력(스키마 변경, 파티션 추가 등)
+
 ![](/assets/images/posts/iceberg/keywords-02.png)
 
-## 3.Manifest File (.avro)
-데이터의 메타데이터를 포함하고 있으며, 데이터의 물리적 상태를 표현함
-  * 데이터 파일의 경로 및 크기, 파티션 정보
-  * 데이터 파일에 저장된 Row 갯수, 통계정보
-  * 변경된 데이터 파일의 세부 정보도 기록함
-![](/assets/images/posts/iceberg/keywords-03.png)
-## 4.Manifest File List (.avro)
-특정 Snapshot이 참조하는 모든 Manifest File의 목록을 포함하는 메타데이터 파일
-각 Manifest File의 경로와 ID를 저장하며 데이터 변경정보 및 파티션 요약정보 포함됨
-  ![](/assets/images/posts/iceberg/keywords-04.png)
-  
+## 3. Manifest File (.avro)
 
----
+데이터의 메타데이터를 포함하고 있으며, 데이터의 물리적 상태를 표현한다.
+
+* 데이터 파일의 경로 및 크기, 파티션 정보
+* 데이터 파일에 저장된 Row 갯수, 통계정보
+* 변경된 데이터 파일의 세부 정보
+
+![](/assets/images/posts/iceberg/keywords-03.png)
+
+## 4. Manifest File List (.avro)
+
+특정 Snapshot이 참조하는 모든 Manifest File의 목록을 포함하는 메타데이터 파일이다.
+각 Manifest File의 경로와 ID를 저장하며, 데이터 변경정보와 파티션 요약정보도 포함된다.
+
+![](/assets/images/posts/iceberg/keywords-04.png)

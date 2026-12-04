@@ -64,6 +64,11 @@ tag_archive:
   path: /tags/
 
 defaults:
+  # `wide` drops the empty right-sidebar column the theme reserves (200-300px).
+  - scope:
+      path: ""
+    values:
+      classes: wide
   - scope:
       path: ""
       type: posts
