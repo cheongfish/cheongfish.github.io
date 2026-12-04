@@ -1,4 +1,6 @@
 main:
+  - title: "Blog"
+    url: /
   - title: "Portfolio"
     url: /portfolio/
   # Uncomment when _pages/resume.md is published.
