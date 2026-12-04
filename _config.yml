@@ -1,0 +1,91 @@
+# Site settings. Restart `jekyll serve` after editing this file.
+theme: minimal-mistakes-jekyll
+minimal_mistakes_skin: default # air, aqua, contrast, dark, dirt, neon, mint, plum, sunrise
+
+locale: ko-KR
+title: cheongfish
+description: "TODO: one-line site description"
+url: "https://cheongfish.github.io"
+baseurl: ""
+repository: "cheongfish/cheongfish.github.io"
+timezone: Asia/Seoul
+search: true
+
+author:
+  name: cheongfish
+  bio: "TODO"
+  links:
+    - label: "GitHub"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/cheongfish"
+    - label: "velog"
+      icon: "fas fa-fw fa-link"
+      url: "https://velog.io/@cheongfish"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+permalink: /:categories/:title/
+paginate: 10
+paginate_path: /page:num/
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+  - jekyll-paginate
+  - jekyll-gist
+  - jekyll-include-cache
+
+include:
+  - _pages
+
+collections:
+  portfolio:
+    output: true
+    permalink: /:collection/:path/
+
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .claude
+
+category_archive:
+  type: liquid
+  path: /categories/
+tag_archive:
+  type: liquid
+  path: /tags/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: single
+      author_profile: true
+      read_time: true
+      share: false
+      related: true
+      toc: true
+      toc_sticky: true
+  - scope:
+      path: ""
+      type: portfolio
+    values:
+      layout: single
+      author_profile: false
+      share: false
+      toc: false
+  - scope:
+      path: "_pages"
+      type: pages
+    values:
+      layout: single
+      author_profile: true

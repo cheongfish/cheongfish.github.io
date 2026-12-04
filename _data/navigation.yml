@@ -1,0 +1,12 @@
+main:
+  - title: "Portfolio"
+    url: /portfolio/
+  # Uncomment when _pages/resume.md is published.
+  # - title: "Resume"
+  #   url: /resume/
+  - title: "Categories"
+    url: /categories/
+  - title: "Tags"
+    url: /tags/
+  - title: "Archive"
+    url: /year-archive/
