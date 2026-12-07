@@ -1,5 +1,6 @@
 ---
 title: "[K8s Networking] Network Basics"
+date: 2026-11-16 09:00:00 +0900
 categories: [kubernetes, concept]
 tags: [kubernetes, networking]
 excerpt: "쿠버네티스 네트워킹을 보기 전에 알아두면 좋은 네트워크 기초 개념을 정리한 글"
