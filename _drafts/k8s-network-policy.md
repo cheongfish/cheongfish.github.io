@@ -1,0 +1,153 @@
+---
+title: "[K8s Networking] Network Policy"
+categories: [kubernetes, concept]
+tags: [kubernetes, networking, network-policy, calico]
+excerpt: "쿠버네티스 Network Policy가 왜 필요한지, Kubernetes와 Calico 정책의 차이, 작성할 때의 모범 사례를 정리한 글"
+---
+
+이번 글에선 쿠버네티스 네트워크를 보호하는 기본 도구인 Network Policy를 정리했다.
+앞 글인 Network Model에서 "격리는 network policy로 한다"고 했는데, 그 정책이 무엇이고 어떻게 쓰는지에 대한 내용이다.
+
+## What is Network Policy?
+
+Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제한하는 도구다.
+
+예전 엔터프라이즈 네트워크에서는 스위치, 라우터, 방화벽 같은 장비를 어떻게 배치하고 설정하느냐(물리 토폴로지)가 곧 보안 경계였다.
+가상화 초기에도 같은 구조를 가상 장비로 그대로 옮겨왔기 때문에, 새 서비스를 추가할 때마다 네트워크 설계를 다시 해야 하는 경우가 많았다.
+
+쿠버네티스는 모든 pod가 서로 통신할 수 있는 flat network를 정의해서 이 의존을 끊었다.
+대신 보안은 토폴로지와 무관한 network policy로 정의하고, 정책은 IP 주소가 아니라 **label selector**로 어떤 워크로드가 어떤 워크로드와 통신할 수 있는지 정한다.
+
+## Why is it important?
+
+경계(perimeter) 방화벽은 지금도 써야 하지만, pod 스케줄링과 pod IP가 계속 바뀌기 때문에 쿠버네티스 트래픽을 클러스터 전체 단위로밖에 다루지 못한다.
+게다가 공격자는 경계 안쪽에 작은 발판을 잡으면 내부에서 옆으로 이동(east-west)하면서 더 중요한 대상을 노리는데, 경계 방화벽은 이걸 막지 못한다.
+
+```
+          Internet
+             │  north-south
+      [ Perimeter Firewall ]   ← 클러스터 전체 단위로만 통제
+             │
+   [frontend] ──east-west──▶ [backend] ──▶ [db]
+       ▲ 침해된 pod에서 옆으로 이동 → network policy가 막는 영역
+```
+
+network policy는 클러스터 안에서 직접 적용되니 north-south와 east-west 트래픽이 모두 통제 대상이 된다.
+그리고 "이 마이크로서비스만 DB에 붙을 수 있다" 같은 의도를 YAML로 적기 때문에, git 워크플로나 CI/CD에 그대로 얹기도 쉽다.
+
+## Kubernetes Network Policy
+
+쿠버네티스 기본 정책은 `NetworkPolicy` 리소스로 정의하고, 특징은 이렇다.
+
+- namespace 단위로 만든다.
+- label selector로 적용할 pod를 고른다.
+- 다른 pod, namespace, CIDR과의 트래픽을 허용하는 규칙을 쓴다.
+- 규칙에 프로토콜(TCP, UDP, SCTP)과 named port나 포트 번호를 지정한다.
+
+그런데 **쿠버네티스 자체는 정책을 강제하지 않는다**.
+강제는 네트워크 플러그인이 하는데, 대부분의 플러그인이 주요 기능은 구현하지만 전부 구현하지는 않는다.
+Calico는 전체 기능을 구현하고, 쿠버네티스 network policy의 원래 reference implementation이었다.
+
+## Calico Network Policy
+
+Calico는 쿠버네티스 정책을 그대로 적용하면서, namespace 단위인 `NetworkPolicy`와 클러스터 전체에 적용되는 `GlobalNetworkPolicy`를 따로 제공한다.
+쿠버네티스 정책에 없는 기능은 이런 것들이다.
+
+- 정책 순서(우선순위) 지정
+- 규칙에 deny, log action 사용
+- ServiceAccount 매칭, Istio와 Envoy를 쓰면 암호화 identity나 HTTP, gRPC URL 같은 L5-7 조건까지 매칭
+- NetworkSet으로 쿠버네티스 밖의 대상을 규칙에서 참조
+
+쿠버네티스 정책은 pod에만 적용되지만, Calico 정책은 적용 대상이 pod, VM, 호스트 인터페이스까지 넓다.
+호스트 인터페이스에 정책을 걸면 노드 자체도 보호되는데, 예를 들어 클러스터 밖에서 node port로 들어오는 접근을 막는 식이다.
+
+두 정책은 섞어 써도 되는데, 팀 간 역할을 나눌 때 특히 쓸모가 있다.
+보안팀이나 클러스터 운영팀에는 Calico 정책 권한(RBAC)을, 개발팀에는 자기 namespace의 쿠버네티스 정책 권한을 준다.
+Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되도록 순서를 정할 수 있고 deny, log도 지원하니, 운영팀은 큰 규칙을 잡고 개발팀은 자기 서비스의 세부 규칙을 쓰는 식으로 역할이 나뉜다.
+
+## Best Practices
+
+### Ingress and Egress
+
+최소한 모든 pod에 ingress 규칙을 걸어서 누가 어떤 포트로 들어올 수 있는지 제한하는 것을 권장한다.
+여기에 egress 규칙까지 걸면 pod가 나갈 수 있는 연결도 제한된다.
+ingress 규칙은 바깥의 공격으로부터 pod를 보호하고, egress 규칙은 pod가 침해됐을 때 옆으로 이동하거나(east-west) 데이터를 밖으로 빼내는 것(north-south)을 막아서 pod 바깥을 보호한다.
+
+### Policy Schemas
+
+같은 목표를 여러 방식으로 쓸 수 있어서 형태를 하나로 정해두는 게 좋다.
+흔한 방식은 모든 pod에 적용되는 global 정책 몇 개를 두고, pod마다 ingress와 egress 규칙을 모두 담은 정책을 하나씩 두는 것이다.
+
+```yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: front-end
+  namespace: staging
+spec:
+  podSelector:
+    matchLabels:
+      app: back-end
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: front-end
+      ports:
+        - protocol: TCP
+          port: 443
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: database
+      ports:
+        - protocol: TCP
+          port: 27017
+```
+
+이 예시에서 헷갈리기 쉬운 부분이 있는데, 정책 이름은 `front-end`지만 실제로 적용되는 대상은 `podSelector`에 있는 `app: back-end` pod다.
+그래서 back-end pod는 front-end에서 TCP 443으로 들어오는 연결과, database로 TCP 27017로 나가는 연결만 허용된다.
+
+### Default Deny
+
+default deny 정책을 두면 명시적으로 허용하지 않은 트래픽은 모두 막힌다.
+새 pod를 배포할 때마다 정책도 같이 써야 하니, 위의 모범 사례가 자연스럽게 지켜진다.
+Calico `GlobalNetworkPolicy`로 만들면 namespace가 생길 때마다 정책을 만들 필요가 없고, DNS 조회 같은 예외를 같이 넣어두면 편하다.
+
+```yaml
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: default-app-policy
+spec:
+  namespaceSelector: has(projectcalico.org/name) && projectcalico.org/name not in {"kube-system", "calico-system"}
+  types:
+    - Ingress
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+```
+
+시스템 namespace를 뺀 모든 pod의 트래픽을 막고, kube-dns로 가는 UDP 53(DNS 조회)만 열어둔 정책이다.
+
+### Hierarchical Policy
+
+Calico Enterprise에는 policy tier로 정책에 계층을 두는 기능이 있다.
+tier마다 RBAC으로 다룰 사람을 정해두면 여러 팀에 권한을 나눠줄 수 있다.
+
+다시 한번 정리하자면, network policy는 IP 대신 label로 워크로드를 고르고 클러스터 안에서 north-south와 east-west를 모두 통제한다.
+쿠버네티스 정책은 네트워크 플러그인이 강제하고, Calico를 쓰면 전역 정책, deny와 log, 우선순위, 호스트 보호까지 쓸 수 있다.
+모든 pod에 ingress 규칙을 걸고, egress와 default deny까지 두는 것이 권장하는 형태다.
+
+---
+
+# Reference
+
+- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 3
+- [Kubernetes Docs: Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)

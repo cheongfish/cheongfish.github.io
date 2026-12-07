@@ -9,3 +9,14 @@
     - iceberg-keywords
     - iceberg-mechanism
     - iceberg-features
+- id: k8s-networking
+  group: infra
+  title: "Kubernetes Networking"
+  posts:
+    - k8s-networking-basics
+    - k8s-network-model
+    - k8s-network-policy
+    - k8s-services
+    - k8s-ingress
+    - k8s-egress
+    - k8s-ebpf

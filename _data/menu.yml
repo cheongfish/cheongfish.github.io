@@ -12,6 +12,13 @@ topics:
     groups:
       - subs:
           - { id: data-lakehouse, title: Lakehouse }
+  - id: Infra
+    title: Infra
+    url: /categories/Infra/
+    nav: true
+    groups:
+      - subs:
+          - { id: kubernetes, title: Kubernetes }
 
 # Display order = order below.
 natures:
