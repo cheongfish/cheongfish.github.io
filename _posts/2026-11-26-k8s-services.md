@@ -1,5 +1,6 @@
 ---
 title: "[K8s Networking] Services"
+date: 2026-11-26 09:00:00 +0900
 categories: [kubernetes, concept]
 tags: [kubernetes, networking, service, kube-proxy]
 excerpt: "ClusterIP, NodePort, LoadBalancer 세 가지 Service의 동작과 network policy와의 관계, source IP를 지키는 방법을 정리한 글"

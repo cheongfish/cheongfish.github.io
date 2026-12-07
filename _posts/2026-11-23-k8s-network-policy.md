@@ -1,5 +1,6 @@
 ---
 title: "[K8s Networking] Network Policy"
+date: 2026-11-23 09:00:00 +0900
 categories: [kubernetes, concept]
 tags: [kubernetes, networking, network-policy, calico]
 excerpt: "쿠버네티스 Network Policy가 왜 필요한지, Kubernetes와 Calico 정책의 차이, 작성할 때의 모범 사례를 정리한 글"

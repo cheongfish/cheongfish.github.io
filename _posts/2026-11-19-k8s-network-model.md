@@ -1,5 +1,6 @@
 ---
 title: "[K8s Networking] Network Model"
+date: 2026-11-19 09:00:00 +0900
 categories: [kubernetes, concept]
 tags: [kubernetes, networking, cni]
 excerpt: "쿠버네티스 네트워크 모델과 CNI, 클러스터 DNS, NAT outgoing, dual stack을 정리한 글"
