@@ -32,6 +32,7 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - Font sizes: post body (`.page__content`) is 14px and the header menu is fixed in px (menu 20px, site title 16/20/24px), both set at the end of `assets/css/main.scss`. The base size (`html`, 16px in `_sass/minimal-mistakes/_reset.scss`) still drives everything else, so changing it does not move the menu or the body.
 - `assets/images/` - post images (create on first use), referenced as `/assets/images/...`.
 - `.claude/skills/humanize-ko/` - Korean prose review skill used before publishing (see Korean Prose Review).
+- `.claude/settings.json`, `scripts/ko-review-gate.sh`, `scripts/ko-review-mark.sh`, `scripts/ko-review-prose.awk` - Claude Code commit gate for the Korean prose review (see Korean Prose Review). Pass records go to `.claude/ko-review.json` (one entry per post: prose hash, score, time), which is committed with the post.
 - `README.md` - repository intro.
 - `AGENTS.md` - this file; the rules every agent follows. `CLAUDE.md` imports it.
 
@@ -53,9 +54,10 @@ bundle exec jekyll build            # same build CI runs (CI also sets JEKYLL_EN
 
 - Posts are named `_posts/YYYY-MM-DD-{slug}.md`; the slug is lowercase English words joined by hyphens.
 - Posts are written in Korean.
-- Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. `categories` holds one or more sub-menu ids from `_data/menu.yml` and exactly one nature id (e.g. `[data-lakehouse, concept]`); a post whose sub-menu id is not in `menu.yml` shows up in no topic. Add a new sub-menu or topic to `menu.yml` first (ask the maintainer before inventing a topic). Categories do not affect the URL. Also use `tags`. Optional: `excerpt`, `toc: false`, `header` images.
+- Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. `categories` holds one or more sub-menu ids from `_data/menu.yml` and exactly one nature id (e.g. `[data-lakehouse, concept]`); a post whose sub-menu id is not in `menu.yml` shows up in no topic. Add a new sub-menu or topic to `menu.yml` first (ask the maintainer before inventing a topic). Categories do not affect the URL. Also use `tags`. Optional: `excerpt`, `summary` (a list of short sentences drawn as a 요약 box before the body by `_includes/post-summary.html`; only what the body says), `toc: false`, `header` images.
 - Preserve existing frontmatter: do not drop or rename keys. `date` sets publishing order; do not change it unless asked. The URL is `/{slug}/`, so a renamed file needs `redirect_from` with its old URL.
 - Preserve the author's voice: do not turn casual Korean into formal prose, do not add emoji, and do not append summaries or closing remarks nobody asked for.
+- Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - A new post you are asked to draft goes in `_drafts/` (no date in the file name) until the maintainer asks to publish it.
 
@@ -73,6 +75,7 @@ When: whenever Korean prose is added or changed, before the change is committed 
 - Passing score: a document is ready to publish only when its revised text scores 45/50 or higher on the skill's 50-point rubric. This bar applies on top of the skill's own procedure: keep revising past the skill's one-extra-pass limit until it is met. The skill's hard rules still win over the score: do not change facts, numbers, names, quotes, the strength of claims, or the author's voice to gain points. If 45 cannot be reached without breaking one of them, stop and report the score and what blocks it instead of forcing it.
 - Facts, numbers, dates, names, and quotes must match the original exactly.
 - Do not skip the review on your own. If Korean prose goes out without it (the maintainer said to skip it, or it could not run), say so.
+- Commit gate (Claude Code only): a `PreToolUse` hook blocks `git commit` while any staged `_posts/*.md` has a changed body or `summary`; fenced code blocks (code, commands, Mermaid diagrams) and other frontmatter are not compared without a recorded pass. After the maintainer agrees to the revised text, record it with `scripts/ko-review-mark.sh <file> <score>` (it stages `.claude/ko-review.json`), then `git add` the post and commit again. Use `skip` instead of a score only for typo-only fixes or when the maintainer says to skip, and say so. Commits made outside Claude Code are not gated, and the other in-scope files above still need the review by hand.
 - To change the review rules, edit `.claude/skills/humanize-ko/SKILL.md`. It is a copy of the maintainer's personal skill (MIT); keep its source and license section.
 
 ## Working Rules

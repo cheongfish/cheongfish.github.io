@@ -1,9 +1,14 @@
 ---
-title: "[K8s Networking] Services"
+title: "[Kubernetes] Services"
 date: 2026-11-26 09:00:00 +0900
-categories: [kubernetes, concept]
-tags: [kubernetes, networking, service, kube-proxy]
+categories: [Kubernetes, concept]
+tags: [kubernetes, Network, service, kube-proxy]
 excerpt: "ClusterIP, NodePort, LoadBalancer 세 가지 Service의 동작과 network policy와의 관계, source IP를 지키는 방법을 정리한 글"
+summary:
+  - "ClusterIP는 목적지만 바꾸기(DNAT) 때문에 backend pod가 원래 client pod를 그대로 본다."
+  - "NodePort와 LoadBalancer는 출발지도 노드 IP로 바꾸기(SNAT) 때문에 backend pod가 외부 client IP를 볼 수 없다."
+  - "source IP를 지키려면 `externalTrafficPolicy:local`이나 Calico eBPF native service handling을 쓴다."
+  - "network policy가 평가되는 기준은 언제나 Cluster IP가 아니라 pod다."
 ---
 
 이번 글에선 쿠버네티스 Service의 세 가지 타입이 어떻게 동작하는지, 그리고 Service와 network policy가 어떻게 맞물리는지 정리했다.
@@ -29,9 +34,10 @@ service는 Cluster IP라는 virtual IP로 클러스터 안에서 접근하고, �
 보통 kube-proxy가 모든 노드에서 돌면서 Cluster IP로 가는 연결을 가로채 뒤의 pod 중 하나로 보내는데, 이때 **DNAT**로 목적지를 Cluster IP에서 고른 pod IP로 바꾼다.
 응답 패킷은 돌아가는 길에 NAT가 되돌려진다.
 
-```
- client pod ──dst=ClusterIP──▶ [kube-proxy: DNAT] ──dst=pod IP──▶ backend pod
-                                (src는 그대로 client pod)
+```mermaid
+flowchart LR
+  C["client pod"] -- "dst = ClusterIP" --> K["kube-proxy: DNAT"]
+  K -- "dst = pod IP<br/>src는 그대로 client pod" --> B["backend pod"]
 ```
 
 그리고 **network policy는 Cluster IP가 아니라 pod 기준으로 적용된다**.
@@ -46,9 +52,13 @@ client pod의 egress 정책은 DNAT가 끝나서 목적지가 이미 backend pod
 이때는 목적지(노드 IP와 node port)를 pod IP와 service port로 바꾸는 것에 더해, 출발지도 client IP에서 노드 IP로 바꾼다(SNAT).
 응답이 원래 노드를 거쳐 돌아와야 NAT를 되돌릴 수 있는데, NAT를 되돌리는 데 필요한 connection tracking 상태는 NAT를 한 노드만 갖고 있기 때문이다.
 
-```
- client ──▶ Node A:NodePort ── DNAT + SNAT ──▶ pod (Node B)
-                                               src = Node A IP
+```mermaid
+flowchart LR
+  C["client"] --> NA["Node A:NodePort<br/>DNAT + SNAT"]
+  NA -- "src = Node A IP" --> P
+  subgraph NB["Node B"]
+    P["pod"]
+  end
 ```
 
 출발지가 노드 IP로 바뀌었기 때문에, backend pod의 ingress 정책은 원래 client IP를 볼 수 없다.

@@ -6,6 +6,11 @@ tags: [iceberg]
 redirect_from:
   - /data-engineering/iceberg-features/
 excerpt: "Iceberg의 특징을 간단하게 적은 글"
+summary:
+  - "Schema와 Partition을 바꿀 때 원본 데이터는 두고 메타데이터만 바꾼다(Evolution)."
+  - "Partition Spec이 메타데이터에 들어 있어서 Hive처럼 디렉토리가 생기지 않는다(Hidden Partitioning)."
+  - "매니페스트 리스트로 스캔하지 않을 파일을 건너뛰고, 작업 계획을 클라이언트에서 처리해서 중앙 메타데이터 저장소에 병목이 생기지 않는다."
+  - "가장 엄격한 Serializable isolation을 제공하면서도, 커밋된 스냅샷만 쓰는 Optimistic Concurrency 덕분에 병렬 작업 성능이 좋다."
 ---
 
 이번 글에선 왜 Iceberg가 많은 관심을 받고, 현대의 Data Lakehouse를 구축할 때 많이 사용되는지 알아보려고 한다.

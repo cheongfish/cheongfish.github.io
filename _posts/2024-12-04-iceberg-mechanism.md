@@ -6,6 +6,11 @@ tags: [iceberg]
 redirect_from:
   - /data-engineering/iceberg-mechanism/
 excerpt: "Iceberg에서 Select쿼리를 질의하면 어떤 원리로 동작하는지 적은 글"
+summary:
+  - "Iceberg는 Catalog, Metadata layer, Data layer 세 계층으로 나뉜다."
+  - "쿼리 엔진은 Catalog, Metadata file, ManifestList file, Manifest file, Data file 순서로 내려가면서 읽을 범위를 좁힌다."
+  - "ManifestList file에서 partitioning spec으로 읽지 않아도 될 manifest file을 걸러내서, 대용량 데이터에서도 성능이 잘 나온다."
+  - "Manifest file의 컬럼 통계정보로 조건절에 맞는 Row를 찾아 원본 파일에서 어디까지 읽을지 정한다."
 ---
 
 이번 글에선 Iceberg의 작동 원리를 설명할 것이다.

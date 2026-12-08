@@ -1,9 +1,14 @@
 ---
-title: "[K8s Networking] Network Policy"
+title: "[Kubernetes] Network Policy"
 date: 2026-11-23 09:00:00 +0900
-categories: [kubernetes, concept]
-tags: [kubernetes, networking, network-policy, calico]
+categories: [Kubernetes, concept]
+tags: [kubernetes, Network, network-policy, calico]
 excerpt: "쿠버네티스 Network Policy가 왜 필요한지, Kubernetes와 Calico 정책의 차이, 작성할 때의 모범 사례를 정리한 글"
+summary:
+  - "network policy는 IP 대신 label selector로 워크로드를 골라서, 클러스터 안의 north-south와 east-west 트래픽을 모두 통제한다."
+  - "쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다."
+  - "Calico 정책을 쓰면 클러스터 전역 정책, 우선순위, deny와 log, 호스트 인터페이스 보호까지 쓸 수 있다."
+  - "모든 pod에 ingress 규칙을 걸고, egress 규칙과 default deny까지 두는 걸 권장한다."
 ---
 
 이번 글에선 쿠버네티스 네트워크를 보호하는 기본 도구인 Network Policy를 정리했다.
@@ -24,13 +29,12 @@ Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제
 경계(perimeter) 방화벽은 지금도 써야 하지만, pod 스케줄링과 pod IP가 계속 바뀌기 때문에 쿠버네티스 트래픽을 클러스터 전체 단위로밖에 다루지 못한다.
 게다가 공격자는 경계 안쪽에 작은 발판을 잡으면 내부에서 옆으로 이동(east-west)하면서 더 중요한 대상을 노리는데, 경계 방화벽은 이걸 막지 못한다.
 
-```
-          Internet
-             │  north-south
-      [ Perimeter Firewall ]   ← 클러스터 전체 단위로만 통제
-             │
-   [frontend] ──east-west──▶ [backend] ──▶ [db]
-       ▲ 침해된 pod에서 옆으로 이동 → network policy가 막는 영역
+```mermaid
+flowchart TB
+  I["Internet"] -- "north-south" --> FW["Perimeter Firewall<br/>클러스터 전체 단위로만 통제"]
+  FW --> FE["frontend"]
+  FE -- "east-west<br/>침해된 pod에서 옆으로 이동:<br/>network policy가 막는 영역" --> BE["backend"]
+  BE --> DB["db"]
 ```
 
 network policy는 클러스터 안에서 직접 적용되니 north-south와 east-west 트래픽이 모두 통제 대상이 된다.

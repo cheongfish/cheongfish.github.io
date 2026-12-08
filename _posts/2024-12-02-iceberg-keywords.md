@@ -6,6 +6,11 @@ tags: [iceberg]
 redirect_from:
   - /data-engineering/iceberg-keywords/
 excerpt: "Iceberg의 동작원리를 이해하기 위한 핵심 단어에 대한 설명을 적은 글"
+summary:
+  - "Snapshot은 테이블의 특정 시점 상태를 저장하고, 데이터가 바뀔 때뿐 아니라 스키마나 파티션이 바뀔 때도 새로 생긴다."
+  - "테이블 상태는 Table Metadata(.json)가 관리하고, 스냅샷, 스키마, 파티션 정보와 변경 이력이 여기 들어 있다."
+  - "데이터 파일의 경로, 크기, 파티션, Row 갯수, 통계정보는 Manifest File(.avro)에 있다."
+  - "Manifest File List(.avro)는 특정 Snapshot이 참조하는 Manifest File 목록과 파티션 요약정보를 담는다."
 ---
 
 이번 글에선 Iceberg를 이해하기 위한 핵심 단어들을 설명할 것이다.

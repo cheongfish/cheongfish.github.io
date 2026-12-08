@@ -63,7 +63,7 @@ layout: default
           <nav class="toc-custom">
           </nav>
           </aside>
-        {% endif %}{{ content }}
+        {% endif %}{% include post-summary.html %}{{ content }}
         {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
       </section>
 
