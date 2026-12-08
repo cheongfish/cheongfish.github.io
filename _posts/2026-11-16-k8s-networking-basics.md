@@ -1,9 +1,14 @@
 ---
-title: "[K8s Networking] Network Basics"
+title: "[Kubernetes] Network Basics"
 date: 2026-11-16 09:00:00 +0900
-categories: [kubernetes, concept]
-tags: [kubernetes, networking]
+categories: [Kubernetes, concept]
+tags: [kubernetes, Network]
 excerpt: "쿠버네티스 네트워킹을 보기 전에 알아두면 좋은 네트워크 기초 개념을 정리한 글"
+summary:
+  - "쿠버네티스에서도 계층 구분이 계속 나오는데, Service는 L3-4에서, Ingress는 L5-7에서 동작한다."
+  - "subnet 안에서는 L2로 한 번에 보내고 subnet 밖으로는 L3 라우팅이 필요한데, 대규모 환경에서는 BGP를 많이 쓴다."
+  - "오버레이는 원래 패킷을 바깥 패킷으로 감싸서 underlay에 거의 의존하지 않지만, 성능이 조금 떨어지고 바깥에서 바로 주소를 찾아갈 수 없다."
+  - "출발지를 바꾸면 SNAT, 목적지를 바꾸면 DNAT이고, 양 끝 장치는 중간에서 주소가 바뀐 걸 모른다."
 ---
 
 Tigera에서 공개한 *Intro to Kubernetes Networking* eBook을 읽고 정리한 내용을 시리즈로 기록하려고 한다.
@@ -29,11 +34,15 @@ Tigera에서 공개한 *Intro to Kubernetes Networking* eBook을 읽고 정리�
 데이터를 보낼 때 각 계층은 자기가 처리하는 데 필요한 제어 정보(header)를 앞에 붙여서 다음 계층으로 넘긴다.
 그래서 완성된 패킷에는 모든 계층의 정보가 들어 있지만, 각 계층은 옆 계층의 header를 이해할 필요가 없다.
 
-```
- App data                                  [  DATA  ]
- L4  + TCP/UDP header (ports)          [L4][  DATA  ]
- L3  + IP header (src/dst IP)      [L3][L4][  DATA  ]
- L2  + Ethernet header/footer  [L2][L3][L4][  DATA  ][FCS]
+```mermaid
+flowchart LR
+  subgraph L2["L2 + Ethernet header / footer (FCS)"]
+    subgraph L3["L3 + IP header (src/dst IP)"]
+      subgraph L4["L4 + TCP/UDP header (ports)"]
+        D["App data"]
+      end
+    end
+  end
 ```
 
 ## IP Addressing and Routing
@@ -66,11 +75,12 @@ route는 관리자가 직접 넣을 수도 있고(static), 라우팅 프로토�
 방식은 여러 가지지만 공통적으로 원래 패킷(inner packet)을 바깥 패킷(outer packet)으로 감싸서 보내고, underlay는 바깥 패킷만 처리한다.
 예를 들어 VXLAN은 inner packet을 UDP로 감싸서 보낸다.
 
-```
- Pod A ──▶ Pod B                          (overlay 주소)
-   │ encapsulate             ▲ decapsulate
- Node1 ═════ underlay ═════▶ Node2
- [Outer IP][UDP][VXLAN][Inner IP][Data]
+```mermaid
+flowchart LR
+  A["Pod A"] -- "encapsulate" --> N1["Node1"]
+  N1 == "underlay<br/>[Outer IP][UDP][VXLAN][Inner IP][Data]" ==> N2["Node2"]
+  N2 -- "decapsulate" --> B["Pod B"]
+  A -. "overlay 주소" .-> B
 ```
 
 underlay 인프라에 거의 의존하지 않는다는 장점이 있지만, 단점도 두 가지 있다.

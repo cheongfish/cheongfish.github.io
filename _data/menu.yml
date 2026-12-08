@@ -18,7 +18,7 @@ topics:
     nav: true
     groups:
       - subs:
-          - { id: kubernetes, title: Kubernetes }
+          - { id: Kubernetes, title: Kubernetes }
 
 # Display order = order below.
 natures:

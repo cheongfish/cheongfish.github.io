@@ -1,9 +1,15 @@
 ---
-title: "[K8s Networking] Network Model"
+title: "[Kubernetes] Network Model"
 date: 2026-11-19 09:00:00 +0900
-categories: [kubernetes, concept]
-tags: [kubernetes, networking, cni]
+categories: [Kubernetes, concept]
+tags: [kubernetes, Network, cni]
 excerpt: "쿠버네티스 네트워크 모델과 CNI, 클러스터 DNS, NAT outgoing, dual stack을 정리한 글"
+summary:
+  - "모든 pod는 자기 IP를 갖고, 클러스터 안의 다른 pod와 NAT 없이 pod IP로 통신한다."
+  - "격리는 network policy로 정의하니 네트워크 자체는 단순하게(flat network) 유지된다."
+  - "실제 연결은 CNI 플러그인이 맡는데, 주로 pod를 네트워크에 붙이는 network plugin과 pod IP를 할당하는 IPAM plugin을 쓴다."
+  - "namespace `bar`의 service `foo`는 같은 namespace에서는 `foo`로, 다른 namespace에서는 `foo.bar`로 찾는다."
+  - "pod IP가 밖에서 라우팅되지 않으면 노드가 SNAT로 출발지를 노드 IP로 바꿔서 바깥과 통신한다."
 ---
 
 이번 글에선 쿠버네티스가 정의한 네트워크 모델과, 그 모델을 실제로 구현하는 방식(CNI)을 정리했다.
@@ -23,11 +29,17 @@ excerpt: "쿠버네티스 네트워크 모델과 CNI, 클러스터 DNS, NAT outg
 
 격리를 네트워크 구조가 아니라 정책으로 정의하기 때문에 네트워크 자체는 단순하게 유지되는데, 이런 형태를 **flat network**라고 부르기도 한다.
 
-```
- Node 1                         Node 2
- Pod A 10.244.1.5  ◀──────────▶ Pod C 10.244.2.9
-  ├ container x ┐ localhost        (pod IP 그대로, NAT 없음)
-  └ container y ┘ 공유
+```mermaid
+flowchart LR
+  subgraph N1["Node 1"]
+    subgraph PA["Pod A 10.244.1.5"]
+      X["container x"] <-- "localhost 공유" --> Y["container y"]
+    end
+  end
+  subgraph N2["Node 2"]
+    PC["Pod C 10.244.2.9"]
+  end
+  PA <-- "pod IP 그대로, NAT 없음" --> PC
 ```
 
 아주 드물게 필요한 경우를 위해 호스트 포트를 pod로 연결하거나(hostPort), pod를 호스트의 network namespace에서 바로 띄워 호스트 IP를 같이 쓰게 하는 방법(hostNetwork)도 지원한다.

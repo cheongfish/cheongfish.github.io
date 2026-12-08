@@ -11,7 +11,7 @@
     - iceberg-features
 - id: k8s-networking
   group: infra
-  title: "Kubernetes Networking"
+  title: "Kubernetes"
   posts:
     - k8s-networking-basics
     - k8s-network-model

@@ -91,14 +91,28 @@ $base0f: #6e7781;
    ========================================================================== */
 
 /*
-   mermaid 다이어그램 중앙 정렬
-   mermaid.run()이 pre.mermaid 안에 svg를 삽입하는데, svg width가 auto라
-   text-align만으로는 정렬되지 않는다. flex로 자식 svg를 가운데 배치한다.
+   mermaid 다이어그램 (assets/js/mermaid-init.js)
+   svg는 원래 크기로 그려진다(useMaxWidth: false). 가운데 정렬은 margin auto로 한다.
+   flex 가운데 정렬은 화면보다 넓은 도표의 왼쪽이 잘려 스크롤로도 볼 수 없다.
+   화면보다 넓으면 가로 스크롤.
    ========================================================================== */
 
 pre.mermaid {
-  display: flex;
-  justify-content: center;
+  display: block;
+  margin: 1.5em 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  > svg {
+    display: block;
+    margin: 0 auto;
+    max-width: none;
+    height: auto;
+  }
 }
 
 .search-content {
@@ -630,3 +644,26 @@ $menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__t
   text-align: right;
   font-size: 14px;
 }
+
+/* 본문 앞 요약 박스 (_includes/post-summary.html) */
+.page__content .post-summary {
+  margin: 0 0 2em;
+  padding: 0.9em 1.2em;
+  background: mix(#fff, $sky-color, 50%);
+  border: 1px solid $border-color;
+  border-left: 4px solid $accent-color;
+  border-radius: 4px;
+}
+.page__content .post-summary__title {
+  margin: 0 0 0.4em;
+  font-weight: 700;
+  color: $accent-color;
+}
+.page__content .post-summary ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.page__content .post-summary li {
+  margin-bottom: 0.25em;
+}
+

@@ -1,0 +1,11 @@
+{%- comment -%} 본문 앞 요약 박스. frontmatter `summary`(문장 목록)가 있는 글에만 그린다. 검수: scripts/ko-review-gate.sh {%- endcomment -%}
+{%- if page.summary and page.summary.size > 0 -%}
+<aside class="post-summary" aria-label="요약">
+  <p class="post-summary__title">요약</p>
+  <ul>
+    {%- for s in page.summary %}
+    <li>{{ s | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>
+    {%- endfor %}
+  </ul>
+</aside>
+{%- endif -%}

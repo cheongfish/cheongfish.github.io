@@ -6,6 +6,10 @@ tags: [iceberg]
 redirect_from:
   - /data-engineering/iceberg-overview/
 excerpt: "Iceberg가 무엇이고 왜 등장했는지 정리한 글"
+summary:
+  - "Iceberg는 대용량 데이터 처리를 위한 테이블 포맷으로, Spark, Trino, Flink 같은 컴퓨팅 엔진과 붙어서 SQL 테이블처럼 동작한다."
+  - "Hive는 데이터를 업데이트하거나 삭제할 때 새로 써야 했고, Iceberg는 이 한계와 메타스토어 의존성을 해결하려고 나왔다."
+  - "Netflix가 내부 데이터 관리 문제 때문에 만들었다가 Apache 인큐베이터 프로젝트로 기여됐고, 점차 대규모 데이터 관리 표준으로 자리 잡았다."
 ---
 
 최근에 업무 하면서 Iceberg에 대해 공부해볼 기회가 생겨, 발표했던 자료를 토대로 기록을 남기려고 한다.
