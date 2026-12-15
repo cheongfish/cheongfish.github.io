@@ -4,7 +4,7 @@ minimal_mistakes_skin: dirt # air, aqua, contrast, dark, dirt, neon, mint, plum,
 
 locale: ko-KR
 title: cheongfish
-description: "TODO: one-line site description"
+description: "LLM 서비스와 데이터, 인프라를 공부하고 만든 과정을 기록합니다."
 url: "https://cheongfish.github.io"
 baseurl: ""
 repository: "cheongfish/cheongfish.github.io"
@@ -14,7 +14,7 @@ search_full_content: true
 
 author:
   name: cheongfish
-  bio: "TODO"
+  bio: "LLM을 실제로 쓰이는 서비스로 만드는 AI Applied Engineer"
   links:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
