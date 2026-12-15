@@ -1,4 +1,5 @@
 # Series page groups. Display order = order below.
 - { id: data, title: Data }
 - { id: infra, title: Infra }
+- { id: architecture, title: Architecture }
 - { id: own, title: 개인 연재 }

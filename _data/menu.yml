@@ -19,6 +19,14 @@ topics:
     groups:
       - subs:
           - { id: Kubernetes, title: Kubernetes }
+  - id: Architecture
+    title: Architecture
+    url: /categories/Architecture/
+    nav: true
+    groups:
+      - subs:
+          - { id: sa-course, title: 강의 소개 }
+          - { id: sa-quality, title: 아키텍처와 품질 }
 
 # Display order = order below.
 natures:

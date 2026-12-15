@@ -53,5 +53,40 @@
     "hash": "b8317025535dea71004fe8a2dd154205f11d0b88e738207623411ebe33bfe290",
     "reviewed_at": "2026-12-08T08:58:56+09:00",
     "score": 45
+  },
+  "_posts/2026-12-08-sa-course-intro.md": {
+    "hash": "d9d546d8ae45d1a7cd0bc23ee20f09cbb26040be858772630383dc5f33153fde",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 47
+  },
+  "_posts/2026-12-08-sa-quality-scenario.md": {
+    "hash": "7e5d52cd76a8c48884b00dcbfbb99cc448412a9b9050d0fb3fc8f81d70405d2b",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-09-sa-trade-off.md": {
+    "hash": "0afd636115b46a12e295e3bd255010090f848f681ccd808592177e2426c463f5",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 47
+  },
+  "_posts/2026-12-10-sa-quality-requirements.md": {
+    "hash": "d6d7ecc59912b79a00ce30723303bb1f8dbc2b2970b070c1d4d6b86675635abf",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 47
+  },
+  "_posts/2026-12-15-sa-hidden-quality.md": {
+    "hash": "7d8e4dd6e02cbbe2b2e4d0f12142aaabbf5cd1bcd4944c19b96204b156c8784f",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-15-sa-iso-25010.md": {
+    "hash": "24b597097afec3130bb08789ab343b9f5aaeadfa8ba1b2f2874f667dc3741c73",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-15-sa-measurable-quality-goals.md": {
+    "hash": "78002707e6e3c01e97b19b2dc810351f25e0bc9afc453cbfb54b9debe3b4bd11",
+    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "score": 46
   }
 }
