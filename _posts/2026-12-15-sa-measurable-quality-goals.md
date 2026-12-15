@@ -9,6 +9,8 @@ summary:
   - "목표에는 조건·대상·지표·목표 네 칸이 모두 있어야 한다. 예를 들면 500 TPS에서 주문 API p95 응답시간 ≤ 500ms다."
   - "ISO/IEC 25023은 측정항목과 측정 함수를 정하지만 목표값은 정하지 않아서, 목표값은 우리 시스템의 요구사항으로 정한다."
   - "AI에게 일을 맡길 때도 측정 가능한 기준을 주고 그 기준으로 검증하게 한다."
+header:
+  teaser: /assets/images/posts/software-architecture/course-thumbnail.png
 ---
 
 이번 글에선 [앞 글](/sa-hidden-quality/)에서 찾은 품질을 검증할 수 있는 목표로 바꾸는 방법을 정리했다.
