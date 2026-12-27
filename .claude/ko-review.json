@@ -60,33 +60,33 @@
     "score": 47
   },
   "_posts/2026-12-08-sa-quality-scenario.md": {
-    "hash": "7e5d52cd76a8c48884b00dcbfbb99cc448412a9b9050d0fb3fc8f81d70405d2b",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "50b80e964696cdea25a3c131389e49998a0807fb919040c8062b914c99b4670e",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 46
   },
   "_posts/2026-12-09-sa-trade-off.md": {
-    "hash": "0afd636115b46a12e295e3bd255010090f848f681ccd808592177e2426c463f5",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "98460d1db121d5a8f486a4419d1b0a93f4980f8f5d1d7da2fa7ddae263509d17",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 47
   },
   "_posts/2026-12-10-sa-quality-requirements.md": {
-    "hash": "d6d7ecc59912b79a00ce30723303bb1f8dbc2b2970b070c1d4d6b86675635abf",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "d7d184e0599408aeef7f19874dde4b9d65e84ae0112b24847400958f77c148be",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 47
   },
   "_posts/2026-12-15-sa-hidden-quality.md": {
-    "hash": "7d8e4dd6e02cbbe2b2e4d0f12142aaabbf5cd1bcd4944c19b96204b156c8784f",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "74c1b0113679c73e98e190ea42e61bc3deab7c954622299856907c6b94a8544d",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 46
   },
   "_posts/2026-12-15-sa-iso-25010.md": {
-    "hash": "24b597097afec3130bb08789ab343b9f5aaeadfa8ba1b2f2874f667dc3741c73",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "b99de3c0baaaa295635ad916ca66e2c4b6327b1f80d6e12f350efda64215bf2a",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 46
   },
   "_posts/2026-12-15-sa-measurable-quality-goals.md": {
-    "hash": "78002707e6e3c01e97b19b2dc810351f25e0bc9afc453cbfb54b9debe3b4bd11",
-    "reviewed_at": "2026-12-15T23:41:42+09:00",
+    "hash": "0dfaa782212cae1ef857ec07ac6ac6f8adcb47840e87b2d3862dd7d2b48623c7",
+    "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 46
   }
 }
