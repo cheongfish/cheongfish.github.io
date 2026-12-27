@@ -88,5 +88,45 @@
     "hash": "0dfaa782212cae1ef857ec07ac6ac6f8adcb47840e87b2d3862dd7d2b48623c7",
     "reviewed_at": "2026-12-27T20:48:40+09:00",
     "score": 46
+  },
+  "_posts/2026-12-27-sa-component-partitioning.md": {
+    "hash": "16fa362fe093b8769c68fa85a806696cb2bc8f4b5e01c151504251744ee79429",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-cross-cutting-concerns.md": {
+    "hash": "361057298216dad09e6d43fca83d78cd5eed6917f66428d1ff3f30e4ecb5b0da",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-ddd-strategic-design.md": {
+    "hash": "19289b46374b866bc73b9a9c6dc87e36ac1c74426865884e2faf7a6815cde2b7",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-drivers.md": {
+    "hash": "54c80af2b899a35242081f2f379a89ea840d7a49d3bafcc338a785475617377b",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-interface-design.md": {
+    "hash": "a617a179b5243c683032d1f1b9fbcdc1a577147378c56c07ee733ef2424ea566",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-modularity.md": {
+    "hash": "c416028b1ae25f0ce2a7a21786ee3127be49408b7cc51a5b15e1b34e867cd541",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-tactics.md": {
+    "hash": "b22169be27bc4ae7ced7e76db502aaea53440709c4913d1569fa7496747e12ec",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-27-sa-vocabulary.md": {
+    "hash": "6b5fb8431f8d480a6ebf299f5b16d6f95a9c46c3e511ba07d3b7f3416c4f9f6f",
+    "reviewed_at": "2026-12-27T20:51:08+09:00",
+    "score": 46
   }
 }
