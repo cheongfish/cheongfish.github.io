@@ -31,3 +31,11 @@
     - sa-measurable-quality-goals
     - sa-quality-scenario
     - sa-trade-off
+    - sa-vocabulary
+    - sa-drivers
+    - sa-tactics
+    - sa-modularity
+    - sa-component-partitioning
+    - sa-ddd-strategic-design
+    - sa-interface-design
+    - sa-cross-cutting-concerns

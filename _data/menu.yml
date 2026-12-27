@@ -27,6 +27,7 @@ topics:
       - subs:
           - { id: sa-course, title: 강의 소개 }
           - { id: sa-quality, title: 아키텍처와 품질 }
+          - { id: sa-design, title: 설계 접근법과 원칙 }
 
 # Display order = order below.
 natures:
