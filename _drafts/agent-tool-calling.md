@@ -13,9 +13,9 @@ summary:
 이번 글에선 에이전트가 외부 기능을 쓰는 기본 구조인 tool calling을 정리한다.
 function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보다 넓게 부르는 말인데, 책은 OpenAI, Anthropic, Gemini의 API와 MCP가 모두 같은 네 단계를 다르게 표현한 것이라고 본다.
 
-## 네 단계
+## Tool Calling의 동작 원리
 
-| 단계 | 하는 일 | 담당 |
+| 단계 | 처리 내용 | 담당 |
 | --- | --- | --- |
 | Describe | 도구의 이름, 설명, 입력 스키마를 모델에 알린다 | host |
 | Decide | 바로 답할지, 어떤 도구를 어떤 인자로 부를지 고른다 | 모델 |
@@ -27,11 +27,13 @@ function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보�
 출처: [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 11 Function Calling & Tool Use. © 2026 Rohit Ghumare, [MIT License](https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/LICENSE)
 {: .image-source}
 
-**모델이 맡는 건 Decide 하나뿐이다.**
-모델은 호출하겠다는 JSON만 내놓고 실행은 host가 하기 때문에, 검증과 승인, timeout은 모두 Execute 단계에 넣는다.
+### 모델은 고르고 host가 실행한다
+
+**모델이 맡는 건 Decide 하나뿐**이라 호출하겠다는 JSON만 내놓는다.
+실제 실행은 host가 하기 때문에, 검증과 승인, timeout은 모두 Execute 단계에 넣는다.
 모델이 호출을 멈추지 않을 때를 대비해 최대 반복 횟수도 정해 둔다.
 
-## Tool Registry
+### Tool Registry로 이름과 함수 잇기
 
 host는 모델이 말한 도구 이름을 실제 함수로 이어 줘야 한다.
 이름으로 스키마와 handler를 찾아 주는 저장소가 tool registry다.
@@ -49,10 +51,12 @@ result = tool.handler(query="factory method registry")
 | evaluator 객체를 생성 | tool spec과 handler를 조회 |
 | `evaluate(run_result)` 실행 | `handler(**arguments)` 실행 |
 
-호출하는 쪽은 이름과 계약만 알고 구현은 몰라도 된다.
+둘 다 이름과 계약만 알면 부를 수 있고, 구현은 몰라도 된다.
 등록되지 않은 도구를 부르면 조용히 넘기지 않고 명시적으로 실패시킨다.
 
-## 스키마 설계
+## 모델이 읽기 좋은 도구 만들기
+
+### 쓰지 않는 경우까지 적는 스키마
 
 모델은 설명만 읽고 도구를 고른다.
 `search_contacts`와 `get_customer_details`의 설명이 둘 다 "사람을 찾는다"라면 구분할 방법이 없으니, **쓰지 않는 경우까지** 같이 적는다.
@@ -67,7 +71,7 @@ Do not use for historical weather or multi-day forecasts.
 - 값이 정해진 인자는 enum으로, ID는 pattern으로 제한함
 - 날짜처럼 형식이 있는 인자는 설명에 예시를 넣음
 
-## 오류도 모델이 읽는다
+### 고치는 방법을 알려 주는 오류 메시지
 
 인자 검증에 실패하거나 도구가 오류를 내면 예외로 끝내지 않고 도구 결과로 돌려준다.
 모델이 읽고 고칠 수 있도록 무엇이 틀렸고 어떻게 써야 하는지 적는다.
@@ -78,17 +82,18 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 ```
 
 성공한 결과에도 API key나 개인정보가 섞일 수 있으니 모델에 돌려주기 전에 걸러 낸다.
-모델이 쓴 SQL을 그대로 DB에 보내지 않는 것도 같은 맥락이다.
+모델이 쓴 SQL도 그대로 DB에 보내지 않는다.
 
-## Read tool과 Write tool
+## 부작용이 있는 도구 다루기
+
+### Read tool과 Write tool
 
 책은 부작용이 없는 도구를 pure, 상태를 바꾸거나 돈을 쓰는 도구를 consequential로 나눈다.
 `search_docs`는 미리 불러도 문제가 없지만 `send_email`은 막아 둘 장치가 필요하다.
 
-책은 Meta의 "Rule of Two"도 소개한다.
-신뢰할 수 없는 입력, 민감한 데이터, consequential한 행동 중 한 턴에 둘까지만 허용하라는 규칙이다.
+책은 신뢰할 수 없는 입력, 민감한 데이터, consequential한 행동 중 한 턴에 둘까지만 허용하라는 Meta의 "Rule of Two"도 소개한다.
 
-## 재시도하면 두 번 결제된다
+### Idempotency key로 중복 결제 막기
 
 서버가 결제를 끝낸 직후 연결이 끊기면, 응답을 못 받은 쪽의 재시도가 두 번째 결제가 된다.
 
@@ -101,18 +106,18 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 요청 ID는 재시도할 때마다 바뀌기 때문에, 같은 결제라는 사실은 `checkout-7` 같은 key를 인자로 넘겨야 서버가 알 수 있다.
 
 timeout은 두 개를 둔다.
-진행 소식이 없을 때 끊는 idle timeout은 소식이 올 때마다 다시 세고, 시작부터 재는 maximum timeout은 소식이 계속 와도 연장하지 않는다.
+idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 센다.
+maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
 
-## 병렬 호출
+## 병렬 호출을 켤 때와 끌 때
 
 세 도시의 날씨처럼 서로 독립적인 조회는 한 턴에 같이 부르면 가장 느린 호출만큼만 기다리면 된다.
-파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끄고, 끝나는 순서가 뒤섞이니 결과에는 호출 ID를 꼭 붙인다.
+이때 끝나는 순서가 뒤섞이니 결과에는 호출 ID를 꼭 붙인다.
+파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끈다.
 
-Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤다.
-기본으로 켜져 있고, `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
+Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤는데, 기본으로 켜져 있고 `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
 
-다시 한번 정리하자면, 모델은 고르기만 하고 책임은 host가 진다.
-도구를 잘 고르게 하는 건 설명이고, 안전하게 실행하는 건 검증과 승인, 재시도 규칙이다.
+다시 한번 정리하자면, 모델은 설명을 보고 도구를 고르기만 하고 책임은 host가 지기 때문에, 검증과 승인, 재시도 규칙은 host에 넣는다.
 
 ---
 
