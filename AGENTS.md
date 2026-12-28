@@ -70,6 +70,12 @@ bundle exec jekyll build            # same build CI runs (CI also sets JEKYLL_EN
 - Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - A new post you are asked to draft goes in `_drafts/` (no date in the file name) until the maintainer asks to publish it.
+- Drafting new posts:
+  - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example, and end on the final point or an open question.
+  - Keep tables to at most 1–2 per post, only when comparing or mapping several items. If 2–3 items can be explained in 2–3 sentences, write prose instead.
+  - Do not fill a post with book or spec summaries alone. Before drafting, pull 1–2 points of the maintainer's own perspective (why they looked it up, what felt unclear, or where they disagree) from their notes or by asking; never invent personal experience.
+  - Vary paragraph length instead of cutting every paragraph to 2–3 sentences. Keep sentence endings consistent with the body (`~한다`), and do not switch bullet lists into noun-style endings (`~함`, `~둠`, `~줌`).
+  - Avoid repeating defensive disclaimers or meta-commentary (`2026-12-28 기준이다`, `가상의 회사다`, `표 오른쪽은 내가 해석한 내용이다`). Mention a spec version or reference date once only where it actually matters.
 
 ## Korean Prose Review
 
@@ -79,7 +85,7 @@ Scope: any file whose prose is Korean, whatever its kind: posts (`_posts/`, and 
 
 When: whenever Korean prose is added or changed, before the change is committed for publishing. A draft left in `_drafts/` is reviewed when it is moved to `_posts/`. Typo-only fixes do not need a full review.
 
-- Review the prose only. Leave frontmatter keys, code blocks, commands, paths, links, image references, and table data untouched.
+- Review the prose only. Leave frontmatter keys, code blocks, commands, paths, links, and image references untouched. Keep all facts and values inside tables unchanged, though a small 2–3 row table that reads better as prose may be unpacked into sentences (per rule 16 of `humanize-ko`).
 - Pick the skill's genre by document: posts and portfolio write-ups are blog (keep the author's opinions, hesitation, jokes, and asides, and follow the voice samples in the skill); the resume is a report (noun-ending bullets, numbers instead of adjectives, no invented results); short UI strings get the light mode.
 - Review, do not silently rewrite. Show the maintainer the score (original → revised), the main changes (original → revised), and any `출처 확인 필요` flags, and apply the edits only after they agree.
 - Passing score: a document is ready to publish only when its revised text scores 45/50 or higher on the skill's 50-point rubric. This bar applies on top of the skill's own procedure: keep revising past the skill's one-extra-pass limit until it is met. The skill's hard rules still win over the score: do not change facts, numbers, names, quotes, the strength of claims, or the author's voice to gain points. If 45 cannot be reached without breaking one of them, stop and report the score and what blocks it instead of forcing it.
