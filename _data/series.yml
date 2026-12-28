@@ -39,3 +39,25 @@
     - sa-ddd-strategic-design
     - sa-interface-design
     - sa-cross-cutting-concerns
+# How to build and run agents: tools, context, state, permissions, evaluation.
+- id: agent-engineering
+  group: ai
+  title: "에이전트 엔지니어링"
+  posts:
+    - agent-core-concepts
+    - agent-tool-calling
+    - agent-context-rag
+    - agent-state-machine
+    - agent-workflow-multi-agent
+    - agent-permission-sandbox
+    - agent-human-approval
+    - agent-evaluation-tracing
+    - agent-loop-engineering
+# Specs that connect agents to the outside: MCP, A2A, Poppy.
+- id: agent-protocols
+  group: ai
+  title: "에이전트 프로토콜"
+  posts:
+    - agent-mcp
+    - agent-a2a
+    - agent-mcp-a2a-poppy
