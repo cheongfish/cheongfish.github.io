@@ -145,8 +145,8 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-evaluation-tracing.md": {
-    "hash": "cb1eee0201d1d3074359b6cb34f67d819835ba79e276d53302e31fd0c90bdc90",
-    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "hash": "96ed58aadaf8df086c955f2f9ab87dd53fe9dca284dea87337d6ea5fc8c45ab2",
+    "reviewed_at": "2026-12-28T23:45:02+09:00",
     "score": 45
   },
   "_posts/2026-12-28-agent-human-approval.md": {
@@ -170,8 +170,8 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-permission-sandbox.md": {
-    "hash": "5209965399fc6e143a79b1849d805124e831cfce954f616f92a9ee496e207862",
-    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "hash": "bdeae3d2bcc172ecfda22a0ac606f755947e78d9f24624c0f380abf984b1b97e",
+    "reviewed_at": "2026-12-28T23:45:01+09:00",
     "score": 45
   },
   "_posts/2026-12-28-agent-state-machine.md": {
@@ -185,8 +185,8 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-workflow-multi-agent.md": {
-    "hash": "fec6ec06db0b21dab989ed12f036faef3f5b6046cfab8f3f5857f572f02727a6",
-    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "hash": "c9dee77ef8a2e8f3d425b617dc221b7dfcd78923df66694aaaa5fda063392d6e",
+    "reviewed_at": "2026-12-28T23:45:01+09:00",
     "score": 46
   }
 }
