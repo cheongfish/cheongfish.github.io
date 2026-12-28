@@ -675,3 +675,36 @@ $menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__t
   margin-bottom: 0.25em;
 }
 
+
+/*
+   본문 표
+   - 테마 기본값(본문의 0.75배)은 본문 14px 에서 10.5px 가 되어 너무 작다. 본문과 같은 크기로 쓴다
+   - 테마의 display: block 은 열이 본문 폭만큼 늘어나지 않으므로 table 로 되돌린다
+   - 줄 번호가 있는 코드 블록(.rouge-table)은 제외한다
+   ========================================================================== */
+
+.page__content table:not(.rouge-table) {
+  display: table;
+  font-size: 1em;
+  line-height: 1.6;
+
+  th,
+  td {
+    padding: 0.65em 0.8em;
+  }
+
+  td > code {
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  // 좁은 화면: 열이 한두 글자 폭으로 눌리지 않게 하고, 긴 영어 단어는 칸 안에서 줄을 바꾼다
+  @media (max-width: 600px) {
+    th,
+    td {
+      min-width: 4.8em;
+      padding: 0.55em 0.5em;
+      overflow-wrap: anywhere;
+    }
+  }
+}

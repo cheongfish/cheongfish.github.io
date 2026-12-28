@@ -57,6 +57,15 @@ bundle exec jekyll build            # same build CI runs (CI also sets JEKYLL_EN
 - Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. `categories` holds one or more sub-menu ids from `_data/menu.yml` and exactly one nature id (e.g. `[data-lakehouse, concept]`); a post whose sub-menu id is not in `menu.yml` shows up in no topic. Add a new sub-menu or topic to `menu.yml` first (ask the maintainer before inventing a topic). Categories do not affect the URL. Also use `tags`. Optional: `excerpt`, `summary` (a list of short sentences drawn as a 요약 box before the body by `_includes/post-summary.html`; only what the body says), `toc: false`, `header` images.
 - Preserve existing frontmatter: do not drop or rename keys. `date` sets publishing order; do not change it unless asked. The URL is `/{slug}/`, so a renamed file needs `redirect_from` with its old URL.
 - Preserve the author's voice: do not turn casual Korean into formal prose, do not add emoji, and do not append summaries or closing remarks nobody asked for.
+- Headings (`##`, `###`) in posts read like a tech blog's table of contents:
+  - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay로 작업 이어 가기`, not `## 저장과 재개`). Promise only what the section says; no hype.
+  - No colon followed by an explanation (`## 가용성: 30초 안에 복구`), and no label prefix (`예:`, `사례:`, `실습:`). Drop the explanation or make it a `###` under the heading. A colon inside an identifier (`externalTrafficPolicy:local`) is fine.
+  - Aim for 3 to 5 `##` per post, not counting `# Reference`: merge short neighboring sections and keep their topics as `###`.
+  - Changing a heading changes its anchor: search `_posts/`, `_drafts/`, `_pages/` and `_data/` for links to the old one first.
+- Table column headers are short Korean nouns or noun phrases (`확인 내용`, `잘못된 예`, `선택 주체`), or the technical term itself:
+  - No sentences, questions, or clauses that trail off (`무엇을 보나`, `이렇게 쓰면`), and no colon explanations.
+  - Prefer a concrete noun over `~것`, `~일`, `~쪽` (`격리 대상`, not `격리하는 것`). A clear modifier + noun is fine (`좋아지는 품질`).
+  - Row labels in the first column of a comparison table (empty first header) follow the same rule (`저장 대상`, not `저장하는 것`). Other cells may be sentences.
 - Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - A new post you are asked to draft goes in `_drafts/` (no date in the file name) until the maintainer asks to publish it.
