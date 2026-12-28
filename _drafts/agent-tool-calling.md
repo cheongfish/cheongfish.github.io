@@ -27,13 +27,13 @@ function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보�
 출처: [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 11 Function Calling & Tool Use. © 2026 Rohit Ghumare, [MIT License](https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/LICENSE)
 {: .image-source}
 
-### 모델은 고르고 host가 실행한다
+### 모델과 host의 역할 분담
 
 **모델이 맡는 건 Decide 하나뿐**이라 호출하겠다는 JSON만 내놓는다.
 실제 실행은 host가 하기 때문에, 검증과 승인, timeout은 모두 Execute 단계에 넣는다.
 모델이 호출을 멈추지 않을 때를 대비해 최대 반복 횟수도 정해 둔다.
 
-### Tool Registry로 이름과 함수 잇기
+### Tool Registry의 이름과 함수 연결
 
 host는 모델이 말한 도구 이름을 실제 함수로 이어 줘야 한다.
 이름으로 스키마와 handler를 찾아 주는 저장소가 tool registry다.
@@ -54,7 +54,7 @@ result = tool.handler(query="factory method registry")
 둘 다 이름과 계약만 알면 부를 수 있고, 구현은 몰라도 된다.
 등록되지 않은 도구를 부르면 조용히 넘기지 않고 명시적으로 실패시킨다.
 
-## 모델이 읽기 좋은 도구 만들기
+## 모델이 읽기 좋은 도구 설계
 
 ### 쓰지 않는 경우까지 적는 스키마
 
@@ -84,7 +84,7 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 성공한 결과에도 API key나 개인정보가 섞일 수 있으니 모델에 돌려주기 전에 걸러 낸다.
 모델이 쓴 SQL도 그대로 DB에 보내지 않는다.
 
-## 부작용이 있는 도구 다루기
+## 부작용이 있는 도구의 안전장치
 
 ### Read tool과 Write tool
 
@@ -93,7 +93,7 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 
 책은 신뢰할 수 없는 입력, 민감한 데이터, consequential한 행동 중 한 턴에 둘까지만 허용하라는 Meta의 "Rule of Two"도 소개한다.
 
-### Idempotency key로 중복 결제 막기
+### Idempotency key를 이용한 중복 결제 방지
 
 서버가 결제를 끝낸 직후 연결이 끊기면, 응답을 못 받은 쪽의 재시도가 두 번째 결제가 된다.
 
@@ -109,7 +109,7 @@ timeout은 두 개를 둔다.
 idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 센다.
 maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
 
-## 병렬 호출을 켤 때와 끌 때
+## 병렬 호출의 사용 기준
 
 세 도시의 날씨처럼 서로 독립적인 조회는 한 턴에 같이 부르면 가장 느린 호출만큼만 기다리면 된다.
 이때 끝나는 순서가 뒤섞이니 결과에는 호출 ID를 꼭 붙인다.

@@ -58,7 +58,8 @@ bundle exec jekyll build            # same build CI runs (CI also sets JEKYLL_EN
 - Preserve existing frontmatter: do not drop or rename keys. `date` sets publishing order; do not change it unless asked. The URL is `/{slug}/`, so a renamed file needs `redirect_from` with its old URL.
 - Preserve the author's voice: do not turn casual Korean into formal prose, do not add emoji, and do not append summaries or closing remarks nobody asked for.
 - Headings (`##`, `###`) in posts read like a tech blog's table of contents:
-  - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay로 작업 이어 가기`, not `## 저장과 재개`). Promise only what the section says; no hype.
+  - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay를 이용한 작업 재개`, not `## 저장과 재개`). Promise only what the section says; no hype.
+  - End Korean headings on a noun, the first heading of a post included (`## 병렬 호출의 사용 기준`, `## 품질 체계의 필요성`). No sentences or questions (`~다`, `~까`, `~나`), no `~하기`, and no `~할 때` or `~것`. Short English headings are fine.
   - No colon followed by an explanation (`## 가용성: 30초 안에 복구`), and no label prefix (`예:`, `사례:`, `실습:`). Drop the explanation or make it a `###` under the heading. A colon inside an identifier (`externalTrafficPolicy:local`) is fine.
   - Aim for 3 to 5 `##` per post, not counting `# Reference`: merge short neighboring sections and keep their topics as `###`.
   - Changing a heading changes its anchor: search `_posts/`, `_drafts/`, `_pages/` and `_data/` for links to the old one first.

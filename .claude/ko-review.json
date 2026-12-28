@@ -60,13 +60,13 @@
     "score": 47
   },
   "_posts/2026-12-08-sa-quality-scenario.md": {
-    "hash": "549fd1fc69ab9e1d87472a1110bf8b06b62c602ff985567ca5a0c1907d269eff",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "dbe39d0f04ef3496b09d76d5f9621c4ee99403c81f2f6c2602d9e10f925e764e",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-09-sa-trade-off.md": {
-    "hash": "c35005e5d5300141c42d5ecda4609c6ddb02e2c28642c85dce810b4bc3bbb8a4",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "cc38c5822b8ec3c5e415960d9814fa05175565b5020e571f84d8a6b3ffd51b37",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-10-sa-quality-requirements.md": {
@@ -75,58 +75,58 @@
     "score": "skip"
   },
   "_posts/2026-12-15-sa-hidden-quality.md": {
-    "hash": "2ddf1f64e0176d288ebdcd9e05752b313d5a952fd8fe58c1e38aa31649e82aa9",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "d9778b57b8ca29130e36eb0b70adcf390420c839313c7bddb6b2ff4611ecabd2",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-15-sa-iso-25010.md": {
-    "hash": "588ee1f56b5beb8071ec41fbb8af854aec751a79c23a3bf8b4e67753867810d8",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "e1bf95fe8f5c954f24a6639fe3829718406b9cf4d797f282a875c9d233d996f1",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-15-sa-measurable-quality-goals.md": {
-    "hash": "5cfc0bd15c36bfa6dc17138fcd894e6fdb50908d07fab83b250cce672899a418",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "aaf7cb440b8de2b125ac1f46778182342a78acfe4c90cbd62f8c9a0719547cbe",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-component-partitioning.md": {
-    "hash": "00e170efd984b95bd7f6498cd2d6d572badd12db20d989a8e98a6cf9efc29540",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "e277a8e949eb35346991285b1b7777bdfec7237ddcd3882e37ee441d15e811a1",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-cross-cutting-concerns.md": {
-    "hash": "7ed9df661f8d70c56d098203dbf926cc77f6770245cd40c23fbb10f57128b0eb",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "c1a0ec259f7f13c3a9eb00512a78cdb67b4bda718246e32ab14b93d0a6f3dfc6",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-ddd-strategic-design.md": {
-    "hash": "7afb472a2d75bf4f03b8a2cdb71d025b223d2e81a9ac08d9716f25bc1a772d2f",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "254e2a6b101971451402b5a391585121e86f4a5e85e2ef011b1e7b327058c4e2",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-drivers.md": {
-    "hash": "b5ce6160cf10d117d6d36c224cc27a32c8f14002f7b1f39ca4308935a497e0e5",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "a5ec4bf8251d75556ece912db30ac8daaf0e0ae7e0fe21a1d5abc7aa8eb81c92",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-interface-design.md": {
-    "hash": "5a51ce10b7641b97509c163fe1a1dfb1d0fdbc8e601a0cb1e36268d8aaf623a9",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "8760dedff7ee6d3221608f2024df4879c229fc8536e248c45a5209c37dcd236c",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-modularity.md": {
-    "hash": "1abc12828a0441adda875686cc0beab1a2fd7456d4ce0ae3a05294c10435df4a",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "ac5952898e7d2284e38e48fbd13b729beaf2668ed9889a5ff3e6d7b28830d773",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-tactics.md": {
-    "hash": "f1ffec7a5b6e3d55ad4f97923beac8405b989a9963d983d6f6a410043f740dbc",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "470932911e454942871fe8b8a2233f0a83394f3a0e513900038ba340784a37c1",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   },
   "_posts/2026-12-27-sa-vocabulary.md": {
-    "hash": "9759e818c85a0fe53aa332c281e8739248e0044d7674b8da14b7e64a7330185a",
-    "reviewed_at": "2026-12-28T22:26:16+09:00",
+    "hash": "73d8f606ae496c998219796a2d1d17a99f158390f9c36f3d6aea6d27155eb57d",
+    "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
   }
 }
