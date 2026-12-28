@@ -2,4 +2,5 @@
 - { id: data, title: Data }
 - { id: infra, title: Infra }
 - { id: architecture, title: Architecture }
+- { id: ai, title: AI }
 - { id: own, title: 개인 연재 }

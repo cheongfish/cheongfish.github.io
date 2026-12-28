@@ -28,6 +28,13 @@ topics:
           - { id: sa-course, title: 강의 소개 }
           - { id: sa-quality, title: 아키텍처와 품질 }
           - { id: sa-design, title: 설계 접근법과 원칙 }
+  - id: AI
+    title: AI
+    url: /categories/AI/
+    nav: true
+    groups:
+      - subs:
+          - { id: agent, title: Agent }
 
 # Display order = order below.
 natures:
