@@ -128,5 +128,65 @@
     "hash": "73d8f606ae496c998219796a2d1d17a99f158390f9c36f3d6aea6d27155eb57d",
     "reviewed_at": "2026-12-28T22:34:55+09:00",
     "score": "skip"
+  },
+  "_posts/2026-12-28-agent-a2a.md": {
+    "hash": "2fcaba38f7d7b041730cbe2bdf96f24b6612136d28a028fffd950df636754ab5",
+    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-context-rag.md": {
+    "hash": "066d5e68730fe7c9a78d69cde1e590826ba62049b00ff78817c21e3d1e9cfb38",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-core-concepts.md": {
+    "hash": "537f86c891c35ddfac1ecc545993a6745e338f406757d4486658d2eb1e4fda1d",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-evaluation-tracing.md": {
+    "hash": "cb1eee0201d1d3074359b6cb34f67d819835ba79e276d53302e31fd0c90bdc90",
+    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "score": 45
+  },
+  "_posts/2026-12-28-agent-human-approval.md": {
+    "hash": "2c2250a438cd13dd0ea2dab4819bfa66c4f56c26784ce3705f8d039bd06b925a",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-loop-engineering.md": {
+    "hash": "91aa0b37d961f4c3cdcf457c3038c86f82eb2d056c3b15f6fff1a0296353493e",
+    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-mcp-a2a-poppy.md": {
+    "hash": "db4d4156369d782e6b640f42b94f0c7980e925ccaca25fc5a6be1fe0c682df54",
+    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "score": 47
+  },
+  "_posts/2026-12-28-agent-mcp.md": {
+    "hash": "0026ba21b1b7194dfe38ae1291e207932345eaed3c4fd0409528ed209d17a8ef",
+    "reviewed_at": "2026-12-28T23:41:38+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-permission-sandbox.md": {
+    "hash": "5209965399fc6e143a79b1849d805124e831cfce954f616f92a9ee496e207862",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 45
+  },
+  "_posts/2026-12-28-agent-state-machine.md": {
+    "hash": "b6830677d99d05cab1fe411cdc220002e7bff247f6674bac573ea782f40f285f",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-tool-calling.md": {
+    "hash": "b2c4726e02a0cb3321f5c04417c92957209baa214e9b23a99f316a5341772b67",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-28-agent-workflow-multi-agent.md": {
+    "hash": "fec6ec06db0b21dab989ed12f036faef3f5b6046cfab8f3f5857f572f02727a6",
+    "reviewed_at": "2026-12-28T23:41:37+09:00",
+    "score": 46
   }
 }

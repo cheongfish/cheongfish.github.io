@@ -1,5 +1,6 @@
 ---
 title: "[Agent] Tool Calling"
+date: 2026-12-28 23:22:29 +0900
 categories: [agent, study]
 tags: [agent, tool-calling, function-calling]
 excerpt: "모델은 호출하겠다고 말할 뿐 실행하지 않는다, tool calling의 네 단계와 스키마 설계, 재시도 정리"
@@ -11,7 +12,8 @@ summary:
 ---
 
 이번 글에선 에이전트가 외부 기능을 쓰는 기본 구조인 tool calling을 정리한다.
-function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보다 넓게 부르는 말인데, 책은 OpenAI, Anthropic, Gemini의 API와 MCP가 모두 같은 네 단계를 다르게 표현한 것이라고 본다.
+function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보다 넓게 부르는 말이다.
+책은 OpenAI, Anthropic, Gemini의 API와 MCP가 표현만 다를 뿐 모두 같은 네 단계라고 본다.
 
 ## Tool Calling의 동작 원리
 
@@ -106,12 +108,11 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 요청 ID는 재시도할 때마다 바뀌기 때문에, 같은 결제라는 사실은 `checkout-7` 같은 key를 인자로 넘겨야 서버가 알 수 있다.
 
 timeout은 두 개를 둔다.
-idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 센다.
-maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
+idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 세지만, maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
 
 ## 병렬 호출의 사용 기준
 
-세 도시의 날씨처럼 서로 독립적인 조회는 한 턴에 같이 부르면 가장 느린 호출만큼만 기다리면 된다.
+세 도시의 날씨처럼 서로 독립적인 조회는 한 턴에 같이 불러서 가장 느린 호출만큼만 기다리면 된다.
 이때 끝나는 순서가 뒤섞이니 결과에는 호출 ID를 꼭 붙인다.
 파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끈다.
 
