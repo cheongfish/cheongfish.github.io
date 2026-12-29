@@ -27,6 +27,18 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
   - Vary paragraph length instead of cutting every paragraph to 2–3 sentences. Keep sentence endings consistent with the body (`~한다`), and do not switch bullet lists into noun-style endings (`~함`, `~둠`, `~줌`).
   - Avoid repeating defensive disclaimers or meta-commentary (`2026-12-28 기준이다`, `가상의 회사다`, `표 오른쪽은 내가 해석한 내용이다`). Mention a spec version or reference date once only where it actually matters. In experience posts, measurement conditions, limits on comparing results, and notation definitions are not disclaimers: state each once.
 
+## Sentence and Paragraph Structure
+
+For new posts of every nature. Keep the `~다` ending; these rules shape how sentences connect, not the tone.
+
+- Build a paragraph as one line of reasoning, usually 3 to 5 sentences: situation, problem, response, result. Not every paragraph needs all four.
+- Show how sentences relate with a connective where the logic turns (`하지만`, `그래서`, `반면`, `다만`). Do not open consecutive sentences with one.
+- Put the purpose before the action (`~하려고 ~했다`) and the reason right after the claim (`~때문이다`).
+- After a number, say what it means in the same or the next sentence.
+- Explain how something works in the present tense; tell what was done in the past tense, with the person who did it as the subject.
+- When a section leads to the next, end it on the problem the next one answers. Do not announce it (`다음으로 ~를 알아보자`), and phrase it as a question at most once per post.
+- Bold a whole concluding sentence, at most one per `##` section, not scattered keywords.
+
 ## Experience Posts
 
 For posts with the nature `troubleshooting` or `dev-log`, in addition to the rules above:
