@@ -29,7 +29,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
 
 ## Sentence and Paragraph Structure
 
-For new posts of every nature. Keep the `~다` ending; these rules shape how sentences connect, not the tone.
+For every post, new or existing, of every nature. Keep the `~다` ending; these rules shape how sentences connect, not the tone.
 
 - Build a paragraph as one line of reasoning, usually 3 to 5 sentences: situation, problem, response, result. Not every paragraph needs all four.
 - Show how sentences relate with a connective where the logic turns (`하지만`, `그래서`, `반면`, `다만`). Do not open consecutive sentences with one.
