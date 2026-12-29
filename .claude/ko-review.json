@@ -130,9 +130,9 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-a2a.md": {
-    "hash": "bbfdd9670d2d56f995c30a88914205872dc24fea38998ab3027d0aef5f7e0246",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "821c194c1d4c435a0a2cc67861f3c0d6bbaa1642badffb0119e63ae0784984ac",
+    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "score": 47
   },
   "_posts/2026-12-28-agent-context-rag.md": {
     "hash": "b465b7fe2da7482d3c8f8b679355910729e47890c5922ae0d6285fd8532dd791",
@@ -160,14 +160,14 @@
     "score": 47
   },
   "_posts/2026-12-28-agent-mcp-a2a-poppy.md": {
-    "hash": "0ff73b010fb6e15ce033857fefdf67c651085a53a80e82ae40758d0660c947bc",
-    "reviewed_at": "2026-12-29T16:48:40+09:00",
-    "score": 46
+    "hash": "ff0280c3d94dcf5a59f119550ed92b70de8c62ca583e17182c81ffa7a7811fbd",
+    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "score": 47
   },
   "_posts/2026-12-28-agent-mcp.md": {
-    "hash": "3e181cd43e8090084d6785027774d752d434aea841c1da7a676fd94c5445db18",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "82d9314a318a192ff1122f16fa85d6c1453ee2a2300b9f2deef26eaffd4bdd7b",
+    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "score": 47
   },
   "_posts/2026-12-28-agent-permission-sandbox.md": {
     "hash": "c1d0fc78da06a0c7983b41d764b8597194ff956ab96429138b6294a13fb91e5b",
