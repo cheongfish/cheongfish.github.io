@@ -14,7 +14,7 @@ search_full_content: true
 
 author:
   name: cheongfish
-  bio: "LLM을 실제로 쓰이는 서비스로 만드는 AI Applied Engineer"
+  bio: "AI와 사람이 믿고 쓸 수 있는 데이터를 고민하는 AI 서비스 개발자"
   links:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
