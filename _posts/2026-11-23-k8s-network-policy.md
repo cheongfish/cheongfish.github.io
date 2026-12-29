@@ -11,8 +11,8 @@ summary:
   - "모든 pod에 ingress 규칙을 걸고, egress 규칙과 default deny까지 두는 걸 권장한다."
 ---
 
-이번 글에선 쿠버네티스 네트워크를 보호하는 기본 도구인 Network Policy를 정리했다.
-앞 글인 Network Model에서 "격리는 network policy로 한다"고 했는데, 그 정책이 무엇이고 어떻게 쓰는지에 대한 내용이다.
+앞 글인 Network Model에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
+그럼 네트워크를 보호하는 기본 도구인 이 정책은 누가 강제하고, 어디까지 막을 수 있을까?
 
 ## What is Network Policy?
 
@@ -145,10 +145,6 @@ spec:
 
 Calico Enterprise에는 policy tier로 정책에 계층을 두는 기능이 있다.
 tier마다 RBAC으로 다룰 사람을 정해두면 여러 팀에 권한을 나눠줄 수 있다.
-
-다시 한번 정리하자면, network policy는 IP 대신 label로 워크로드를 고르고 클러스터 안에서 north-south와 east-west를 모두 통제한다.
-쿠버네티스 정책은 네트워크 플러그인이 강제하고, Calico를 쓰면 전역 정책, deny와 log, 우선순위, 호스트 보호까지 쓸 수 있다.
-모든 pod에 ingress 규칙을 걸고, egress와 default deny까지 두는 것이 권장하는 형태다.
 
 ---
 

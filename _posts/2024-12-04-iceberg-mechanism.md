@@ -10,18 +10,18 @@ summary:
   - "Iceberg는 Catalog, Metadata layer, Data layer 세 계층으로 나뉜다."
   - "쿼리 엔진은 Catalog, Metadata file, ManifestList file, Manifest file, Data file 순서로 내려가면서 읽을 범위를 좁힌다."
   - "ManifestList file에서 partitioning spec으로 읽지 않아도 될 manifest file을 걸러내서, 대용량 데이터에서도 성능이 잘 나온다."
-  - "Manifest file의 컬럼 통계정보로 조건절에 맞는 Row를 찾아 원본 파일에서 어디까지 읽을지 정한다."
+  - "Manifest file의 컬럼 통계정보로 조건절에 맞는 Row가 없는 원본 파일을 걸러낸다."
 ---
 
-이번 글에선 Iceberg의 작동 원리를 설명할 것이다.
+Iceberg에서 쿼리를 질의하면 쿼리 엔진은 Catalog부터 Data file까지 차례로 내려가면서 읽을 범위를 좁힌다.
 Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저 보고 오는 것을 추천한다.
-가장 간단한 쿼리를 질의했을 때의 동작원리를 설명하였지만, 다른 조건이 추가됐을 때(스키마 변화, 파티션 변화, 조건절 추가 등등)도 원리는 크게 벗어나지 않기 때문에, 본문 내용을 잘 이해한다면 다양한 상황에서의 동작원리도 쉽게 이해할 수 있을 것이다.
+가장 간단한 Select 쿼리의 동작원리를 설명하였지만, 다른 조건이 추가됐을 때(스키마 변화, 파티션 변화, 조건절 추가 등등)도 원리는 크게 벗어나지 않기 때문에, 본문 내용을 잘 이해한다면 다양한 상황에서의 동작원리도 쉽게 이해할 수 있을 것이다.
 
 ## Layers
 
 ![](/assets/images/posts/iceberg/mechanism-01.png)
 
-Iceberg의 계층은 크게 Catalog, Metadata layer, Data layer 세 가지로 구분되어 있다.
+Iceberg의 계층은 Catalog, Metadata layer, Data layer로 구분되어 있다.
 
 ### Catalog
 
@@ -34,12 +34,12 @@ Catalog를 사용하면 데이터를 논리적으로 정의할 수 있어서 복
 
 ### Data layer
 
-**원본 데이터가 저장되어 있는 계층**이며, 쓰기 작업을 진행할 때의 파일형식은 Catalog에서 지정할 수 있다. 파일형식은 Parquet, Avro, ORC를 지원한다.
-Delete Data도 여기에 같이 저장하는데, Snapshot을 기반으로 동작하는 상황에서는 Delete도 Snapshot을 저장하고, 테이블을 읽을 때 제외할 파일(Snapshot)도 같이 읽어야 하기 때문이다.
+원본 데이터가 저장되어 있는 계층이며, 쓰기 작업을 진행할 때의 파일형식은 Catalog에서 지정할 수 있다. 파일형식은 Parquet, Avro, ORC를 지원한다.
+Delete Data도 여기에 같이 저장하는데, 원본 파일을 고치지 않고 삭제된 Row를 Delete file로 남기는 방식에서는 테이블을 읽을 때 이 파일도 같이 읽어서 삭제된 Row를 제외해야 하기 때문이다.
 
 ## Mechanism
 
-본격적으로 동작원리를 설명하기에 앞서, 쉽게 이해할 수 있도록 읽기 과정을 5단계로 구분하였다.
+쉽게 이해할 수 있도록 읽기 과정을 5단계로 구분하였다.
 
 ### 1. Catalog
 
@@ -72,7 +72,8 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 
 ![](/assets/images/posts/iceberg/mechanism-09.png)
 
-이 파일에선 원본 파일의 경로와 형식, 각 컬럼의 통계정보를 확인할 수 있기 때문에, 쿼리의 조건절에 부합하는 Row를 식별해서 원본 파일에서 어디까지 읽을지 확인할 수 있다.
+이 파일에선 원본 파일의 경로와 형식, 각 컬럼의 통계정보를 확인할 수 있다.
+통계정보에는 파일마다 컬럼의 최솟값과 최댓값 등이 들어 있어서, 쿼리의 조건절에 부합하는 Row가 없는 원본 파일은 읽지 않고 건너뛸 수 있다.
 
 ### 5. Data file
 
@@ -80,7 +81,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 
 ![](/assets/images/posts/iceberg/mechanism-11.png)
 
-이제 모든 Scan-planning이 완료되었고, 쿼리 엔진은 어떤 파일에서 어떤 데이터까지 읽을지 Query-plan을 세운 뒤 쿼리 결과를 돌려줄 수 있을 것이다.
+이제 모든 Scan-planning이 완료되었고, 쿼리 엔진은 어떤 파일을 읽을지 Query-plan을 세운 뒤 쿼리 결과를 돌려줄 수 있을 것이다.
 
 ---
 

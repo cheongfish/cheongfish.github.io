@@ -11,7 +11,7 @@ summary:
   - "응답을 못 받았어도 실행은 끝났을 수 있으니, 쓰기 작업은 idempotency key가 있을 때만 재시도한다."
 ---
 
-이번 글에선 에이전트가 외부 기능을 쓰는 기본 구조인 tool calling을 정리한다.
+tool calling은 에이전트가 외부 기능을 쓰는 기본 구조다.
 function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보다 넓게 부르는 말이다.
 책은 OpenAI, Anthropic, Gemini의 API와 MCP가 표현만 다를 뿐 모두 같은 네 단계라고 본다.
 
@@ -46,13 +46,7 @@ result = tool.handler(query="factory method registry")
 ```
 
 마침 같은 시기에 공부하던 Factory Method와 구조가 닮아 있었다.
-
-| Factory Method | Tool Registry |
-| --- | --- |
-| `EvaluatorFactory.create("grounding")` | `ToolRegistry.get("search_docs")` |
-| evaluator 객체를 생성 | tool spec과 handler를 조회 |
-| `evaluate(run_result)` 실행 | `handler(**arguments)` 실행 |
-
+Factory Method에서는 `EvaluatorFactory.create("grounding")`로 evaluator 객체를 생성해 `evaluate(run_result)`를 실행하고, Tool Registry에서는 `ToolRegistry.get("search_docs")`로 tool spec과 handler를 조회해 `handler(**arguments)`를 실행한다.
 둘 다 이름과 계약만 알면 부를 수 있고, 구현은 몰라도 된다.
 등록되지 않은 도구를 부르면 조용히 넘기지 않고 명시적으로 실패시킨다.
 
@@ -68,10 +62,10 @@ Use when the user asks about current conditions for a specific city.
 Do not use for historical weather or multi-day forecasts.
 ```
 
-- 이름은 `notes_create`처럼 snake_case로 쓰고 한 번 정하면 바꾸지 않음. 바꿔야 하면 새 이름으로 추가하고 기존 도구는 유예 기간 뒤에 없앰
-- `action: string`으로 여러 일을 받는 도구는 쪼갬. 책의 기준은 action 값이 셋을 넘을 때
-- 값이 정해진 인자는 enum으로, ID는 pattern으로 제한함
-- 날짜처럼 형식이 있는 인자는 설명에 예시를 넣음
+- 이름은 `notes_create`처럼 snake_case로 쓰고 한 번 정하면 바꾸지 않는다. 바꿔야 하면 새 이름으로 추가하고 기존 도구는 유예 기간 뒤에 없앤다.
+- `action: string`으로 여러 일을 받는 도구는 쪼갠다. 책은 action 값이 셋을 넘을 때를 기준으로 잡는다.
+- 값이 정해진 인자는 enum으로, ID는 pattern으로 제한한다.
+- 날짜처럼 형식이 있는 인자는 설명에 예시를 넣는다.
 
 ### 고치는 방법을 알려 주는 오류 메시지
 
@@ -93,7 +87,7 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 책은 부작용이 없는 도구를 pure, 상태를 바꾸거나 돈을 쓰는 도구를 consequential로 나눈다.
 `search_docs`는 미리 불러도 문제가 없지만 `send_email`은 막아 둘 장치가 필요하다.
 
-책은 신뢰할 수 없는 입력, 민감한 데이터, consequential한 행동 중 한 턴에 둘까지만 허용하라는 Meta의 "Rule of Two"도 소개한다.
+책은 신뢰할 수 없는 입력, 민감한 데이터, consequential한 행동 중 한 세션에 둘까지만 허용하라는 Meta의 "Rule of Two"도 소개한다.
 
 ### Idempotency key를 이용한 중복 결제 방지
 
@@ -117,8 +111,6 @@ idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다�
 파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끈다.
 
 Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤는데, 기본으로 켜져 있고 `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
-
-다시 한번 정리하자면, 모델은 설명을 보고 도구를 고르기만 하고 책임은 host가 지기 때문에, 검증과 승인, 재시도 규칙은 host에 넣는다.
 
 ---
 
