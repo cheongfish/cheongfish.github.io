@@ -12,7 +12,8 @@ summary:
   - "pod IP가 밖에서 라우팅되지 않으면 노드가 SNAT로 출발지를 노드 IP로 바꿔서 바깥과 통신한다."
 ---
 
-쿠버네티스에서는 pod가 다른 노드에 있는 pod와도 NAT 없이 pod IP로 통신하는데, 이 규칙은 쿠버네티스의 네트워크 모델이 정하고 실제 연결은 CNI 플러그인이 맡는다.
+쿠버네티스에서는 pod가 다른 노드에 있는 pod와도 NAT 없이 pod IP로 통신한다.
+이 규칙은 쿠버네티스의 네트워크 모델이 정하고, 실제 연결은 CNI 플러그인이 맡는다.
 계층, NAT 같은 기초 개념이 낯설다면 앞 글인 Network Basics를 먼저 보고 오는 것을 추천한다.
 
 ## Kubernetes Network Model
@@ -27,7 +28,8 @@ summary:
 결과적으로 pod는 VM이나 호스트처럼(각자 고유 IP), pod 안의 컨테이너는 그 VM 안에서 도는 프로세스처럼(같은 network namespace, 같은 IP) 다룰 수 있다.
 그래서 VM에서 돌던 애플리케이션을 쿠버네티스로 옮기기가 쉬워진다.
 
-격리를 네트워크 구조가 아니라 정책으로 정의하기 때문에 네트워크 자체는 단순하게 유지되는데, 이런 형태를 **flat network**라고 부르기도 한다.
+격리를 네트워크 구조가 아니라 정책으로 정의하기 때문에 네트워크 자체는 단순하게 유지된다.
+이런 형태를 flat network라고 부르기도 한다.
 격리를 담당하는 정책은 다음 글인 Network Policy에서 따로 정리한다.
 
 ```mermaid
@@ -47,7 +49,7 @@ flowchart LR
 
 ## Kubernetes Network Implementations
 
-쿠버네티스는 이 네트워크 모델을 직접 구현하지 않아서, **CNI**(Container Network Interface) API로 붙는 플러그인이 필요하다.
+쿠버네티스는 이 네트워크 모델을 직접 구현하지 않아서, CNI(Container Network Interface) API로 붙는 플러그인이 필요하다.
 예전에는 아주 기본적인 연결만 제공하는 kubenet이 들어 있었지만 1.24에서 제거됐다.
 CNI 플러그인은 종류가 많은데, 그중 주로 쓰이는 건 pod를 네트워크에 연결하는 network plugin과 pod IP를 할당하는 IPAM(IP Address Management) plugin이다.
 
@@ -61,7 +63,7 @@ Service는 pod 묶음에 대한 접근을 하나의 네트워크 서비스로 �
 pod 묶음은 보통 label selector로 정하고, 클러스터 안에서는 virtual IP로 보이며, kube-proxy가 이 virtual IP로 오는 연결을 뒤의 pod들에 나눠준다.
 뒤에 있는 pod가 생기고 사라져도 DNS 이름과 virtual IP는 service가 살아 있는 동안 바뀌지 않는다.
 
-클러스터 밖에서 접근하게 하려면 모든 노드의 특정 포트로 여는 node port나, 외부 load balancer가 주는 virtual IP를 쓰면 된다.
+반면 클러스터 밖에서 접근하게 하려면 모든 노드의 특정 포트로 여는 node port나, 외부 load balancer가 주는 virtual IP를 쓰면 된다.
 Service는 내용이 많아서 Services 글에서 따로 정리했다.
 
 ### Kubernetes DNS
@@ -83,7 +85,7 @@ pod는 이 DNS 서비스를 쓰도록 설정되는데, search list에 자기 nam
 네트워크 모델은 pod끼리 pod IP로 통신할 수 있어야 한다고만 할 뿐, pod IP가 클러스터 밖에서도 라우팅되어야 한다고 하지는 않는다.
 그리고 많은 구현이 오버레이 네트워크를 쓴다.
 
-이런 환경에서 pod가 클러스터 밖 IP로 연결하면, pod가 떠 있는 노드가 SNAT로 출발지를 pod IP에서 노드 IP로 바꿔서 내보낸다.
+pod IP가 밖에서 라우팅되지 않는 환경에서 pod가 클러스터 밖 IP로 연결하면, pod가 떠 있는 노드가 SNAT로 출발지를 pod IP에서 노드 IP로 바꿔서 내보낸다.
 노드 IP는 바깥 네트워크에서 라우팅되니 연결이 성립하고, 응답이 오면 노드가 다시 pod IP로 바꿔서 pod에게 넘겨준다.
 
 Calico를 쓰면 환경에 따라 오버레이를 쓸지, pod IP를 바깥에서도 라우팅되게 할지 고를 수 있고, 특정 IP 대역에만 outgoing NAT를 거는 것도 가능하다.
@@ -91,7 +93,7 @@ Calico를 쓰면 환경에 따라 오버레이를 쓸지, pod IP를 바깥에서
 ## Dual Stack
 
 IPv4와 IPv6를 섞어 쓰고 싶으면 dual-stack으로 구성하면 된다.
-기능 자체는 1.21부터 기본으로 켜져 있고, dual-stack을 지원하는 네트워크 플러그인을 쓰면서 클러스터에 IPv4와 IPv6 주소 범위를 둘 다 지정해야 한다.
+기능 자체는 1.21부터 기본으로 켜져 있지만, dual-stack을 지원하는 네트워크 플러그인을 쓰면서 클러스터에 IPv4와 IPv6 주소 범위를 둘 다 지정해야 한다.
 이렇게 하면 모든 pod가 IPv4와 IPv6 주소를 둘 다 받고, Service는 어느 쪽 주소로 노출할지 정할 수 있다.
 
 ---

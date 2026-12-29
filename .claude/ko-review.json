@@ -20,39 +20,39 @@
     "score": 45
   },
   "_posts/2026-11-16-k8s-networking-basics.md": {
-    "hash": "b11f1fbbb417fdc2af9638497516c0c59406b843b23fcab2a4c6d9b37ddc70e8",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "896ce14f70131af5f15e02fbfe51b6f7a4470204b64ef522073f36ffbab8d5e0",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "score": 47
   },
   "_posts/2026-11-19-k8s-network-model.md": {
-    "hash": "fb3be09b384efc808075c95c78d916cc8f4d495c4883e9ec0a0861e8310ed38a",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "fcf8be60c10d1602fada16e3db2e4faf55ccd94e87cd566d0a5385c05430ca6b",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "score": 47
   },
   "_posts/2026-11-23-k8s-network-policy.md": {
-    "hash": "c7f37e311aa693b5635f20b2e78952be45b8e14d7be9bbeadf99d090ac2bcf4a",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "2f918b0014889868c6cceed193089cb8950e21c11bf6f700da77fe4f928f70ac",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "score": 47
   },
   "_posts/2026-11-26-k8s-services.md": {
-    "hash": "aa0e3432df3e8d370e7d7faf010509d64dc07a42f19af92469cefd864becd585",
-    "reviewed_at": "2026-12-29T09:12:33+09:00",
-    "score": 46
+    "hash": "84ef0b5941b157380053ec0d16e2b83e892ba36f70a75855710b161db22e0c01",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "score": 47
   },
   "_posts/2026-11-30-k8s-ingress.md": {
-    "hash": "584bb14720ff104cf103e0d44f5117d26be8b5b178e162134f91120776318963",
-    "reviewed_at": "2026-12-29T16:48:40+09:00",
+    "hash": "348b804f17546b904296269449a4c395fbd403f200af0f26401b6a9db1aa8860",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
     "score": 47
   },
   "_posts/2026-12-03-k8s-egress.md": {
-    "hash": "28eeca985a3da2803f781ad9c8fa492977e35881f2ae76ba61036ca8f4935210",
-    "reviewed_at": "2026-12-29T16:48:40+09:00",
+    "hash": "c74f3d4b30b222382600060f9692afafe29ee35d75307dbf6c85c726fc893c48",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
     "score": 47
   },
   "_posts/2026-12-07-k8s-ebpf.md": {
-    "hash": "68f5be9cdc232b2eac9b55f9fc945810e6d3cecd58b63a102bb97bf1e6d27331",
-    "reviewed_at": "2026-12-29T16:48:40+09:00",
-    "score": 47
+    "hash": "55e078b84e0582c4cb1526e15eb133d65303f1b7662f1edafed3a21d9dec7902",
+    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "score": 46
   },
   "_posts/2026-12-08-sa-course-intro.md": {
     "hash": "d9d546d8ae45d1a7cd0bc23ee20f09cbb26040be858772630383dc5f33153fde",

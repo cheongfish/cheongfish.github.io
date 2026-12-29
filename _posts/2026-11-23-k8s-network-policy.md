@@ -14,7 +14,7 @@ summary:
 앞 글인 Network Model에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
 그럼 네트워크를 보호하는 기본 도구인 이 정책은 누가 강제하고, 어디까지 막을 수 있을까?
 
-## What is Network Policy?
+## Network Policy의 개념
 
 Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제한하는 도구다.
 
@@ -22,9 +22,9 @@ Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제
 가상화 초기에도 같은 구조를 가상 장비로 그대로 옮겨왔기 때문에, 새 서비스를 추가할 때마다 네트워크 설계를 다시 해야 하는 경우가 많았다.
 
 쿠버네티스는 모든 pod가 서로 통신할 수 있는 flat network를 정의해서 이 의존을 끊었다.
-대신 보안은 토폴로지와 무관한 network policy로 정의하고, 정책은 IP 주소가 아니라 **label selector**로 어떤 워크로드가 어떤 워크로드와 통신할 수 있는지 정한다.
+대신 보안은 토폴로지와 무관한 network policy로 정의하고, 정책은 IP 주소가 아니라 label selector로 어떤 워크로드가 어떤 워크로드와 통신할 수 있는지 정한다.
 
-## Why is it important?
+## Network Policy의 필요성
 
 경계(perimeter) 방화벽은 지금도 써야 하지만, pod 스케줄링과 pod IP가 계속 바뀌기 때문에 쿠버네티스 트래픽을 클러스터 전체 단위로밖에 다루지 못한다.
 게다가 공격자는 경계 안쪽에 작은 발판을 잡으면 내부에서 옆으로 이동(east-west)하면서 더 중요한 대상을 노리는데, 경계 방화벽은 이걸 막지 못한다.
@@ -37,8 +37,8 @@ flowchart TB
   BE --> DB["db"]
 ```
 
-network policy는 클러스터 안에서 직접 적용되니 north-south와 east-west 트래픽이 모두 통제 대상이 된다.
-그리고 "이 마이크로서비스만 DB에 붙을 수 있다" 같은 의도를 YAML로 적기 때문에, git 워크플로나 CI/CD에 그대로 얹기도 쉽다.
+반면 network policy는 클러스터 안에서 직접 적용되니 north-south와 east-west 트래픽이 모두 통제 대상이 된다.
+"이 마이크로서비스만 DB에 붙을 수 있다" 같은 의도를 YAML로 적기 때문에, git 워크플로나 CI/CD에 그대로 얹기도 쉽다.
 
 ## Kubernetes Network Policy
 
@@ -49,9 +49,9 @@ network policy는 클러스터 안에서 직접 적용되니 north-south와 east
 - 다른 pod, namespace, CIDR과의 트래픽을 허용하는 규칙을 쓴다.
 - 규칙에 프로토콜(TCP, UDP, SCTP)과 named port나 포트 번호를 지정한다.
 
-그런데 **쿠버네티스 자체는 정책을 강제하지 않는다**.
-강제는 네트워크 플러그인이 하는데, 대부분의 플러그인이 주요 기능은 구현하지만 전부 구현하지는 않는다.
-Calico는 전체 기능을 구현하고, 쿠버네티스 network policy의 원래 reference implementation이었다.
+**다만 쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다.**
+대부분의 플러그인이 주요 기능은 구현하지만 전부 구현하지는 않는다.
+반면 Calico는 전체 기능을 구현하고, 쿠버네티스 network policy의 원래 reference implementation이었다.
 
 ## Calico Network Policy
 
@@ -68,7 +68,8 @@ Calico는 쿠버네티스 정책을 그대로 적용하면서, namespace 단위�
 
 두 정책은 섞어 써도 되는데, 팀 간 역할을 나눌 때 특히 쓸모가 있다.
 보안팀이나 클러스터 운영팀에는 Calico 정책 권한(RBAC)을, 개발팀에는 자기 namespace의 쿠버네티스 정책 권한을 준다.
-Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되도록 순서를 정할 수 있고 deny, log도 지원하니, 운영팀은 큰 규칙을 잡고 개발팀은 자기 서비스의 세부 규칙을 쓰는 식으로 역할이 나뉜다.
+Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되도록 순서를 정할 수 있고 deny, log도 지원한다.
+그래서 운영팀은 큰 규칙을 잡고 개발팀은 자기 서비스의 세부 규칙을 쓰는 식으로 역할이 나뉜다.
 
 ## Best Practices
 
@@ -76,7 +77,8 @@ Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되�
 
 최소한 모든 pod에 ingress 규칙을 걸어서 누가 어떤 포트로 들어올 수 있는지 제한하는 것을 권장한다.
 여기에 egress 규칙까지 걸면 pod가 나갈 수 있는 연결도 제한된다.
-ingress 규칙은 바깥의 공격으로부터 pod를 보호하고, egress 규칙은 pod가 침해됐을 때 옆으로 이동하거나(east-west) 데이터를 밖으로 빼내는 것(north-south)을 막아서 pod 바깥을 보호한다.
+ingress 규칙은 바깥의 공격으로부터 pod를 보호한다.
+반면 egress 규칙은 pod가 침해됐을 때 옆으로 이동하거나(east-west) 데이터를 밖으로 빼내는 것(north-south)을 막아서 pod 바깥을 보호한다.
 
 ### Policy Schemas
 
