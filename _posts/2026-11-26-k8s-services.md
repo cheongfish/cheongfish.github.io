@@ -15,7 +15,7 @@ summary:
 Service 타입에 따라 NAT가 다르게 걸리기 때문인데, 이 차이가 network policy로 무엇을 제한할 수 있는지까지 바꾼다.
 NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 Network Basics 글을 먼저 보고 오는 것을 추천한다.
 
-## Kubernetes Service의 개념과 타입
+## Kubernetes Service의 개념과 타입 {#what-are-kubernetes-services}
 
 Service는 pod 묶음에 대한 접근을 하나의 네트워크 서비스로 추상화한 것이고, 묶음은 보통 label selector로 정한다.
 client가 Service로 연결하면 그 연결은 뒤에 있는 pod 중 하나로 나눠진다.

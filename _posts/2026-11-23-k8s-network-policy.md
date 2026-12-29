@@ -14,7 +14,7 @@ summary:
 앞 글인 Network Model에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
 그럼 네트워크를 보호하는 기본 도구인 이 정책은 누가 강제하고, 어디까지 막을 수 있을까?
 
-## Network Policy의 개념
+## Network Policy의 개념 {#what-is-network-policy}
 
 Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제한하는 도구다.
 
@@ -24,7 +24,7 @@ Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제
 쿠버네티스는 모든 pod가 서로 통신할 수 있는 flat network를 정의해서 이 의존을 끊었다.
 대신 보안은 토폴로지와 무관한 network policy로 정의하고, 정책은 IP 주소가 아니라 label selector로 어떤 워크로드가 어떤 워크로드와 통신할 수 있는지 정한다.
 
-## Network Policy의 필요성
+## Network Policy의 필요성 {#why-is-it-important}
 
 경계(perimeter) 방화벽은 지금도 써야 하지만, pod 스케줄링과 pod IP가 계속 바뀌기 때문에 쿠버네티스 트래픽을 클러스터 전체 단위로밖에 다루지 못한다.
 게다가 공격자는 경계 안쪽에 작은 발판을 잡으면 내부에서 옆으로 이동(east-west)하면서 더 중요한 대상을 노리는데, 경계 방화벽은 이걸 막지 못한다.

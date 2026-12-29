@@ -5,8 +5,8 @@
     "score": 46
   },
   "_posts/2024-12-02-iceberg-overview.md": {
-    "hash": "2d254c4fb0af3536e6da8425daf8c47156995b8b6f7bdcea1c988e8f6482dd68",
-    "reviewed_at": "2026-12-29T17:01:44+09:00",
+    "hash": "a2a12cdc31c69b0179d391b670b3d5af398e238eb024381e7635f6341b82d709",
+    "reviewed_at": "2026-12-29T17:13:44+09:00",
     "score": 46
   },
   "_posts/2024-12-04-iceberg-features.md": {
@@ -30,28 +30,28 @@
     "score": 47
   },
   "_posts/2026-11-23-k8s-network-policy.md": {
-    "hash": "2f918b0014889868c6cceed193089cb8950e21c11bf6f700da77fe4f928f70ac",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "hash": "92865519de87e30e600441ad547e44c4d0c0e294c635faaaf91fed89b86a724f",
+    "reviewed_at": "2026-12-29T17:13:44+09:00",
     "score": 47
   },
   "_posts/2026-11-26-k8s-services.md": {
-    "hash": "84ef0b5941b157380053ec0d16e2b83e892ba36f70a75855710b161db22e0c01",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "hash": "63cb3f38d1dfc3f289d7cfd9ddd2c3c7fe6ba2859565f47e7f2038d43960ce64",
+    "reviewed_at": "2026-12-29T17:13:44+09:00",
     "score": 47
   },
   "_posts/2026-11-30-k8s-ingress.md": {
-    "hash": "348b804f17546b904296269449a4c395fbd403f200af0f26401b6a9db1aa8860",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "hash": "f1c0371c110c3b79ac514c70f98251e971d716c97e29cfd5706b74e724704f75",
+    "reviewed_at": "2026-12-29T17:13:45+09:00",
     "score": 47
   },
   "_posts/2026-12-03-k8s-egress.md": {
-    "hash": "c74f3d4b30b222382600060f9692afafe29ee35d75307dbf6c85c726fc893c48",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "hash": "980f1d495409b255ba7e02cd5e84c433775a59cc2aec736369880928f5eb18f9",
+    "reviewed_at": "2026-12-29T17:13:45+09:00",
     "score": 47
   },
   "_posts/2026-12-07-k8s-ebpf.md": {
-    "hash": "55e078b84e0582c4cb1526e15eb133d65303f1b7662f1edafed3a21d9dec7902",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
+    "hash": "c17caef6d418e1435da4f4e9a9ffdbb8dfde4b6c255b7608cdcda89b748b5a5a",
+    "reviewed_at": "2026-12-29T17:13:45+09:00",
     "score": 46
   },
   "_posts/2026-12-08-sa-course-intro.md": {
@@ -60,13 +60,13 @@
     "score": 47
   },
   "_posts/2026-12-08-sa-quality-scenario.md": {
-    "hash": "4cda725b270c00da5761998b72b59ac11eb7d50c5f11b4c74da78ae406e41903",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
+    "hash": "bc913e3b19d21be40dbe523e6da8611825ad8a74e0f1a7823f743c896b874f01",
+    "reviewed_at": "2026-12-29T17:13:45+09:00",
     "score": 46
   },
   "_posts/2026-12-09-sa-trade-off.md": {
-    "hash": "cf1d8aef192d2a940ab48d727f32a3bc3249cb925232357cf69301b00d1e55f5",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
+    "hash": "d9f9339b5105127a7f927ee14809faf7cb1330dbb73caaba8a570cea9c05d3b1",
+    "reviewed_at": "2026-12-29T17:13:45+09:00",
     "score": 47
   },
   "_posts/2026-12-10-sa-quality-requirements.md": {
