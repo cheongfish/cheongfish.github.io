@@ -14,7 +14,7 @@ search_full_content: true
 
 author:
   name: cheongfish
-  bio: "AI가 믿고 쓸 수 있는 데이터를 만드는 데이터 엔지니어"
+  bio: "AI와 사람이 믿고 쓸 수 있는 데이터를 고민하는 AI 서비스 개발자"
   links:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
