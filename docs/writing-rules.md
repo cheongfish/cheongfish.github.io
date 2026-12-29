@@ -1,0 +1,42 @@
+# Writing Rules
+
+Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where drafts go, what to preserve in existing posts, and the Korean prose review.
+
+## All Posts
+
+- Posts are named `_posts/YYYY-MM-DD-{slug}.md`; the slug is lowercase English words joined by hyphens.
+- Posts are written in Korean.
+- Required frontmatter: `title`. `date` comes from the file name and `layout: single` from `_config.yml` defaults. `categories` holds one or more sub-menu ids from `_data/menu.yml` and exactly one nature id (e.g. `[data-lakehouse, concept]`); a post whose sub-menu id is not in `menu.yml` shows up in no topic. Add a new sub-menu or topic to `menu.yml` first (ask the maintainer before inventing a topic). Categories do not affect the URL. Also use `tags`. Optional: `excerpt`, `summary` (a list of short sentences drawn as a 요약 box before the body by `_includes/post-summary.html`; only what the body says), `toc: false`, `header` images.
+- Preserve the author's voice: do not turn casual Korean into formal prose, do not add emoji, and do not append summaries or closing remarks nobody asked for.
+- Headings (`##`, `###`) in posts read like a tech blog's table of contents:
+  - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay를 이용한 작업 재개`, not `## 저장과 재개`). Promise only what the section says; no hype.
+  - End Korean headings on a noun, the first heading of a post included (`## 병렬 호출의 사용 기준`, `## 품질 체계의 필요성`). No sentences or questions (`~다`, `~까`, `~나`), no `~하기`, and no `~할 때` or `~것`. Short English headings are fine.
+  - No colon followed by an explanation (`## 가용성: 30초 안에 복구`), and no label prefix (`예:`, `사례:`, `실습:`). Drop the explanation or make it a `###` under the heading. A colon inside an identifier (`externalTrafficPolicy:local`) is fine.
+  - Aim for 3 to 5 `##` per post (up to 7 in experience posts), not counting `# Reference`: merge short neighboring sections and keep their topics as `###`.
+  - Changing a heading changes its anchor: search `_posts/`, `_drafts/`, `_pages/` and `_data/` for links to the old one first.
+- Table column headers are short Korean nouns or noun phrases (`확인 내용`, `잘못된 예`, `선택 주체`), or the technical term itself:
+  - No sentences, questions, or clauses that trail off (`무엇을 보나`, `이렇게 쓰면`), and no colon explanations.
+  - Prefer a concrete noun over `~것`, `~일`, `~쪽` (`격리 대상`, not `격리하는 것`). A clear modifier + noun is fine (`좋아지는 품질`).
+  - Row labels in the first column of a comparison table (empty first header) follow the same rule (`저장 대상`, not `저장하는 것`). Other cells may be sentences.
+- Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
+- A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
+- Drafting new posts:
+  - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example, and end on the final point or an open question.
+  - Keep tables to at most 1–2 per post, only when comparing or mapping several items (experience posts: up to 4, if the extra ones hold test conditions or measurements). If 2–3 items can be explained in 2–3 sentences, write prose instead.
+  - Do not fill a post with book or spec summaries alone. Before drafting, pull 1–2 points of the maintainer's own perspective (why they looked it up, what felt unclear, or where they disagree) from their notes or by asking; never invent personal experience.
+  - Vary paragraph length instead of cutting every paragraph to 2–3 sentences. Keep sentence endings consistent with the body (`~한다`), and do not switch bullet lists into noun-style endings (`~함`, `~둠`, `~줌`).
+  - Avoid repeating defensive disclaimers or meta-commentary (`2026-12-28 기준이다`, `가상의 회사다`, `표 오른쪽은 내가 해석한 내용이다`). Mention a spec version or reference date once only where it actually matters. In experience posts, measurement conditions, limits on comparing results, and notation definitions are not disclaimers: state each once.
+
+## Experience Posts
+
+For posts with the nature `troubleshooting` or `dev-log`, in addition to the rules above:
+
+- Before drafting, collect from the maintainer's notes or by asking: the goal, the environment, what was tried, the measured results, and what is still open. Mark missing items `TODO`; never invent a number, a failed attempt, or a cause.
+- Follow the order of the investigation: problem and goal, setup, observation, hypotheses, cause, decision, result. This is a checklist, not a fixed set of headings.
+- Keep the wrong turns that changed the direction. For each rejected hypothesis, give the evidence that ruled it out. If an earlier judgment changed, say what changed it.
+- State the conditions needed to read a result (version, scale, load, data) once, near the result. Across runs, say what changed and what stayed the same. If runs are not comparable, say so.
+- For a design decision, name the alternatives considered and why each was not chosen.
+- Separate what was measured from what is inferred, and what is fixed from what is only planned.
+- Do not publish internal figures, hostnames, or customer data. Use relative values (`N`, `1.5N`) and define the notation once.
+- Every chart or screenshot gets a one-line caption saying what to read from it.
+- At the end, name the specific problems that remain, if any. Do not promise a next post.
