@@ -49,6 +49,7 @@ collections:
 exclude:
   - AGENTS.md
   - CLAUDE.md
+  - docs
   - README.md
   - Gemfile
   - Gemfile.lock
