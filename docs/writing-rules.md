@@ -20,7 +20,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
   - Row labels in the first column of a comparison table (empty first header) follow the same rule (`저장 대상`, not `저장하는 것`). Other cells may be sentences.
 - Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
-- Drafting new posts:
+- Drafting new posts and revising existing ones:
   - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example, and end on the final point or an open question.
   - Keep tables to at most 1–2 per post, only when comparing or mapping several items (experience posts: up to 4, if the extra ones hold test conditions or measurements). If 2–3 items can be explained in 2–3 sentences, write prose instead.
   - Do not fill a post with book or spec summaries alone. Before drafting, pull 1–2 points of the maintainer's own perspective (why they looked it up, what felt unclear, or where they disagree) from their notes or by asking; never invent personal experience.
@@ -29,7 +29,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
 
 ## Sentence and Paragraph Structure
 
-For new posts of every nature. Keep the `~다` ending; these rules shape how sentences connect, not the tone.
+For every post, new or existing, of every nature. Keep the `~다` ending; these rules shape how sentences connect, not the tone.
 
 - Build a paragraph as one line of reasoning, usually 3 to 5 sentences: situation, problem, response, result. Not every paragraph needs all four.
 - Show how sentences relate with a connective where the logic turns (`하지만`, `그래서`, `반면`, `다만`). Do not open consecutive sentences with one.

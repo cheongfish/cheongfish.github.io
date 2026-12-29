@@ -31,14 +31,14 @@ function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보�
 
 ### 모델과 host의 역할 분담
 
-**모델이 맡는 건 Decide 하나뿐**이라 호출하겠다는 JSON만 내놓는다.
+**모델이 맡는 건 Decide 하나뿐이라 호출하겠다는 JSON만 내놓는다.**
 실제 실행은 host가 하기 때문에, 검증과 승인, timeout은 모두 Execute 단계에 넣는다.
 모델이 호출을 멈추지 않을 때를 대비해 최대 반복 횟수도 정해 둔다.
 
 ### Tool Registry의 이름과 함수 연결
 
 host는 모델이 말한 도구 이름을 실제 함수로 이어 줘야 한다.
-이름으로 스키마와 handler를 찾아 주는 저장소가 tool registry다.
+그래서 이름으로 스키마와 handler를 찾아 주는 저장소를 두는데, 이게 tool registry다.
 
 ```python
 tool = registry.get("search_docs")
@@ -55,7 +55,8 @@ Factory Method에서는 `EvaluatorFactory.create("grounding")`로 evaluator 객�
 ### 쓰지 않는 경우까지 적는 스키마
 
 모델은 설명만 읽고 도구를 고른다.
-`search_contacts`와 `get_customer_details`의 설명이 둘 다 "사람을 찾는다"라면 구분할 방법이 없으니, **쓰지 않는 경우까지** 같이 적는다.
+`search_contacts`와 `get_customer_details`의 설명이 둘 다 "사람을 찾는다"라면 구분할 방법이 없다.
+그래서 쓰지 않는 경우까지 같이 적는다.
 
 ```text
 Use when the user asks about current conditions for a specific city.
@@ -102,15 +103,17 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 요청 ID는 재시도할 때마다 바뀌기 때문에, 같은 결제라는 사실은 `checkout-7` 같은 key를 인자로 넘겨야 서버가 알 수 있다.
 
 timeout은 두 개를 둔다.
-idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 세지만, maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
+idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다시 센다.
+반면 maximum timeout은 시작부터 재고 소식이 계속 와도 연장하지 않는다.
 
 ## 병렬 호출의 사용 기준
 
 세 도시의 날씨처럼 서로 독립적인 조회는 한 턴에 같이 불러서 가장 느린 호출만큼만 기다리면 된다.
 이때 끝나는 순서가 뒤섞이니 결과에는 호출 ID를 꼭 붙인다.
-파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끈다.
+반면 파일을 만들고 쓰는 일처럼 순서가 있으면 병렬 호출을 끈다.
 
-Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤는데, 기본으로 켜져 있고 `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
+Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤다.
+기본으로 켜져 있고 `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
 
 ---
 

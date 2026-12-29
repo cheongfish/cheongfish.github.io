@@ -13,13 +13,15 @@ summary:
   - "Manifest File List(.avro)는 특정 Snapshot이 참조하는 Manifest File 목록과 파티션 요약정보를 담는다."
 ---
 
-Iceberg에는 중요한 단어들이 많지만, 원리를 이해하는 데는 아래 네 단어만 알아도 큰 무리가 없기 때문에 정말 중요하다고 생각되는 개념만 선별해서 적었다.
+Iceberg에는 중요한 단어들이 많다.
+하지만 원리를 이해하는 데는 아래 네 단어만 알아도 큰 무리가 없기 때문에, 정말 중요하다고 생각되는 개념만 선별해서 적었다.
 이 단어들은 다음 글인 Mechanism에서 쿼리가 읽히는 순서대로 다시 나온다.
 
 ## 1. Snapshot
 
 Snapshot은 테이블의 특정 시점의 상태를 저장하며, 파일 경로, 파티션 정보, 통계 정보를 표현한다.
-데이터 변경 작업(Insert, Update, Delete)이 발생할 때마다 새로 생성되고, 스키마나 파티션 방식만 변경할 때는 Snapshot 대신 새로운 Table Metadata 파일이 만들어진다.
+데이터 변경 작업(Insert, Update, Delete)이 발생할 때마다 새로 생성된다.
+반면 스키마나 파티션 방식만 변경할 때는 Snapshot 대신 새로운 Table Metadata 파일이 만들어진다.
 데이터의 버전 관리와 복원, 무결성을 보장하는 단위라서 Iceberg의 핵심 기능을 구현하는 데 반드시 필요한 요소이다.
 
 ### Snapshot in Trino

@@ -15,7 +15,8 @@ summary:
 
 Iceberg에서 쿼리를 질의하면 쿼리 엔진은 Catalog부터 Data file까지 차례로 내려가면서 읽을 범위를 좁힌다.
 Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저 보고 오는 것을 추천한다.
-가장 간단한 Select 쿼리의 동작원리를 설명하였지만, 다른 조건이 추가됐을 때(스키마 변화, 파티션 변화, 조건절 추가 등등)도 원리는 크게 벗어나지 않기 때문에, 본문 내용을 잘 이해한다면 다양한 상황에서의 동작원리도 쉽게 이해할 수 있을 것이다.
+가장 간단한 Select 쿼리의 동작원리를 설명하였지만, 다른 조건이 추가됐을 때(스키마 변화, 파티션 변화, 조건절 추가 등등)도 원리는 크게 벗어나지 않는다.
+그래서 본문 내용을 잘 이해한다면 다양한 상황에서의 동작원리도 쉽게 이해할 수 있을 것이다.
 
 ## Layers
 
@@ -35,7 +36,8 @@ Catalog를 사용하면 데이터를 논리적으로 정의할 수 있어서 복
 ### Data layer
 
 원본 데이터가 저장되어 있는 계층이며, 쓰기 작업을 진행할 때의 파일형식은 Catalog에서 지정할 수 있다. 파일형식은 Parquet, Avro, ORC를 지원한다.
-Delete Data도 여기에 같이 저장하는데, 원본 파일을 고치지 않고 삭제된 Row를 Delete file로 남기는 방식에서는 테이블을 읽을 때 이 파일도 같이 읽어서 삭제된 Row를 제외해야 하기 때문이다.
+Delete Data도 여기에 같이 저장한다.
+원본 파일을 고치지 않고 삭제된 Row를 Delete file로 남기는 방식에서는 테이블을 읽을 때 이 파일도 같이 읽어서 삭제된 Row를 제외해야 하기 때문이다.
 
 ## Mechanism
 
@@ -47,7 +49,8 @@ Delete Data도 여기에 같이 저장하는데, 원본 파일을 고치지 않�
 
 ![](/assets/images/posts/iceberg/mechanism-03.png)
 
-Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있는데, 쿼리 엔진은 이것을 통해 읽을 테이블의 가장 최근 Snapshot을 기준으로 어떤 Metadata file로 접근해야 하는지 알 수 있다.
+Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있다.
+쿼리 엔진은 이것을 보고, 읽을 테이블의 가장 최근 Snapshot을 기준으로 어떤 Metadata file로 접근해야 하는지 알 수 있다.
 
 ### 2. Metadata file
 
@@ -55,7 +58,8 @@ Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있는데, �
 
 ![](/assets/images/posts/iceberg/mechanism-05.png)
 
-Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여기서 Current Snapshot, 즉 가장 최근의 Snapshot id를 확인할 수 있고, 해당 Snapshot을 포함하고 있는 ManifestList file의 경로를 확인할 수 있다.
+Metadata file에는 데이터의 메타데이터가 저장되어 있다.
+여기서 Current Snapshot, 즉 가장 최근의 Snapshot id를 확인할 수 있고, 해당 Snapshot을 포함하고 있는 ManifestList file의 경로를 확인할 수 있다.
 
 ### 3. ManifestList file
 
@@ -63,7 +67,8 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있는데, 여�
 
 ![](/assets/images/posts/iceberg/mechanism-07.png)
 
-쿼리 엔진이 ManifestList file에 접근하면 Snapshot id부터 시작해서 Manifest file의 경로를 확인할 수 있는데, 결정적으로 partitioning spec을 확인해서 작업하는 데 읽지 않아도 될 manifest 파일을 식별할 수 있다.
+쿼리 엔진이 ManifestList file에 접근하면 Snapshot id부터 시작해서 Manifest file의 경로를 확인할 수 있다.
+결정적으로 partitioning spec을 확인해서 작업하는 데 읽지 않아도 될 manifest 파일을 식별할 수 있다.
 한 번에 많이 읽지 않아도 되는 manifest file을 걸러낼 수 있기 때문에 성능상의 이점이 있고, 대용량 데이터를 작업할 때 다른 포맷에 비해 높은 성능을 발휘할 수 있다.
 
 ### 4. Manifest file
