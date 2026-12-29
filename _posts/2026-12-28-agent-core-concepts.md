@@ -70,8 +70,6 @@ Cursor는 코드베이스와 diff, ServiceNow는 ticket과 workflow, Salesforce�
 "테스트를 통과했다"로는 부족하고, 어느 테스트가 무엇을 증명하는지까지 적는다.
 읽는 데이터는 넓게, 쓰는 데이터는 좁게 잡고, 둘을 따로 적어 두면 된다.
 
-다음 글에서는 직접 설계해야 하는 구성요소 중 첫 번째인 tool calling을 정리한다.
-
 ---
 
 # Reference

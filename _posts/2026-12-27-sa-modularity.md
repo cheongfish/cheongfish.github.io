@@ -160,5 +160,3 @@ class ArchitectureTest {
 
 빌드할 때마다 검사해서 규칙을 어기면 빌드가 실패한다. .NET에는 NetArchTest, JavaScript·TypeScript에는 dependency-cruiser가 비슷한 역할을 하고, 멀티 모듈 빌드로 컴파일 단계에서 막을 수도 있다.
 이런 도구는 코드 수준의 의존만 보니, DB 테이블 공유나 실행 순서 같은 결합은 설계 리뷰로 함께 확인한다.
-
-모듈을 나누는 기준을 시스템의 가장 바깥 경계에 적용하는 이야기는 [다음 글](/sa-component-partitioning/)에 이어진다.
