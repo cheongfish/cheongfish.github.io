@@ -6,14 +6,14 @@
 # Its series go under a matching group in _data/series_groups.yml.
 topics:
   - id: Data
-    title: Data
+    title: Data Engineering
     url: /categories/Data/
     nav: true
     groups:
       - subs:
           - { id: data-lakehouse, title: Lakehouse }
   - id: Infra
-    title: Infra
+    title: CS & Infra
     url: /categories/Infra/
     nav: true
     groups:

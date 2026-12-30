@@ -3,10 +3,12 @@ title: "[Kubernetes] Network Model"
 date: 2026-11-19 09:00:00 +0900
 categories: [Kubernetes, concept]
 tags: [kubernetes, Network, cni]
-excerpt: "쿠버네티스 네트워크 모델과 CNI, 클러스터 DNS, NAT outgoing, dual stack을 정리한 글"
+redirect_from:
+  - /k8s-networking-basics/
+excerpt: "네트워크 계층과 오버레이, NAT 같은 기초 개념부터 쿠버네티스 네트워크 모델과 CNI, 클러스터 DNS, NAT outgoing까지 정리한 글"
 summary:
+  - "Service는 L3-4에서, Ingress는 L5-7에서 동작하고, 출발지를 바꾸면 SNAT, 목적지를 바꾸면 DNAT다."
   - "모든 pod는 자기 IP를 갖고, 클러스터 안의 다른 pod와 NAT 없이 pod IP로 통신한다."
-  - "격리는 network policy로 정의하니 네트워크 자체는 단순하게(flat network) 유지된다."
   - "실제 연결은 CNI 플러그인이 맡는데, 주로 pod를 네트워크에 붙이는 network plugin과 pod IP를 할당하는 IPAM plugin을 쓴다."
   - "namespace `bar`의 service `foo`는 같은 namespace에서는 `foo`로, 다른 namespace에서는 `foo.bar`로 찾는다."
   - "pod IP가 밖에서 라우팅되지 않으면 노드가 SNAT로 출발지를 노드 IP로 바꿔서 바깥과 통신한다."
@@ -14,7 +16,56 @@ summary:
 
 쿠버네티스에서는 pod가 다른 노드에 있는 pod와도 NAT 없이 pod IP로 통신한다.
 이 규칙은 쿠버네티스의 네트워크 모델이 정하고, 실제 연결은 CNI 플러그인이 맡는다.
-계층, NAT 같은 기초 개념이 낯설다면 앞 글인 Network Basics를 먼저 보고 오는 것을 추천한다.
+Tigera에서 공개한 *Intro to Kubernetes Networking* eBook을 읽고 정리한 내용인데, 계층, 오버레이, NAT는 뒤의 네트워킹 글에서도 계속 나와서 여기서 먼저 짚고 넘어간다.
+
+## 네트워크 기초 개념
+
+### Network Layers
+
+네트워크로 데이터를 주고받는 과정은 보통 7개 계층(OSI 모델)으로 나눠서 설명한다.
+요즘 엔터프라이즈나 퍼블릭 클라우드 네트워크에서는 대략 이렇게 대응된다.
+
+- L5-7: 개발자에게 익숙한 프로토콜들 (HTTP, FTP, SSH, SSL, DNS)
+- L4: TCP, UDP와 출발지/목적지 포트
+- L3: IP 패킷과 IP 라우팅
+- L2: Ethernet 패킷과 Ethernet 스위칭
+
+쿠버네티스에서도 이 구분이 계속 나오는데, Service는 L3-4에서, Ingress는 L5-7에서 동작한다.
+
+### IP Routing
+
+IP 주소 묶음은 CIDR로 표현하는데, `192.168.27.0/24`는 `192.168.27.0`부터 `192.168.27.255`까지 256개 주소를 뜻한다.
+하나의 L2 네트워크 안에 있는 IP 묶음을 subnet이라고 부르고, subnet 안에서는 L2 header만으로 한 번에 패킷을 보낼 수 있다.
+반면 subnet 밖으로 보내려면 "이 CIDR로 가는 패킷은 다음에 어디로 보낸다"는 route가 필요하다.
+
+route는 관리자가 직접 넣을 수도 있고, 라우팅 프로토콜로 장비끼리 주고받게 할 수도 있다.
+대규모 엔터프라이즈나 데이터센터에서 많이 쓰는 프로토콜이 BGP다.
+
+### Overlay Network
+
+오버레이 네트워크는 밑에 깔린 네트워크(underlay)가 오버레이에 연결된 장치들을 전혀 모르는 상태에서도 그 장치들끼리 통신할 수 있게 해준다.
+방식은 여러 가지지만 공통적으로 원래 패킷(inner packet)을 바깥 패킷(outer packet)으로 감싸서 보내고, underlay는 바깥 패킷만 처리한다.
+
+```mermaid
+flowchart LR
+  A["Pod A"] -- "encapsulate" --> N1["Node1"]
+  N1 == "underlay<br/>[Outer IP][UDP][VXLAN][Inner IP][Data]" ==> N2["Node2"]
+  N2 -- "decapsulate" --> B["Pod B"]
+  A -. "overlay 주소" .-> B
+```
+
+underlay 인프라에 거의 의존하지 않는다는 장점이 있지만, 오버레이가 아닌 네트워크보다 성능이 조금 떨어진다.
+감싸는 만큼 패킷이 커지기 때문에 링크 하나로 보낼 수 있는 최대 크기(MTU)도 신경 써야 한다.
+또 바깥 네트워크에서 바로 주소를 찾아갈 수 없어서, 오버레이로 들어오거나 나갈 때 NAT gateway나 load balancer가 필요하다.
+
+### NAT
+
+NAT(Network Address Translation)는 패킷이 NAT 장치를 지나갈 때 IP 주소를 다른 주소로 바꾸는 것이다.
+
+- SNAT: 출발지를 바꾼다. 사설 IP 장치가 인터넷에 접속할 때, 경계 라우터가 출발지 IP를 자기 public IP로 바꿔서 내보내고 응답이 오면 다시 원래 사설 IP로 돌려준다.
+- DNAT: 목적지를 바꾼다. load balancer가 들어온 연결의 목적지를 실제로 보낼 장치의 IP로 바꾸고, 응답 패킷에서는 이걸 다시 되돌린다.
+
+어느 쪽이든 양 끝의 장치는 중간에서 주소가 바뀌는 걸 모른다.
 
 ## Kubernetes Network Model
 
@@ -27,10 +78,6 @@ summary:
 
 결과적으로 pod는 VM이나 호스트처럼(각자 고유 IP), pod 안의 컨테이너는 그 VM 안에서 도는 프로세스처럼(같은 network namespace, 같은 IP) 다룰 수 있다.
 그래서 VM에서 돌던 애플리케이션을 쿠버네티스로 옮기기가 쉬워진다.
-
-격리를 네트워크 구조가 아니라 정책으로 정의하기 때문에 네트워크 자체는 단순하게 유지된다.
-이런 형태를 flat network라고 부르기도 한다.
-격리를 담당하는 정책은 다음 글인 Network Policy에서 따로 정리한다.
 
 ```mermaid
 flowchart LR
@@ -45,7 +92,8 @@ flowchart LR
   PA <-- "pod IP 그대로, NAT 없음" --> PC
 ```
 
-아주 드물게 필요한 경우를 위해 호스트 포트를 pod로 연결하거나(hostPort), pod를 호스트의 network namespace에서 바로 띄워 호스트 IP를 같이 쓰게 하는 방법(hostNetwork)도 지원한다.
+격리를 네트워크 구조가 아니라 정책으로 정의하기 때문에 네트워크 자체는 단순하게 유지되고, 이런 형태를 flat network라고 부르기도 한다.
+격리를 담당하는 정책은 Network Policy & Egress 글에서 따로 정리한다.
 
 ## Kubernetes Network Implementations
 
@@ -54,20 +102,11 @@ flowchart LR
 CNI 플러그인은 종류가 많은데, 그중 주로 쓰이는 건 pod를 네트워크에 연결하는 network plugin과 pod IP를 할당하는 IPAM(IP Address Management) plugin이다.
 
 Calico는 두 가지를 다 제공하고, AWS, Azure, Google의 network CNI나 host-local IPAM과 같이 쓸 수도 있어서 환경에 맞게 조합을 골라 쓰면 된다.
+IPv4와 IPv6를 섞어 쓰는 dual-stack도 이를 지원하는 플러그인이 있어야 한다.
 
-## Services and DNS
+## Kubernetes DNS
 
-### Kubernetes Services
-
-Service는 pod 묶음에 대한 접근을 하나의 네트워크 서비스로 추상화한 것이다.
-pod 묶음은 보통 label selector로 정하고, 클러스터 안에서는 virtual IP로 보이며, kube-proxy가 이 virtual IP로 오는 연결을 뒤의 pod들에 나눠준다.
-뒤에 있는 pod가 생기고 사라져도 DNS 이름과 virtual IP는 service가 살아 있는 동안 바뀌지 않는다.
-
-반면 클러스터 밖에서 접근하게 하려면 모든 노드의 특정 포트로 여는 node port나, 외부 load balancer가 주는 virtual IP를 쓰면 된다.
-Service는 내용이 많아서 Services 글에서 따로 정리했다.
-
-### Kubernetes DNS
-
+pod IP는 pod가 새로 만들어질 때마다 바뀌기 때문에, 보통은 IP 대신 이름으로 상대를 찾는다.
 클러스터마다 DNS 서비스가 있고, 모든 pod와 service를 DNS로 찾을 수 있다.
 
 ```
@@ -77,7 +116,6 @@ Pod     : pod-ip-address.my-namespace.pod.cluster-domain.example
 
 DNS 서비스 자체도 쿠버네티스 Service로 만들어져 있고, 뒤에서 DNS 서버 pod(보통 CoreDNS)가 다른 pod처럼 스케줄되어 돈다.
 pod는 이 DNS 서비스를 쓰도록 설정되는데, search list에 자기 namespace와 클러스터 기본 도메인이 들어 있다.
-
 그래서 namespace `bar`에 `foo`라는 service가 있으면, 같은 namespace의 pod는 `foo`로, 다른 namespace의 pod는 `foo.bar`로 부를 수 있다.
 
 ## NAT Outgoing
@@ -85,16 +123,11 @@ pod는 이 DNS 서비스를 쓰도록 설정되는데, search list에 자기 nam
 네트워크 모델은 pod끼리 pod IP로 통신할 수 있어야 한다고만 할 뿐, pod IP가 클러스터 밖에서도 라우팅되어야 한다고 하지는 않는다.
 그리고 많은 구현이 오버레이 네트워크를 쓰는데, 이때는 바깥에서 pod IP를 바로 찾아갈 수 없다.
 
-pod IP가 밖에서 라우팅되지 않는 환경에서 pod가 클러스터 밖 IP로 연결하면, pod가 떠 있는 노드가 SNAT로 출발지를 pod IP에서 노드 IP로 바꿔서 내보낸다.
+이런 환경에서 pod가 클러스터 밖 IP로 연결하면, pod가 떠 있는 노드가 SNAT로 출발지를 pod IP에서 노드 IP로 바꿔서 내보낸다.
 노드 IP는 바깥 네트워크에서 라우팅되니 연결이 성립하고, 응답이 오면 노드가 다시 pod IP로 바꿔서 pod에게 넘겨준다.
 
-Calico를 쓰면 환경에 따라 오버레이를 쓸지, pod IP를 바깥에서도 라우팅되게 할지 고를 수 있고, 특정 IP 대역에만 outgoing NAT를 거는 것도 가능하다.
-
-## Dual Stack
-
-IPv4와 IPv6를 섞어 쓰고 싶으면 dual-stack으로 구성하면 된다.
-기능 자체는 1.21부터 기본으로 켜져 있지만, dual-stack을 지원하는 네트워크 플러그인을 쓰면서 클러스터에 IPv4와 IPv6 주소 범위를 둘 다 지정해야 한다.
-이렇게 하면 모든 pod가 IPv4와 IPv6 주소를 둘 다 받고, Service는 어느 쪽 주소로 노출할지 정할 수 있다.
+대부분 클러스터는 이 NAT 동작을 클러스터 전체에 한 번에 정해둔다.
+반면 Calico는 IP pool 단위로 더 잘게 정할 수 있고, 환경에 따라 pod IP를 바깥에서도 라우팅되게 할 수도 있다.
 
 ## 마무리
 
@@ -108,5 +141,5 @@ pod가 밖으로 나갈 때 출발지가 노드 IP로 바뀌는지도 여기에 
 
 # Reference
 
-- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 2
+- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 1, 2
 - [Kubernetes Docs: DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)
