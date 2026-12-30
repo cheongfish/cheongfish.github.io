@@ -1,5 +1,5 @@
 ---
-title: "[Data Pipeline] LINE Plus 사례로 알아보는 Medallion Architecture"
+title: "[Data Pipeline] LINE Plus QA 데이터 파이프라인으로 알아보는 Medallion Architecture"
 date: 2026-12-30 22:57:00 +0900
 categories: [data-pipeline, concept]
 tags: [data-pipeline, medallion-architecture, data-quality, lakehouse]
