@@ -1,30 +1,27 @@
 ---
-title: "[Kubernetes] Network Policy"
+title: "[Kubernetes] Network Policy & Egress"
 date: 2026-11-23 09:00:00 +0900
 categories: [Kubernetes, concept]
-tags: [kubernetes, Network, network-policy, calico]
-excerpt: "쿠버네티스 Network Policy가 왜 필요한지, Kubernetes와 Calico 정책의 차이, 작성할 때의 모범 사례를 정리한 글"
+tags: [kubernetes, Network, network-policy, calico, egress]
+redirect_from:
+  - /k8s-egress/
+excerpt: "Network Policy가 왜 필요하고 누가 강제하는지, 클러스터 밖으로 나가는 트래픽은 어떻게 통제하는지 정리한 글"
 summary:
   - "network policy는 IP 대신 label selector로 워크로드를 골라서, 클러스터 안의 north-south와 east-west 트래픽을 모두 통제한다."
   - "쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다."
   - "Calico 정책을 쓰면 클러스터 전역 정책, 우선순위, deny와 log, 호스트 인터페이스 보호까지 쓸 수 있다."
   - "모든 pod에 ingress 규칙을 걸고, egress 규칙과 default deny까지 두는 걸 권장한다."
+  - "외부 방화벽과 연동해야 한다면 잘 알려진 IP로 나가게 해주는 egress gateway를 고려하면 된다."
 ---
 
-앞 글인 Network Model에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
+Network Model 글에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
 그럼 네트워크를 보호하는 기본 도구인 이 정책은 누가 강제하고, 어디까지 막을 수 있을까?
 
-## Network Policy의 개념 {#what-is-network-policy}
-
-Network policy는 클러스터 안에서 원하는 트래픽만 흐르도록 제한하는 도구다.
+## Network Policy의 필요성 {#what-is-network-policy}
 
 예전 엔터프라이즈 네트워크에서는 스위치, 라우터, 방화벽 같은 장비를 어떻게 배치하고 설정하느냐(물리 토폴로지)가 곧 보안 경계였다.
-가상화 초기에도 같은 구조를 가상 장비로 그대로 옮겨왔기 때문에, 새 서비스를 추가할 때마다 네트워크 설계를 다시 해야 하는 경우가 많았다.
-
 쿠버네티스는 모든 pod가 서로 통신할 수 있는 flat network를 정의해서 이 의존을 끊었다.
 대신 보안은 토폴로지와 무관한 network policy로 정의하고, 정책은 IP 주소가 아니라 label selector로 어떤 워크로드가 어떤 워크로드와 통신할 수 있는지 정한다.
-
-## Network Policy의 필요성 {#why-is-it-important}
 
 경계(perimeter) 방화벽은 지금도 써야 하지만, pod 스케줄링과 pod IP가 계속 바뀌기 때문에 쿠버네티스 트래픽을 클러스터 전체 단위로밖에 다루지 못한다.
 게다가 공격자는 경계 안쪽에 작은 발판을 잡으면 내부에서 옆으로 이동(east-west)하면서 더 중요한 대상을 노리는데, 경계 방화벽은 이걸 막지 못한다.
@@ -71,7 +68,7 @@ Calico는 쿠버네티스 정책을 그대로 적용하면서, namespace 단위�
 Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되도록 순서를 정할 수 있고 deny, log도 지원한다.
 그래서 운영팀은 큰 규칙을 잡고 개발팀은 자기 서비스의 세부 규칙을 쓰는 식으로 역할이 나뉜다.
 
-## Best Practices
+## Policy Best Practices
 
 ### Ingress and Egress
 
@@ -80,10 +77,7 @@ Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되�
 ingress 규칙은 바깥의 공격으로부터 pod를 보호한다.
 반면 egress 규칙은 pod가 침해됐을 때 옆으로 이동하거나(east-west) 데이터를 밖으로 빼내는 것(north-south)을 막아서 pod 바깥을 보호한다.
 
-### Policy Schemas
-
-같은 목표를 여러 방식으로 쓸 수 있어서 형태를 하나로 정해두는 게 좋다.
-흔한 방식은 모든 pod에 적용되는 global 정책 몇 개를 두고, pod마다 ingress와 egress 규칙을 모두 담은 정책을 하나씩 두는 것이다.
+정책은 pod마다 ingress와 egress 규칙을 모두 담아 하나씩 두는 방식이 흔하다.
 
 ```yaml
 kind: NetworkPolicy
@@ -143,10 +137,45 @@ spec:
 
 시스템 namespace를 뺀 모든 pod의 트래픽을 막고, kube-dns로 가는 UDP 53(DNS 조회)만 열어둔 정책이다.
 
-### Hierarchical Policy
+## 클러스터 밖으로 나가는 트래픽의 통제 {#what-is-kubernetes-egress}
 
-Calico Enterprise에는 policy tier로 정책에 계층을 두는 기능이 있다.
-tier마다 RBAC으로 다룰 사람을 정해두면 여러 팀에 권한을 나눠줄 수 있다.
+들어오는 트래픽에는 Ingress 리소스가 있지만, 쿠버네티스에 Egress 리소스는 없다.
+그래서 pod에서 클러스터 밖으로 나가는 연결을 네트워크 수준에서 어떻게 다룰지는 클러스터가 쓰는 CNI 플러그인이 정하고, service mesh를 쓰면 그 위에 동작이 더해진다.
+
+### Restricting Egress Traffic
+
+쿠버네티스 network policy로 특정 외부 리소스만 허용하려고 하면, 외부 리소스를 IP 주소나 IP 대역으로만 적어야 한다는 한계가 있다.
+그래서 외부 리소스의 IP가 바뀌면 그 IP를 쓴 정책을 전부 고쳐야 한다.
+이 문제를 피하려면 Calico NetworkSet을 쓰거나, Calico Enterprise의 도메인 이름 규칙을 쓰면 된다.
+
+경계 방화벽으로도 특정 외부 IP 대역이나 서비스로만 나가게 할 수 있다.
+다만 경계 방화벽은 보통 pod를 하나하나 구분하지 못해서 클러스터의 모든 pod에 같은 규칙이 적용된다.
+**방어를 한 겹 더하는 의미는 있지만 network policy를 대신할 수는 없다.**
+
+### Egress Gateways
+
+pod IP는 계속 바뀌고, 밖으로 나갈 때 SNAT까지 걸리면 출발지가 노드 IP로 보인다.
+그래서 방화벽에서 namespace별로 다른 규칙을 걸고 싶어도 구분할 방법이 없다.
+이럴 때는 나가는 연결을 하나 이상의 egress gateway로 보내면 된다.
+gateway가 SNAT를 하기 때문에 외부에서는 연결이 gateway에서 온 것으로 보이고, 방화벽은 잘 알려진 gateway IP에 규칙을 걸 수 있다.
+
+```mermaid
+flowchart LR
+  F["ns: finance"] --> G1["EGW 10.10.10.1"]
+  W["ns: web"] --> G2["EGW 10.10.10.2"]
+  G1 --> FW["방화벽"]
+  G2 --> FW
+  FW -- "10.10.10.1 → 허용" --> DB["DB"]
+  FW -- "10.10.10.2 → 허용" --> NET["Internet"]
+```
+
+egress gateway는 쿠버네티스 자체 개념이 아니라 일부 네트워크 구현과 service mesh가 제공하는 기능이다.
+Calico Enterprise는 egress gateway에 더해 namespace(또는 개별 pod)를 특정 gateway에 연결하는 기능을 제공해서, 방화벽이 pod IP를 몰라도 namespace 단위로 통제하게 해준다.
+
+egress gateway 대신 Calico로 namespace, 노드, 또는 pod 단위로 pod IP 대역을 정해두는 방법도 있다.
+outgoing NAT가 필요 없는 환경이라면 방화벽이 들어오는 트래픽과 나가는 트래픽 모두에서 쿠버네티스와 아주 단순하게 연동된다.
+다만 namespace마다 IP 대역을 나눠줄 만큼 주소 공간이 넉넉해야 해서, 대규모 환경에서는 IP 대역이 모자랄 수 있다.
+그럴 땐 egress gateway가 더 낫다.
 
 ## 마무리
 
@@ -154,11 +183,11 @@ tier마다 RBAC으로 다룰 사람을 정해두면 여러 팀에 권한을 나�
 쿠버네티스 정책은 pod에 허용 규칙을 거는 데까지고, 우선순위나 deny, 호스트 보호까지 필요하면 Calico 정책을 함께 쓰면 된다.
 
 무엇부터 할지 고민된다면 모든 pod에 ingress 규칙을 거는 것에서 시작해 egress 규칙과 default deny로 넓혀 가면 된다.
-이때 DNS 조회 같은 예외는 default deny 정책에 같이 넣어두는 게 편하다.
+경계 방화벽에서도 나눠서 통제해야 한다면, 그다음에 egress gateway처럼 방화벽이 알아볼 수 있는 IP를 만들어 주는 방법을 더한다.
 
 ---
 
 # Reference
 
-- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 3
+- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 3, 6
 - [Kubernetes Docs: Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)

@@ -13,12 +13,14 @@
   group: infra
   title: "Kubernetes"
   posts:
-    - k8s-networking-basics
+    - k8s-container-docker
+    - k8s-architecture
+    - k8s-pod-lifecycle
+    - k8s-workload
+    - k8s-resource-scheduling
     - k8s-network-model
-    - k8s-network-policy
     - k8s-services
-    - k8s-ingress
-    - k8s-egress
+    - k8s-network-policy
     - k8s-ebpf
 - id: software-architecture-course
   group: architecture

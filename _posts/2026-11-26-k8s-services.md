@@ -1,19 +1,22 @@
 ---
-title: "[Kubernetes] Services"
+title: "[Kubernetes] Services & Ingress"
 date: 2026-11-26 09:00:00 +0900
 categories: [Kubernetes, concept]
-tags: [kubernetes, Network, service, kube-proxy]
-excerpt: "ClusterIP, NodePort, LoadBalancer 세 가지 Service의 동작과 network policy와의 관계, source IP를 지키는 방법을 정리한 글"
+tags: [kubernetes, Network, service, kube-proxy, ingress]
+redirect_from:
+  - /k8s-ingress/
+excerpt: "Service 타입별 동작과 source IP를 지키는 방법, 그 위에서 HTTP 요청을 나누는 Ingress까지 정리한 글"
 summary:
   - "ClusterIP는 목적지만 바꾸기(DNAT) 때문에 backend pod가 원래 client pod를 그대로 본다."
   - "NodePort와 LoadBalancer는 출발지도 노드 IP로 바꾸기(SNAT) 때문에 backend pod가 외부 client IP를 볼 수 없다."
-  - "source IP를 지키려면 `externalTrafficPolicy:local`이나 Calico eBPF native service handling을 쓴다."
-  - "network policy가 평가되는 기준은 언제나 Cluster IP가 아니라 pod다."
+  - "source IP를 지키려면 `externalTrafficPolicy: Local`이나 Calico eBPF native service handling을 쓴다."
+  - "Ingress는 Service 위에서 L5-7 load balancing을 하고, 여러 HTTP, HTTPS 서비스를 외부 IP 하나로 묶을 때 쓴다."
+  - "in-cluster ingress는 확장성과 선택지가 넓고, external ingress는 운영 부담이 적은 대신 클라우드 한도에 묶인다."
 ---
 
 클러스터 밖에서 Service로 들어온 연결은 backend pod에서 보면 출발지가 client IP가 아니라 노드 IP로 찍히는 경우가 있다.
-Service 타입에 따라 NAT가 다르게 걸리기 때문인데, 이 차이가 network policy로 무엇을 제한할 수 있는지까지 바꾼다.
-NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 Network Basics 글을 먼저 보고 오는 것을 추천한다.
+Service 타입에 따라 NAT가 다르게 걸리기 때문인데, pod가 누구와 통신할 수 있는지 정하는 network policy로 무엇을 막을 수 있는지도 여기에 따라 달라진다.
+NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 Network Model 글을 먼저 보고 오는 것을 추천한다.
 
 ## Kubernetes Service의 개념과 타입 {#what-are-kubernetes-services}
 
@@ -78,18 +81,15 @@ LoadBalancer 타입은 외부 network load balancer(NLB)로 service를 노출한
 대부분 NLB는 client IP를 그대로 넘긴다.
 하지만 결국 node port를 거치기 때문에 backend pod는 client IP를 볼 수 없고, network policy에도 같은 한계가 생긴다.
 
-### Advertising Service IPs
-
 node port나 NLB 대신 service IP를 BGP로 광고하는 방법도 있다.
-다만 하부 네트워크가 BGP를 지원해야 해서 보통은 Top of Rack 라우터가 있는 온프렘 환경에서 쓴다.
-Calico는 service의 Cluster IP나 External IP를 광고할 수 있고, Calico를 네트워크 플러그인으로 쓰지 않는다면 MetalLB가 비슷한 기능을 제공한다.
+하부 네트워크가 BGP를 지원해야 해서 보통은 온프렘 환경에서 Calico나 MetalLB로 쓴다.
 
 ## Source IP Preservation
 
 ### externalTrafficPolicy:local
 
 기본적으로 NodePort든 LoadBalancer든 BGP 광고든, 클러스터 밖에서 들어온 연결은 pod가 어느 노드에 있든 상관없이 모든 backend pod에 고르게 나눠진다.
-반면 `externalTrafficPolicy:local`을 설정하면 연결을 들어온 노드에 있는 backend pod에만 보낸다.
+반면 `externalTrafficPolicy: Local`을 설정하면 연결을 들어온 노드에 있는 backend pod에만 보낸다.
 
 LoadBalancer나 Calico의 service IP 광고와 같이 쓰면, 트래픽은 backend pod가 하나 이상 있는 노드로만 간다.
 그래서 노드 사이를 한 번 더 건너는 hop이 줄어든다.
@@ -106,17 +106,74 @@ service IP 광고와 같이 쓰면 부하가 얼마나 고르게 나눠지는지
 토폴로지와 상관없이 고르게 부하를 나누면서 kube-proxy보다 CPU와 지연도 적다.
 eBPF dataplane은 eBPF 글에서 따로 정리했다.
 
+## Ingress를 이용한 HTTP 라우팅 {#what-is-kubernetes-ingress}
+
+Service는 L3-4에서 연결을 나눠주기 때문에 HTTP 요청의 도메인이나 URL path까지 보지는 않는데, 이걸 보고 요청을 나눠주는 게 Ingress다.
+특정 도메인이나 URL로 들어온 HTTP, HTTPS 요청을 쿠버네티스 service로 연결해주고, service로 보내기 전에 SSL/TLS를 종료할 수도 있다.
+실제 동작은 어떤 Ingress Controller를 쓰느냐에 따라 다른데, controller는 Ingress 리소스를 지켜보다가 거기에 맞게 ingress load balancer를 만들고 설정한다.
+
+ingress load balancer는 들어온 연결을 끝내고(terminate) 개별 HTTP, HTTPS 요청을 들여다본 뒤, backend pod로 별도의 연결을 맺어서 보낸다.
+
+```mermaid
+flowchart LR
+  C["client"] == "conn1" ==> LB["Ingress LB (L7)"]
+  LB == "conn2" ==> S["service"] --> BP["backend pods"]
+  LB -- "shop.example.com/cart" --> CS["cart service"]
+  LB -- "shop.example.com/pay" --> PS["payment service"]
+```
+
+**그래서 backend pod에 건 network policy는 "load balancer에서 온 연결만 허용"까지는 할 수 있지만, 원래 client를 기준으로 제한할 수는 없다.**
+
+Ingress를 쓰는 건 주로 HTTP, HTTPS 서비스 여러 개를 외부 IP 하나로 노출하고 싶을 때다.
+URL path나 도메인별로 다른 서비스로 보낼 수 있어서, 서비스마다 외부 IP를 따로 주는 것보다 client 쪽 설정이 훨씬 단순해진다.
+반대로 애플리케이션이 앞단의 "front end" 마이크로서비스 하나로만 노출된다면 Service만으로 충분할 가능성이 크다.
+구조도 단순하고, network policy로 특정 client만 허용하기도 쉽다.
+
+Ingress 구현은 load balancing을 어디서 하느냐에 따라 in-cluster와 external로 나뉜다.
+
+### In-cluster Ingress
+
+클러스터 안의 pod에서 소프트웨어 load balancer를 돌리는 방식이다.
+오랫동안 커뮤니티의 ingress-nginx가 대표적이었다.
+하지만 [2026년 3월까지만 유지보수하고 은퇴](https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)했기 때문에 새로 도입한다면 다른 controller나 Gateway API 구현을 골라야 한다.
+in-cluster 방식은 쿠버네티스가 허용하는 한계까지 수평 확장되고, load balancing 알고리즘이나 보안 옵션 같은 요구에 맞는 controller를 골라 쓰면 된다는 게 장점이다.
+
+ingress pod까지 트래픽을 가져오려면 ingress pod 자체를 쿠버네티스 service로 노출하면 된다.
+흔한 방식은 외부 NLB나 service IP 광고에 `externalTrafficPolicy: Local`을 같이 쓰는 것이다.
+이렇게 하면 hop이 줄고 client source IP가 유지되어서 ingress pod 쪽에 특정 client만 허용하는 network policy를 걸 수 있다.
+
+```mermaid
+flowchart LR
+  C["client"] --> NLB["NLB"]
+  NLB -- "Local: ingress pod 있는 노드로만<br/>src = client IP 유지" --> IP["ingress pod"]
+  IP -- "새 연결<br/>src = ingress pod" --> BP["backend pod"]
+```
+
+### External Ingress
+
+클러스터 밖의 application load balancer(ALB)를 쓰는 방식이다.
+대부분의 클라우드 제공자는 자기 ALB를 자동으로 만들고 관리해주는 ingress controller를 제공한다.
+운영 부담을 클라우드가 가져간다는 게 장점이다.
+반면 in-cluster 방식보다 기능 선택지가 적을 수 있고 노출할 수 있는 service 수가 클라우드별 한도에 묶인다는 게 단점이다.
+
+대부분 ALB는 기본적으로 해당 service의 node port를 거쳐서 backend pod로 트래픽을 보낸다.
+일부 클라우드는 node port나 kube-proxy를 거치지 않고 backend pod로 바로 보내는 모드도 지원하고, 이때는 node port가 다른 노드의 pod로 보내면서 생기는 두 번째 hop이 사라진다.
+다만 backend pod가 수백 개 단위로 많아지면 ALB가 대상으로 삼을 수 있는 IP 수 한도를 넘을 수 있다.
+이런 규모라면 in-cluster 방식이 더 잘 맞는다.
+
 ## 마무리
 
 backend pod에 노드 IP가 찍히는 건 외부 연결이 node port를 거치면서 SNAT까지 걸리기 때문이고, 클러스터 안에서 Cluster IP로 접근할 때는 원래 client pod가 그대로 보인다.
+Ingress를 거치면 load balancer가 연결을 새로 맺으니 backend pod에서 보이는 연결의 출발지는 원래 client가 아니다.
 그래서 client IP를 기준으로 막는 정책을 쓰려면, 정책을 적기 전에 트래픽이 어떤 경로로 들어오는지부터 봐야 한다.
 
-외부 client의 IP가 필요하다면 `externalTrafficPolicy:local`이나 Calico eBPF dataplane을 쓰면 된다.
-다만 `externalTrafficPolicy:local`을 고를 때는 쓰는 load balancer가 이 모드를 지원하는지, 부하가 고르게 나눠지는지를 함께 확인해야 한다.
+밖으로 여는 서비스가 하나뿐이라면 Service만으로 충분한지 먼저 보고, 도메인이나 URL path로 나눠야 한다면 Ingress를 쓰면 된다.
+이때 in-cluster와 external 중 무엇을 쓸지는 운영 부담과 확장성을 보고 고르면 된다.
 
 ---
 
 # Reference
 
-- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 4
+- Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 4, 5
 - [Kubernetes Docs: Service](https://kubernetes.io/docs/concepts/services-networking/service/)
+- [Kubernetes Docs: Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)

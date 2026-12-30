@@ -19,39 +19,24 @@
     "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 46
   },
-  "_posts/2026-11-16-k8s-networking-basics.md": {
-    "hash": "9b81905860866065a49679060f6816940d636ed1d2f9271e2d2fe7a12239ac67",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
-    "score": 46
-  },
   "_posts/2026-11-19-k8s-network-model.md": {
-    "hash": "4799166ea2bf6485f4093e60660a3d63f2ee4937d7d494408b10f04cd0b9ec2b",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "hash": "14e6fbacc8264ac514361067a8d4c59e4ef3f740a1864c7cd57a0723e5bdc355",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
   },
   "_posts/2026-11-23-k8s-network-policy.md": {
-    "hash": "68e494f9ca142ed591755d103489cf4686a4251e70f9c397198b5c986f82f3ae",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "hash": "d74f21a0bba86e7497fef47977b64523b84f25f188f5e321653eb672118966dd",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
   },
   "_posts/2026-11-26-k8s-services.md": {
-    "hash": "0019a30759fb32c75f1033589cedf45c027ba6720f73d6cb55cceb4dc0831a81",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
-    "score": 46
-  },
-  "_posts/2026-11-30-k8s-ingress.md": {
-    "hash": "d39ec31976ca803292198509a4d5de33309e9e9ab1bca23edd6e2106edabef2f",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
-    "score": 46
-  },
-  "_posts/2026-12-03-k8s-egress.md": {
-    "hash": "d7c2e74e6f090081b5e499381e994a1f9d401bd9e4bc5623848f8db617cf690a",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "hash": "c3893c371b188b4ee028acb27d1a3c8498bc8cf74571dcf380a2c8701dcc5484",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
   },
   "_posts/2026-12-07-k8s-ebpf.md": {
-    "hash": "128de8bcc559397562ee20abf583458c4a3cf9f887572141f482c4d7a4fcb9a9",
-    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "hash": "86aeaae1faf30ecff0e019be01070c6fd258364f3ec918f80b08485fcf4ffee5",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
   },
   "_posts/2026-12-08-sa-course-intro.md": {
@@ -187,6 +172,31 @@
   "_posts/2026-12-28-agent-workflow-multi-agent.md": {
     "hash": "9d2f1c367628e3d383de02a1bfb3dbe4469aed1df59fba2f8a35beda5756a148",
     "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-30-k8s-architecture.md": {
+    "hash": "3337792bf3dabe465c571005e4bdb35495ec5ae24ba5693d5d24c88097efb5a7",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-30-k8s-container-docker.md": {
+    "hash": "be0db32e07af1daffa0599e85616abd6f832da08f056b634a95db182580c0a78",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
+    "score": 47
+  },
+  "_posts/2026-12-30-k8s-pod-lifecycle.md": {
+    "hash": "9887bb0a55800651380ab082c981c55be8f5de9912531ef3524fa552aa741bcf",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-30-k8s-resource-scheduling.md": {
+    "hash": "a72bbf871fcfc97122da7cefc8c8bb6f8ddd925499cb9383b822f466e1626e8b",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-30-k8s-workload.md": {
+    "hash": "3f8cf98b2ceee4757e4b1b8d9b5397791e5263063a011e0b79c1d117664d3656",
+    "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
   }
 }
