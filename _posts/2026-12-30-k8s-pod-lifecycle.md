@@ -48,6 +48,8 @@ flowchart LR
 
 ## 시작 단계의 초기화와 설정 주입
 
+앱이 뜨지 않거나 바꾼 설정이 반영되지 않을 때는 앱보다 이 단계를 먼저 본다.
+
 ### Init Container
 
 앱보다 먼저 끝나야 하는 일은 init container에 맡긴다.

@@ -34,8 +34,6 @@ function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보�
 출처: [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 11 Function Calling & Tool Use. © 2026 Rohit Ghumare, [MIT License](https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/LICENSE)
 {: .image-source}
 
-### 모델과 host의 역할 분담
-
 **모델이 맡는 건 Decide 하나뿐이라 호출하겠다는 JSON만 내놓는다.**
 실제 실행은 host가 하기 때문에, 검증과 승인, timeout은 모두 Execute 단계에 넣는다.
 모델이 호출을 멈추지 않을 때를 대비해 최대 반복 횟수도 정해 둔다.
@@ -56,8 +54,6 @@ Factory Method에서는 `EvaluatorFactory.create("grounding")`로 evaluator 객�
 등록되지 않은 도구를 부르면 조용히 넘기지 않고 명시적으로 실패시킨다.
 
 ## 모델이 읽기 좋은 도구 설계
-
-### 쓰지 않는 경우까지 적는 스키마
 
 모델은 설명만 읽고 도구를 고른다.
 `search_contacts`와 `get_customer_details`의 설명이 둘 다 "사람을 찾는다"라면 구분할 방법이 없다.
@@ -87,8 +83,6 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 반대 방향도 마찬가지라서, 모델이 쓴 SQL을 그대로 DB에 보내지 않는다.
 
 ## 부작용이 있는 도구의 안전장치
-
-### Read tool과 Write tool
 
 책은 부작용이 없는 도구를 pure, 상태를 바꾸거나 돈을 쓰는 도구를 consequential로 나눈다.
 `search_docs`는 미리 불러도 문제가 없지만 `send_email`은 막아 둘 장치가 필요하다.

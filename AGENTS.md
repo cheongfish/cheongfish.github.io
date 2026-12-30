@@ -29,7 +29,7 @@ The Pages source must be set to "GitHub Actions" (Settings > Pages > Build and d
 - `_posts/` - published posts.
 - `_drafts/` - unpublished drafts; not built in production.
 - `assets/css/main.scss` - theme Sass entry plus the ported site styles (topic map, series, links, Nanum Gothic).
-- Font sizes: post body (`.page__content`) is 14px and the header menu is fixed in px (menu 20px, site title 16/20/24px), both set at the end of `assets/css/main.scss`. The base size (`html`, 16px in `_sass/minimal-mistakes/_reset.scss`) still drives everything else, so changing it does not move the menu or the body.
+- Font sizes: post body (`.page__content`) is 14px, `##` and `###` in posts are 22px and 16px, and the header menu is fixed in px (menu 20px, site title 16/20/24px), all set toward the end of `assets/css/main.scss`. The base size (`html`, 16px in `_sass/minimal-mistakes/_reset.scss`) still drives everything else, so changing it does not move the menu or the body.
 - `assets/images/` - post images (create on first use), referenced as `/assets/images/...`.
 - `docs/writing-rules.md` - rules for writing posts; read it before working on a post (see Content Rules). `docs/` is excluded from the site build.
 - `.claude/skills/humanize-ko/` - Korean prose review skill used before publishing (see Korean Prose Review).

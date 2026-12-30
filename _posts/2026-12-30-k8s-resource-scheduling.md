@@ -106,6 +106,8 @@ BestEffort는 `requests`가 없어서 조금만 써도 넘은 셈이 되니 결�
 
 ## 부하에 따른 자동 확장
 
+부하가 늘면 pod를 늘리면 되지만, 늘어난 pod가 들어갈 자리가 없으면 노드도 늘려야 한다.
+
 ### Pod 수의 확장
 
 HorizontalPodAutoscaler(HPA)는 CPU 사용률 같은 지표를 보고 pod 수를 조절한다.

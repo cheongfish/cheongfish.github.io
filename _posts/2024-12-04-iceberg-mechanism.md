@@ -29,18 +29,12 @@ Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저
 
 Iceberg의 계층은 Catalog, Metadata layer, Data layer로 구분되어 있다.
 
-### Catalog
-
-여러 데이터 처리 엔진과의 통합을 가능하게 하는 중앙 관리 허브 역할을 한다.
+Catalog는 여러 데이터 처리 엔진과의 통합을 가능하게 하는 중앙 관리 허브 역할을 한다.
 Catalog를 사용하면 데이터를 논리적으로 정의할 수 있어서 복잡성을 줄일 수 있고, Trino, Hive 등 쿼리 엔진을 사용하는 App에서 작업하는 데 필요한 요소이다.
 
-### Metadata layer
+Metadata layer는 원본 데이터의 정보(경로, 스키마, 파티션 방법 등)를 저장하는 파일들로 구성되어 있으며, `Table Metadata(json)`, `Manifest file(avro)`, `Manifestlist file(avro)`가 저장되어 있다.
 
-원본 데이터의 정보(경로, 스키마, 파티션 방법 등)를 저장하는 파일들로 구성되어 있으며, `Table Metadata(json)`, `Manifest file(avro)`, `Manifestlist file(avro)`가 저장되어 있다.
-
-### Data layer
-
-원본 데이터가 저장되어 있는 계층이며, 쓰기 작업을 진행할 때의 파일형식은 Catalog에서 지정할 수 있다. 파일형식은 Parquet, Avro, ORC를 지원한다.
+Data layer는 원본 데이터가 저장되어 있는 계층이며, 쓰기 작업을 진행할 때의 파일형식은 Catalog에서 지정할 수 있다. 파일형식은 Parquet, Avro, ORC를 지원한다.
 Delete Data도 여기에 같이 저장한다.
 원본 파일을 고치지 않고 삭제된 Row를 Delete file로 남기는 방식에서는 테이블을 읽을 때 이 파일도 같이 읽어서 삭제된 Row를 제외해야 하기 때문이다.
 
@@ -48,7 +42,7 @@ Delete Data도 여기에 같이 저장한다.
 
 쉽게 이해할 수 있도록 읽기 과정을 5단계로 구분하였다.
 
-### 1. Catalog
+### 1~2. Catalog와 Metadata file
 
 ![](/assets/images/posts/iceberg/mechanism-02.png)
 
@@ -56,8 +50,6 @@ Delete Data도 여기에 같이 저장한다.
 
 Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있다.
 쿼리 엔진은 이것을 보고, 읽을 테이블의 가장 최근 Snapshot을 기준으로 어떤 Metadata file로 접근해야 하는지 알 수 있다.
-
-### 2. Metadata file
 
 ![](/assets/images/posts/iceberg/mechanism-04.png)
 

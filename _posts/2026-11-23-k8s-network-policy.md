@@ -42,7 +42,7 @@ flowchart TB
 반면 network policy는 클러스터 안에서 직접 적용되니 north-south와 east-west 트래픽이 모두 통제 대상이 된다.
 "이 마이크로서비스만 DB에 붙을 수 있다" 같은 의도를 YAML로 적기 때문에, git 워크플로나 CI/CD에 그대로 얹기도 쉽다.
 
-## Kubernetes Network Policy
+## Kubernetes와 Calico의 Network Policy
 
 쿠버네티스 기본 정책은 `NetworkPolicy` 리소스로 정의하고, 특징은 이렇다.
 
@@ -54,8 +54,6 @@ flowchart TB
 **다만 쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다.**
 대부분의 플러그인이 주요 기능은 구현하지만 전부 구현하지는 않는다.
 반면 Calico는 전체 기능을 구현하고, 쿠버네티스 network policy의 원래 reference implementation이었다.
-
-## Calico Network Policy
 
 Calico는 쿠버네티스 정책을 그대로 적용하면서, namespace 단위인 `NetworkPolicy`와 클러스터 전체에 적용되는 `GlobalNetworkPolicy`를 따로 제공한다.
 쿠버네티스 정책에 없는 기능은 이런 것들이다.
@@ -74,6 +72,8 @@ Calico 규칙은 쿠버네티스 정책보다 먼저 또는 나중에 평가되�
 그래서 운영팀은 큰 규칙을 잡고 개발팀은 자기 서비스의 세부 규칙을 쓰는 식으로 역할이 나뉜다.
 
 ## Policy Best Practices
+
+정책을 쓸 때는 들어오는 쪽과 나가는 쪽을 같이 보고, 새로 배포하는 pod에 정책이 빠지는 경우도 생각해 둔다.
 
 ### Ingress and Egress
 

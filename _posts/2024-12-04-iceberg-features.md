@@ -52,20 +52,14 @@ Partition Spec이 Metadata의 key로 명시되어 있고, 이 정보를 보고 �
 
 ## Speed and Scale
 
-### Speed
-
 Iceberg는 매니페스트 리스트를 활용하기 때문에 작업 계획 시 O(n) 호출을 사용하지 않는다.
 스캔 대상이 아닌 파일은 건너뛰어서 작업 크기에 관계없이 효율적인 처리가 가능하다.
 어떻게 건너뛰는지는 Mechanism 글의 3단계에 정리했다.
-
-### Scale
 
 작업 계획은 주로 클라이언트에서 처리되기 때문에 중앙 메타데이터 저장소의 병목 현상이 발생하지 않는다.
 메타데이터는 비용 기반 최적화 정보를 포함하며, 다양한 쿼리 엔진과 호환이 가능하다.
 
 ## Isolation and Concurrency
-
-### Serializable isolation
 
 ![](/assets/images/posts/iceberg/features-04.png)
 
@@ -76,8 +70,6 @@ Serializable isolation은 RDBMS에서 ACID(트랜잭션의 4요소)를 보장하
 
 Iceberg는 이 직렬화 가능한 격리 수준을 제공해서 가장 높은 수준의 데이터 일관성을 보장한다.
 읽기 작업은 항상 커밋된 스냅샷만을 사용하고, 쓰기 작업은 파일을 추가하고 제거하는 작업을 하나의 연산으로 처리하는 방식으로 구현한다.
-
-### Optimistic Concurrency
 
 Iceberg가 격리수준을 엄격하게 가져가면서도 높은 성능을 발휘할 수 있는 이유는 Optimistic Concurrency(낙관적 동시성 제어)를 채택하기 때문이다.
 쓰기 작업은 다른 작업자가 없다고 가정하고 새로운 메타데이터를 만든 뒤, 커밋할 때 기존 메타데이터 파일과 한 번에 교체한다.

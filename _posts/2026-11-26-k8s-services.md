@@ -18,12 +18,12 @@ summary:
 
 클러스터 밖에서 Service로 들어온 연결은 backend pod에서 보면 출발지가 client IP가 아니라 노드 IP로 찍히는 경우가 있다.
 Service 타입에 따라 NAT가 다르게 걸리기 때문인데, pod가 누구와 통신할 수 있는지 정하는 network policy로 무엇을 막을 수 있는지도 여기에 따라 달라진다.
-NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 Network Model 글을 먼저 보고 오는 것을 추천한다.
+NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 [Network Model 글의 NAT Outgoing](/k8s-network-model/#nat-outgoing)을 먼저 보고 오는 것을 추천한다.
 
 출발지가 노드 IP로 찍히는 상태에서 특정 client만 허용하는 정책을 적어도 의도한 대로 막히지 않는다.
 Ingress까지 앞에 두면 backend pod에서 보이는 출발지는 또 달라진다.
 
-## Kubernetes Service의 개념과 타입 {#what-are-kubernetes-services}
+## Kubernetes Service의 개념과 Cluster IP {#what-are-kubernetes-services}
 
 Service는 pod 묶음에 대한 접근을 하나의 네트워크 서비스로 추상화한 것이고, 묶음은 보통 label selector로 정한다.
 client가 Service로 연결하면 그 연결은 뒤에 있는 pod 중 하나로 나눠진다.
@@ -33,8 +33,6 @@ client가 Service로 연결하면 그 연결은 뒤에 있는 pod 중 하나로 
 - ClusterIP: 클러스터 안에서 service에 접근하는 일반적인 방법
 - NodePort: 클러스터 밖에서 접근하는 가장 기본적인 방법
 - LoadBalancer: 외부 load balancer를 써서 클러스터 밖에서 접근하는 좀 더 정교한 방법
-
-## Cluster IP Services
 
 기본 타입이 ClusterIP다.
 service는 Cluster IP라는 virtual IP로 클러스터 안에서 접근하고, 이 IP는 `my-svc.my-namespace.svc.cluster-domain.example` 같은 DNS 이름으로 찾을 수 있다.
@@ -55,6 +53,9 @@ client pod의 egress 정책이 DNAT가 끝나서 목적지가 이미 backend pod
 반면 출발지는 바뀌지 않으니, backend pod의 ingress 정책은 원래 client pod를 출발지로 보게 된다.
 
 ## External Access
+
+Cluster IP는 클러스터 안에서 접근하는 방법이라, 밖에서 들어오는 연결은 보통 NodePort나 LoadBalancer로 받는다.
+기본 설정에서는 어느 쪽이든 node port를 거치면서 backend pod가 원래 client IP를 볼 수 없게 된다.
 
 ### Node Port Services
 
@@ -91,8 +92,6 @@ node port나 NLB 대신 service IP를 BGP로 광고하는 방법도 있다.
 
 ## Source IP Preservation
 
-### externalTrafficPolicy:local
-
 기본적으로 NodePort든 LoadBalancer든 BGP 광고든, 클러스터 밖에서 들어온 연결은 pod가 어느 노드에 있든 상관없이 모든 backend pod에 고르게 나눠진다.
 반면 `externalTrafficPolicy: Local`을 설정하면 연결을 들어온 노드에 있는 backend pod에만 보낸다.
 
@@ -103,8 +102,6 @@ LoadBalancer나 Calico의 service IP 광고와 같이 쓰면, 트래픽은 backe
 다만 LoadBalancer와 같이 쓰려 해도 모든 load balancer가 이 모드를 지원하지는 않는다.
 service IP 광고와 같이 쓰면 부하가 얼마나 고르게 나눠지는지가 토폴로지에 따라 달라진다.
 이때 pod anti-affinity로 backend pod를 고르게 퍼뜨릴 수 있지만, 배포가 조금 복잡해진다.
-
-### Calico eBPF Native Service Handling
 
 표준 kube-proxy 대신 Calico eBPF dataplane이 service를 직접 처리하게 할 수도 있다.
 이렇게 하면 source IP가 유지되어 network policy가 단순해지고, DSR(Direct Server Return)로 응답 트래픽의 hop도 줄어든다.

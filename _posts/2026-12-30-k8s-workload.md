@@ -86,6 +86,8 @@ web-79ffc79c64   3         3         3       30s
 
 ## StatefulSet과 Volume을 이용한 상태 유지
 
+DB처럼 pod마다 가진 데이터가 다르면, 다시 뜬 pod가 원래 이름과 저장소를 되찾아야 한다.
+
 ### 고정된 이름
 
 Deployment의 pod는 지우면 이름이 다른 pod가 새로 생긴다.
