@@ -15,7 +15,7 @@ summary:
 
 Iceberg에는 중요한 단어들이 많다.
 하지만 원리를 이해하는 데는 아래 네 단어만 알아도 큰 무리가 없기 때문에, 정말 중요하다고 생각되는 개념만 선별해서 적었다.
-이 단어들은 다음 글인 Mechanism에서 쿼리가 읽히는 순서대로 다시 나온다.
+이 단어들은 다음 글인 Mechanism에서 쿼리 엔진이 읽는 순서대로 다시 나온다.
 
 ## 1. Snapshot
 
@@ -27,7 +27,7 @@ Snapshot은 테이블의 특정 시점의 상태를 저장하며, 파일 경로,
 ### Snapshot in Trino
 
 Trino에서 Iceberg Catalog에 포함된 테이블에 대해 Snapshot을 조회하는 쿼리를 질의한 사진이다.
-이 테이블에서 Snapshot들의 정보를 확인할 수 있다. ([Trino-Docs](https://trino.io/docs/current/connector/iceberg.html#snapshots-table))
+`$snapshots` 테이블에서 Snapshot들의 정보를 확인할 수 있다. ([Trino-Docs](https://trino.io/docs/current/connector/iceberg.html#snapshots-table))
 
 ```sql
 select * from {Iceberg_catalog}.{Schema}."${Table}$snapshots"
@@ -60,3 +60,11 @@ Iceberg 테이블은 metadata.json 파일로 테이블의 상태를 관리하며
 각 Manifest File의 경로와 ID를 저장하며, 데이터 변경정보와 파티션 요약정보도 포함된다.
 
 ![](/assets/images/posts/iceberg/keywords-04.png)
+
+## 마무리
+
+네 단어는 따로 외우기보다 무엇이 무엇을 가리키는지로 보면 이해하기 쉽다.
+Table Metadata에는 스냅샷 정보가 있고, Snapshot이 참조하는 Manifest File은 Manifest File List에 적혀 있으며, Manifest File에는 데이터 파일의 경로와 통계정보가 들어 있다.
+데이터가 변경될 때마다 Snapshot이 새로 생기기 때문에 버전을 관리하고 복원하는 것도 이 연결 위에서 이루어진다.
+
+이 관계만 알고 있으면 다음 글인 Mechanism에서 쿼리 엔진이 데이터 파일까지 찾아가는 과정을 따라가기 어렵지 않다.

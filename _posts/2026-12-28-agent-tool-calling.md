@@ -13,7 +13,7 @@ summary:
 
 tool calling은 에이전트가 외부 기능을 쓰는 기본 구조다.
 function calling은 모델 API에서 쓰는 이름이고 tool calling은 그보다 넓게 부르는 말이다.
-책은 OpenAI, Anthropic, Gemini의 API와 MCP가 표현만 다를 뿐 모두 같은 네 단계라고 본다.
+책(『AI Engineering from Scratch』)은 OpenAI, Anthropic, Gemini의 API와 MCP가 표현만 다를 뿐 모두 같은 네 단계라고 본다.
 
 ## Tool Calling의 동작 원리
 
@@ -79,7 +79,7 @@ GOOD : Invalid input: 'city' is required. Example: {"city": "Bengaluru"}.
 ```
 
 성공한 결과에도 API key나 개인정보가 섞일 수 있으니 모델에 돌려주기 전에 걸러 낸다.
-모델이 쓴 SQL도 그대로 DB에 보내지 않는다.
+반대 방향도 마찬가지라서, 모델이 쓴 SQL을 그대로 DB에 보내지 않는다.
 
 ## 부작용이 있는 도구의 안전장치
 
@@ -114,6 +114,14 @@ idle timeout은 진행 소식이 없을 때 끊고 소식이 올 때마다 다�
 
 Claude의 기본값은 책 안에서도 장마다 설명이 달라서 공식 문서를 찾아봤다.
 기본으로 켜져 있고 `tool_choice` 안에 `disable_parallel_tool_use: true`를 넣으면 꺼진다.
+
+## 마무리
+
+tool calling에서 모델이 하는 일은 어떤 도구를 어떤 인자로 부를지 고르는 것까지다.
+잘 고르게 하려면 설명에 쓰지 않는 경우까지 적고, 고른 뒤의 검증과 승인, 재시도는 host가 맡는다.
+
+그래서 도구를 추가할 때는 읽기만 하는지, 상태를 바꾸는지부터 나눠 본다.
+상태를 바꾸는데 중복을 막을 장치가 없다면 자동으로 재시도하지 않고 실제 상태부터 확인한다.
 
 ---
 

@@ -44,7 +44,7 @@ LangGraph는 이것을 state, node, edge로 표현한다.
 출처: [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 16 Communication Protocols. © 2026 Rohit Ghumare, [MIT License](https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/LICENSE)
 {: .image-source}
 
-책의 그림에는 위 표에 있는 `auth_required`가 빠져 있으니 함께 봐야 한다.
+책(『AI Engineering from Scratch』)의 그림에는 위 표에 있는 `auth_required`가 빠져 있으니 함께 봐야 한다.
 
 ## Checkpoint와 Replay를 이용한 작업 재개
 
@@ -97,6 +97,15 @@ Redis는 빠른 대신 영속 설정을 켜지 않으면 데이터가 사라질 
 
 읽기만 하는 작업이나, 몇 분 안에 끝나고 사람을 기다리지 않는 작업에는 이런 구조가 과하다.
 오래 돌린다고 에이전트가 더 정확해지지도 않으니, 비용 한도와 사람의 확인을 함께 둔다.
+
+## 마무리
+
+에이전트를 멈추고, 이어 가고, 취소하려면 코드 안에 숨은 상태부터 꺼내서 저장해야 한다.
+다만 저장만으로는 부족하다.
+실행한 직후 기록하기 전에 죽으면 같은 일을 두 번 할 수 있어서, 의도를 먼저 저장하고 idempotency key를 붙이는 순서까지 지켜야 한다.
+
+재개 지점도 도구의 문서로 확인해야 한다.
+LangGraph의 `interrupt()`처럼 멈춘 줄이 아니라 노드의 처음부터 다시 도는 경우가 있기 때문이다.
 
 ---
 
