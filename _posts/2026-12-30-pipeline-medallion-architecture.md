@@ -1,5 +1,5 @@
 ---
-title: "[Data Pipeline] Medallion Architecture"
+title: "[Data Pipeline] LINE Plus 사례로 알아보는 Medallion Architecture"
 date: 2026-12-30 22:57:00 +0900
 categories: [data-pipeline, concept]
 tags: [data-pipeline, medallion-architecture, data-quality, lakehouse]
@@ -15,8 +15,9 @@ summary:
 당장 알림을 보내기에는 충분하지만, 나중에 실행 환경별로 실패 원인을 비교하고 싶어지면 요약에는 그 답이 없을 수 있다.
 수집을 시작할 때부터 앞으로 필요한 정보를 모두 정해 두기는 어렵기 때문이다.
 
-LINE Plus의 [QA 데이터 파이프라인 글](https://techblog.lycorp.co.jp/ko/medallion-qa-test-data)이 이 문제를 다루는데, 여기서 쓴 구조가 Medallion Architecture이다.
-나도 이 글을 읽다가 이 패턴을 알게 되어 Databricks 문서와 비판하는 글까지 찾아보았다.
+LINE Plus 김유빈 님의 [Medallion 아키텍처로 QA 데이터 파이프라인 만들기](https://techblog.lycorp.co.jp/ko/medallion-qa-test-data)가 이 문제를 다룬다.
+나도 이 글을 읽다가 Medallion Architecture를 알게 되었고, 여기서는 그 사례를 따라가면서 Databricks 문서와 비판하는 글을 함께 정리했다.
+구현 과정은 원 글에 훨씬 자세히 나오니 먼저 보고 오는 것을 추천한다.
 
 ## Bronze, Silver, Gold의 역할
 
