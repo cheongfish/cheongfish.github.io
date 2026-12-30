@@ -1,5 +1,6 @@
 ---
 title: "[Data Pipeline] Medallion Architecture"
+date: 2026-12-30 22:57:00 +0900
 categories: [data-pipeline, concept]
 tags: [data-pipeline, medallion-architecture, data-quality, lakehouse]
 excerpt: "데이터를 Bronze, Silver, Gold로 나누는 이유와 계층 사이에서 지켜야 할 약속, 계층이 늘면서 생기는 비용을 LINE Plus 사례로 정리한 글"

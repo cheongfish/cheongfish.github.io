@@ -198,5 +198,10 @@
     "hash": "3f8cf98b2ceee4757e4b1b8d9b5397791e5263063a011e0b79c1d117664d3656",
     "reviewed_at": "2026-12-30T22:38:52+09:00",
     "score": 46
+  },
+  "_posts/2026-12-30-pipeline-medallion-architecture.md": {
+    "hash": "57d867ee6468e6344a4a8f061c2ee52c1a8dd1dd08c350bcdc7a925fb19cdb81",
+    "reviewed_at": "2026-12-30T22:59:40+09:00",
+    "score": 46
   }
 }
