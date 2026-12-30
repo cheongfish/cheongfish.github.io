@@ -12,6 +12,7 @@ topics:
     groups:
       - subs:
           - { id: data-lakehouse, title: Lakehouse }
+          - { id: data-pipeline, title: Data Pipeline }
   - id: Infra
     title: CS & Infra
     url: /categories/Infra/

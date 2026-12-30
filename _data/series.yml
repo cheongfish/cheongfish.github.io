@@ -9,6 +9,11 @@
     - iceberg-keywords
     - iceberg-mechanism
     - iceberg-features
+- id: data-pipeline-pattern
+  group: data
+  title: "데이터 파이프라인 패턴"
+  posts:
+    - pipeline-medallion-architecture
 - id: k8s-networking
   group: infra
   title: "Kubernetes"
