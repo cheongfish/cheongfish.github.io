@@ -59,7 +59,7 @@ Iceberg의 Catalog는 Current Metadata Pointer라는 것을 갖고 있다.
 ![](/assets/images/posts/iceberg/mechanism-05.png)
 
 Metadata file에는 데이터의 메타데이터가 저장되어 있다.
-여기서 Current Snapshot, 즉 가장 최근의 Snapshot id를 확인할 수 있고, 해당 Snapshot을 포함하고 있는 ManifestList file의 경로를 확인할 수 있다.
+여기서 Current Snapshot, 즉 가장 최근의 Snapshot id를 확인할 수 있고, 해당 Snapshot이 가리키는 ManifestList file의 경로를 확인할 수 있다.
 
 ### 3. ManifestList file
 
@@ -69,7 +69,7 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있다.
 
 쿼리 엔진이 ManifestList file에 접근하면 Snapshot id부터 시작해서 Manifest file의 경로를 확인할 수 있다.
 결정적으로 partitioning spec을 확인해서 작업하는 데 읽지 않아도 될 manifest 파일을 식별할 수 있다.
-한 번에 많이 읽지 않아도 되는 manifest file을 걸러낼 수 있기 때문에 성능상의 이점이 있고, 대용량 데이터를 작업할 때 다른 포맷에 비해 높은 성능을 발휘할 수 있다.
+읽지 않아도 되는 manifest file을 한 번에 많이 걸러낼 수 있기 때문에 성능상의 이점이 있고, 대용량 데이터를 작업할 때 다른 포맷에 비해 높은 성능을 발휘할 수 있다.
 
 ### 4. Manifest file
 
@@ -86,7 +86,13 @@ Metadata file에는 데이터의 메타데이터가 저장되어 있다.
 
 ![](/assets/images/posts/iceberg/mechanism-11.png)
 
-이제 모든 Scan-planning이 완료되었고, 쿼리 엔진은 어떤 파일을 읽을지 Query-plan을 세운 뒤 쿼리 결과를 돌려줄 수 있을 것이다.
+이제 모든 Scan-planning이 완료되었고, 쿼리 엔진은 앞 단계에서 추려낸 Data file만 읽어서 쿼리 결과를 돌려줄 수 있을 것이다.
+
+## 마무리
+
+Select 쿼리 하나를 질의해도 쿼리 엔진은 Data file을 바로 읽지 않고, Catalog에서 시작해 메타데이터부터 확인한다.
+읽을 범위가 크게 줄어드는 지점은 두 곳인데, ManifestList file에서는 읽지 않아도 될 manifest file을, Manifest file에서는 조건절에 맞는 Row가 없는 원본 파일을 걸러낸다.
+스키마나 파티션이 바뀌거나 조건절이 추가돼도 원리는 크게 벗어나지 않으니, 다른 상황이 궁금할 때도 어느 단계에서 무엇이 걸러지는지부터 보면 된다.
 
 ---
 

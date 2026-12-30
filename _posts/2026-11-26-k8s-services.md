@@ -106,6 +106,14 @@ service IP 광고와 같이 쓰면 부하가 얼마나 고르게 나눠지는지
 토폴로지와 상관없이 고르게 부하를 나누면서 kube-proxy보다 CPU와 지연도 적다.
 eBPF dataplane은 eBPF 글에서 따로 정리했다.
 
+## 마무리
+
+backend pod에 노드 IP가 찍히는 건 외부 연결이 node port를 거치면서 SNAT까지 걸리기 때문이고, 클러스터 안에서 Cluster IP로 접근할 때는 원래 client pod가 그대로 보인다.
+그래서 client IP를 기준으로 막는 정책을 쓰려면, 정책을 적기 전에 트래픽이 어떤 경로로 들어오는지부터 봐야 한다.
+
+외부 client의 IP가 필요하다면 `externalTrafficPolicy:local`이나 Calico eBPF dataplane을 쓰면 된다.
+다만 `externalTrafficPolicy:local`을 고를 때는 쓰는 load balancer가 이 모드를 지원하는지, 부하가 고르게 나눠지는지를 함께 확인해야 한다.
+
 ---
 
 # Reference

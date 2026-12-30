@@ -1,57 +1,57 @@
 {
   "_posts/2024-12-02-iceberg-keywords.md": {
-    "hash": "5de7e4319be5bc12280063bb764077e7b1f4bcba121c3ec87578d987e72f3c79",
-    "reviewed_at": "2026-12-29T17:01:44+09:00",
-    "score": 46
+    "hash": "1dfee2f8961c8b4da88af83b8c5aa587408d7a182fb3f472fce57a7a9245ebb8",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 45
   },
   "_posts/2024-12-02-iceberg-overview.md": {
-    "hash": "a2a12cdc31c69b0179d391b670b3d5af398e238eb024381e7635f6341b82d709",
-    "reviewed_at": "2026-12-29T17:13:44+09:00",
+    "hash": "a756c6417ae5d42b0a6474a158a12cceb6cfee2c2cde9a94cbe6e4ba726e88f4",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 46
   },
   "_posts/2024-12-04-iceberg-features.md": {
-    "hash": "4ceb5f3e3bebe3a9d8446450219383e058ebdf7ef42f10fd3b8b4576cdc777ab",
-    "reviewed_at": "2026-12-29T17:01:44+09:00",
-    "score": 46
+    "hash": "249bb2d739a1d20e7df9f478070d788b020c2f078b5ca31b4364d687dffc6a1a",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 45
   },
   "_posts/2024-12-04-iceberg-mechanism.md": {
-    "hash": "73f54a8f2f1ba080dc51d0a04e3d64816c37e3ce1bd423e7843253fc16bd2014",
-    "reviewed_at": "2026-12-29T17:01:44+09:00",
+    "hash": "926e42367753587edc6db0f912709689ae7b31b5fc19924d7aecee41e826900a",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 46
   },
   "_posts/2026-11-16-k8s-networking-basics.md": {
-    "hash": "896ce14f70131af5f15e02fbfe51b6f7a4470204b64ef522073f36ffbab8d5e0",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
-    "score": 47
+    "hash": "9b81905860866065a49679060f6816940d636ed1d2f9271e2d2fe7a12239ac67",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-11-19-k8s-network-model.md": {
-    "hash": "fcf8be60c10d1602fada16e3db2e4faf55ccd94e87cd566d0a5385c05430ca6b",
-    "reviewed_at": "2026-12-29T17:00:54+09:00",
-    "score": 47
+    "hash": "4799166ea2bf6485f4093e60660a3d63f2ee4937d7d494408b10f04cd0b9ec2b",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-11-23-k8s-network-policy.md": {
-    "hash": "92865519de87e30e600441ad547e44c4d0c0e294c635faaaf91fed89b86a724f",
-    "reviewed_at": "2026-12-29T17:13:44+09:00",
-    "score": 47
+    "hash": "68e494f9ca142ed591755d103489cf4686a4251e70f9c397198b5c986f82f3ae",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-11-26-k8s-services.md": {
-    "hash": "63cb3f38d1dfc3f289d7cfd9ddd2c3c7fe6ba2859565f47e7f2038d43960ce64",
-    "reviewed_at": "2026-12-29T17:13:44+09:00",
-    "score": 47
+    "hash": "0019a30759fb32c75f1033589cedf45c027ba6720f73d6cb55cceb4dc0831a81",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-11-30-k8s-ingress.md": {
-    "hash": "f1c0371c110c3b79ac514c70f98251e971d716c97e29cfd5706b74e724704f75",
-    "reviewed_at": "2026-12-29T17:13:45+09:00",
-    "score": 47
+    "hash": "d39ec31976ca803292198509a4d5de33309e9e9ab1bca23edd6e2106edabef2f",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-12-03-k8s-egress.md": {
-    "hash": "980f1d495409b255ba7e02cd5e84c433775a59cc2aec736369880928f5eb18f9",
-    "reviewed_at": "2026-12-29T17:13:45+09:00",
-    "score": 47
+    "hash": "d7c2e74e6f090081b5e499381e994a1f9d401bd9e4bc5623848f8db617cf690a",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-12-07-k8s-ebpf.md": {
-    "hash": "c17caef6d418e1435da4f4e9a9ffdbb8dfde4b6c255b7608cdcda89b748b5a5a",
-    "reviewed_at": "2026-12-29T17:13:45+09:00",
+    "hash": "128de8bcc559397562ee20abf583458c4a3cf9f887572141f482c4d7a4fcb9a9",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 46
   },
   "_posts/2026-12-08-sa-course-intro.md": {
@@ -60,133 +60,133 @@
     "score": 47
   },
   "_posts/2026-12-08-sa-quality-scenario.md": {
-    "hash": "bc913e3b19d21be40dbe523e6da8611825ad8a74e0f1a7823f743c896b874f01",
-    "reviewed_at": "2026-12-29T17:13:45+09:00",
-    "score": 46
+    "hash": "6efc4a22379e29cddd6ccff8c51033515472f0cef0ac1ad1cb07b3a00b1df276",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 45
   },
   "_posts/2026-12-09-sa-trade-off.md": {
-    "hash": "d9f9339b5105127a7f927ee14809faf7cb1330dbb73caaba8a570cea9c05d3b1",
-    "reviewed_at": "2026-12-29T17:13:45+09:00",
-    "score": 47
+    "hash": "70d266205d745c584002e1af4a3f9de679e4e5e02f3b1a23cf6de44fef1f9e14",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-12-10-sa-quality-requirements.md": {
-    "hash": "e0fa352010be5c59163233052b3fadb4fc92ac2fc5d5c73c3573de7e5aebde38",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "b72d9e9b0add6b0b8f8ca49c0ab52eb3461bff1a37479bff61597e71bc0cff2a",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 46
   },
   "_posts/2026-12-15-sa-hidden-quality.md": {
-    "hash": "6f84a28c7757db5782fa7a0d21d129e5d4ed2064666f4640b3561dbac9b16e64",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
+    "hash": "3d13a1636bb6ead1d4304ae6cbbed9beab15d9a48bf7dc453eff2b6a73532a24",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 46
   },
   "_posts/2026-12-15-sa-iso-25010.md": {
-    "hash": "03190b7973f887a0926d77e0ebf4a114b9b0da758e2f0ac1ff5065d298e4dcf7",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 46
+    "hash": "6aa76651a231dfcc6c44dd648bb4d7dbf70320b0c095728f9c0f63e7d191b706",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 45
   },
   "_posts/2026-12-15-sa-measurable-quality-goals.md": {
-    "hash": "0b45245a39508332d89e8a9b62fdcbec95b6ddd5dadbc102eeda63782c185eb8",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "8f2a45bc22742d184ae3253307e82951034d67b39ddcc29ef162bc28231fdb03",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
+    "score": 45
   },
   "_posts/2026-12-27-sa-component-partitioning.md": {
-    "hash": "7f38008ba526c1a6c871c6fc81b2867092b354a4b62c93b57f77c5ab32649f6c",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "2e7f9510eecd1e55bae12e6331f80d108476a774f927ca73cafcba6d5648cad8",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-cross-cutting-concerns.md": {
-    "hash": "0d34f622280ec05a441d240047fae477e3781d0704f594491c0fc5444acad26f",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "2f67bcdd3aab742e60e5cbdc4aad3f723634769f7b9747655145758feeefcd56",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-ddd-strategic-design.md": {
-    "hash": "5cc9623ee7ba439e92543354f07060c24aee8c3ebe39cb5e57c987f484411c63",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "ead9c4ef619f2d474dd91bcbeb6c651c8685c76972d64577a6a3ac3f5483208a",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-drivers.md": {
-    "hash": "a180b8469a3e98715fd0a692b695e19c20a5eec4b92d403d2350cefc68bf284d",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "152885261ece22a1e8f621bd9f653d2f5a8a9037fec0d44eb1dc9feec082fca6",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-interface-design.md": {
-    "hash": "a742d26768f9a416b3bf397e62f30e19e193157754a06cdb7d8a132e1479b751",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "19ef38de1b6e6071294585902e21d4d82719c590afdf55cf4dd549463f78cf4f",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-modularity.md": {
-    "hash": "ce01e6b08bc0b0806dc022a58287baedbfcc88fb25c306983983c754a620a989",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
+    "hash": "f3cb118cd35d8657d9c3cb3b0bd19dbd84ffb1d608b8a6503910c8de7c167d28",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
     "score": 46
   },
   "_posts/2026-12-27-sa-tactics.md": {
-    "hash": "4e67c9a55001113e6b06f58c0b35ccdd6696876ce868bb281b1b1777cb53c9ba",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "322909cb677f9b608d1aff71b053f50e3d8df2af31c3efea9d9c475bbcf62bd2",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-27-sa-vocabulary.md": {
-    "hash": "bff07847e4d283346d54b3b09ee7aaeca098fce8343cd6430f9fdb6d2ee4b0a5",
-    "reviewed_at": "2026-12-29T17:06:06+09:00",
-    "score": 47
+    "hash": "218d6fccb3f9a5d16726832182bafc1b1ea5bb1eb5618c0cb51220bc6b2e9cbf",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-a2a.md": {
-    "hash": "821c194c1d4c435a0a2cc67861f3c0d6bbaa1642badffb0119e63ae0784984ac",
-    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "hash": "4f6b91423290332cfb1109ba2a2a983d8991747af59097a7e6d0379dfdcf9644",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 47
   },
   "_posts/2026-12-28-agent-context-rag.md": {
-    "hash": "b465b7fe2da7482d3c8f8b679355910729e47890c5922ae0d6285fd8532dd791",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "6d133c2ccb102cbdcef062209c5d95b6538228a9361bff8434fa416d8bd32035",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-core-concepts.md": {
-    "hash": "13c9feecc95310e1e7843911ca775b51569d552f5fc0dd8662fb54bfe45b4d06",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "fd6c3a4496ad8dfc99fe5f648bfd5023e7067fc4be7a280ad6b84d45f2627198",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-evaluation-tracing.md": {
-    "hash": "d42e559f47c1f9ac12bd4e49a39d596c2ca5cd8faa29814301f77bd68ce7bfb0",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "c67a7266d63bd579614acc7b9993a5b3d1e12ef81c9a33cf2cdad9bebfb86add",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-human-approval.md": {
-    "hash": "7d3275be3ac40e9357cbc1697f05c01ee8900aaae2906aa9aacd5425a0a56c12",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "112186ea726455a9cfe97a20f589a3bb447d6c799ad6e6b6efeff2464e75bf6a",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-loop-engineering.md": {
-    "hash": "30b5cc94303736f4188ba29d8882eff870dc25b07afce2b4ccec88cfddce5da6",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "631fffa9f93ed99efe95ae72ee5fe306341e79815355a642cc1855894b731a4f",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-mcp-a2a-poppy.md": {
-    "hash": "ff0280c3d94dcf5a59f119550ed92b70de8c62ca583e17182c81ffa7a7811fbd",
-    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "hash": "4f4715510e114fa942eb07d0c5197568a307a3d8558b2ca308a86dc8a517322e",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 47
   },
   "_posts/2026-12-28-agent-mcp.md": {
-    "hash": "82d9314a318a192ff1122f16fa85d6c1453ee2a2300b9f2deef26eaffd4bdd7b",
-    "reviewed_at": "2026-12-29T17:04:30+09:00",
+    "hash": "c7e5a29758cc15764199cecebecbdd392d6c16a0e63320012f025b1e67baacc4",
+    "reviewed_at": "2026-12-30T21:58:02+09:00",
     "score": 47
   },
   "_posts/2026-12-28-agent-permission-sandbox.md": {
-    "hash": "c1d0fc78da06a0c7983b41d764b8597194ff956ab96429138b6294a13fb91e5b",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 46
+    "hash": "6ba966bc4c291c9471a897e36131ab5f6b797fa23f632ff0887122ce34e8b825",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 45
   },
   "_posts/2026-12-28-agent-state-machine.md": {
-    "hash": "5af385f1cc100da1439b1b470c3b9919f950427ad31cc21a4debad5f5e968bb0",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "de17162417baa0983d99f470a41a0fe861e29a5363724db7859a2d11c38fa873",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-tool-calling.md": {
-    "hash": "f2a29debfca58d96e2515090c46041f2145c26942b8f5374de49c02234c2b5f4",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "cb7aa0efcf545dde1d66abc86d6c83682bd3991be1642bb8ddfa97742caf5cd5",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   },
   "_posts/2026-12-28-agent-workflow-multi-agent.md": {
-    "hash": "40c152949a5e85fdeef9033fbefd96f740f00f1e5f46b2743f954e7bff3c9f55",
-    "reviewed_at": "2026-12-29T17:03:37+09:00",
-    "score": 47
+    "hash": "9d2f1c367628e3d383de02a1bfb3dbe4469aed1df59fba2f8a35beda5756a148",
+    "reviewed_at": "2026-12-30T21:58:03+09:00",
+    "score": 46
   }
 }
