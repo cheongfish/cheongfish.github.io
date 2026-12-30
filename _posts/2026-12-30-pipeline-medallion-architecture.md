@@ -6,7 +6,7 @@ tags: [data-pipeline, medallion-architecture, data-quality, lakehouse]
 excerpt: "데이터를 Bronze, Silver, Gold로 나누는 이유와 계층 사이에서 지켜야 할 약속, 계층이 늘면서 생기는 비용을 LINE Plus 사례로 정리한 글"
 summary:
   - "Medallion Architecture는 데이터를 Bronze(원본), Silver(검증), Gold(활용) 계층으로 나눠 품질과 구조를 단계적으로 높인다."
-  - "LINE Plus는 파일을 모두 저장하고 검증한 뒤 manifest를 마지막에 올려서, 덜 저장된 원본을 Silver가 읽지 않게 했다."
+  - "LINE Plus는 덜 저장된 원본을 Silver가 읽지 않도록 파일을 저장하는 순서를 정했다."
   - "Silver에 공통 구조를 만들어 두면 알림과 대시보드가 원본을 다시 해석하지 않고 같은 데이터를 쓴다."
   - "계층마다 복제본과 처리 시간이 늘기 때문에, 작은 플랫폼에서는 Silver와 Gold를 합치기도 한다."
 ---
@@ -18,6 +18,10 @@ summary:
 LINE Plus 김유빈 님의 [Medallion 아키텍처로 QA 데이터 파이프라인 만들기](https://techblog.lycorp.co.jp/ko/medallion-qa-test-data)가 이 문제를 다룬다.
 나도 이 글을 읽다가 Medallion Architecture를 알게 되었고, 여기서는 그 사례를 따라가면서 Databricks 문서와 비판하는 글을 함께 정리했다.
 구현 과정은 원 글에 훨씬 자세히 나오니 먼저 보고 오는 것을 추천한다.
+
+데이터를 세 계층으로 나누는 구조 자체는 단순하다.
+하지만 파일이 일부만 저장된 채 다음 단계가 시작되거나, 결과 보고서가 없는 실행이 "테스트 0건"으로 기록되면 계층을 나눠 놓고도 잘못된 결과를 믿게 된다.
+LINE Plus는 이 두 상황을 계층 사이의 약속으로 막았다.
 
 ## Bronze, Silver, Gold의 역할
 

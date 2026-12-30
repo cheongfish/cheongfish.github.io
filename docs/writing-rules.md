@@ -21,7 +21,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
 - Diagrams: write them as ```` ```mermaid ```` blocks, not ASCII art. `assets/js/mermaid-init.js` (loaded by `_includes/scripts.html` only on pages that have one) renders them at natural size in the site colors; wide ones scroll sideways on mobile, so prefer `flowchart TB` or short labels when a diagram gets wide.
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - Drafting new posts and revising existing ones:
-  - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example, and end with a `## 마무리` section (see Closing Section).
+  - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example (see Opening), and end with a `## 마무리` section (see Closing Section).
   - Keep tables to at most 1–2 per post, only when comparing or mapping several items (experience posts: up to 4, if the extra ones hold test conditions or measurements). If 2–3 items can be explained in 2–3 sentences, write prose instead.
   - Do not fill a post with book or spec summaries alone. Before drafting, pull 1–2 points of the maintainer's own perspective (why they looked it up, what felt unclear, or where they disagree) from their notes or by asking; never invent personal experience.
   - Vary paragraph length instead of cutting every paragraph to 2–3 sentences. Keep sentence endings consistent with the body (`~한다`), and do not switch bullet lists into noun-style endings (`~함`, `~둠`, `~줌`).
@@ -38,6 +38,21 @@ For every post, new or existing, of every nature. Keep the `~다` ending; these 
 - Explain how something works in the present tense; tell what was done in the past tense, with the person who did it as the subject.
 - When a section leads to the next, end it on the problem the next one answers. Do not announce it (`다음으로 ~를 알아보자`), and phrase it as a question at most once per post.
 - Bold a whole concluding sentence, at most one per `##` section, not scattered keywords.
+
+## Opening
+
+Every post opens with a short intro that ends on a teaser: the reason to keep reading. The 요약 box says what the post covers; the opening says what problem it leaves the reader with, and the body answers it.
+
+- Place: between the 요약 box and the first `##`, with no heading of its own (no `## 들어가며`, `## Intro`).
+- Length: 2 to 3 short paragraphs, the teaser included. The teaser is the last one, 2 to 3 sentences.
+- Order: the problem, question, or example first; then, only if needed, why the author looked into it or the source the post follows; then the teaser.
+- Teaser: name one or two concrete situations from the body that go wrong or are hard to decide, and stop before the answer (`파일이 절반만 저장됐을 때 다음 단계가 시작되면`, not `중요한 내용을 다룬다`). At most one question, which counts toward the one-per-post limit above.
+- The body must answer everything the teaser raises. `## 마무리` answers the opening problem in different words.
+- Do not list the sections or announce the post (`이 글에서는 ~를 순서대로 알아본다`), and no hype (`놀라운`, `꼭 알아야 할`).
+- `summary` sentences state the topic and the result, but do not spell out the exact answer the teaser holds back.
+- Vary the shape between posts; do not reuse one sentence frame across a series.
+- Skip the teaser for short notice posts such as a course introduction.
+- Existing posts get one only when the maintainer asks. Show the draft first; adding it changes the body, so the Korean prose review in `AGENTS.md` applies.
 
 ## Closing Section
 
