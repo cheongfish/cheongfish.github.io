@@ -12,7 +12,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
   - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay를 이용한 작업 재개`, not `## 저장과 재개`). Promise only what the section says; no hype.
   - End Korean headings on a noun, the first heading of a post included (`## 병렬 호출의 사용 기준`, `## 품질 체계의 필요성`). No sentences or questions (`~다`, `~까`, `~나`), no `~하기`, and no `~할 때` or `~것`. Short English headings are fine.
   - No colon followed by an explanation (`## 가용성: 30초 안에 복구`), and no label prefix (`예:`, `사례:`, `실습:`). Drop the explanation or make it a `###` under the heading. A colon inside an identifier (`externalTrafficPolicy:local`) is fine.
-  - Aim for 3 to 5 `##` per post (up to 7 in experience posts), not counting `## 마무리` and `# Reference`: merge short neighboring sections and keep their topics as `###`.
+  - Aim for 3 to 5 `##` per post (up to 7 in experience posts), not counting the opening heading, `## 마무리` and `# Reference`: merge short neighboring sections and keep their topics as `###`.
   - Changing a heading changes its anchor: search `_posts/`, `_drafts/`, `_pages/` and `_data/` for links to the old one first.
 - Table column headers are short Korean nouns or noun phrases (`확인 내용`, `잘못된 예`, `선택 주체`), or the technical term itself:
   - No sentences, questions, or clauses that trail off (`무엇을 보나`, `이렇게 쓰면`), and no colon explanations.
@@ -43,7 +43,9 @@ For every post, new or existing, of every nature. Keep the `~다` ending; these 
 
 Every post opens with a short intro that ends on a teaser: the reason to keep reading. The 요약 box says what the post covers; the opening says what problem it leaves the reader with, and the body answers it.
 
-- Place: between the 요약 box and the first `##`, with no heading of its own (no `## 들어가며`, `## Intro`).
+- Place: right under the 요약 box, as the first `##` of the post.
+- Heading: written for this post, naming the problem or odd situation its opening describes (`## Running인데 요청을 받지 못하는 pod`), not the answer. Like other headings it ends on a noun, with no question, sentence, or hype. No title that would fit any post (`들어가며`, `Intro`, `문제 제기`), and no repeated frame within a series.
+- The opening heading is exempt, like `## 마무리`, from the rule that headings name the topic and from the 3 to 5 `##` count. If the next `##` names the same problem, merge the two or change one.
 - Length: 2 to 3 short paragraphs, the teaser included. The teaser is the last one, 2 to 3 sentences.
 - Order: the problem, question, or example first; then, only if needed, why the author looked into it or the source the post follows; then the teaser.
 - Teaser: name one or two concrete situations from the body that go wrong or are hard to decide, and stop before the answer (`파일이 절반만 저장됐을 때 다음 단계가 시작되면`, not `중요한 내용을 다룬다`). At most one question, which counts toward the one-per-post limit above.

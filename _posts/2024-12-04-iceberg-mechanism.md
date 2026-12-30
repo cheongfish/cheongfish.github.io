@@ -9,14 +9,19 @@ excerpt: "Iceberg에서 Select쿼리를 질의하면 어떤 원리로 동작하�
 summary:
   - "Iceberg는 Catalog, Metadata layer, Data layer 세 계층으로 나뉜다."
   - "쿼리 엔진은 Catalog, Metadata file, ManifestList file, Manifest file, Data file 순서로 내려가면서 읽을 범위를 좁힌다."
-  - "ManifestList file에서 partitioning spec으로 읽지 않아도 될 manifest file을 걸러내서, 대용량 데이터에서도 성능이 잘 나온다."
-  - "Manifest file의 컬럼 통계정보로 조건절에 맞는 Row가 없는 원본 파일을 걸러낸다."
+  - "ManifestList file에서 읽지 않아도 될 manifest file을 먼저 걸러내서, 대용량 데이터에서도 성능이 잘 나온다."
+  - "Manifest file에서는 조건절에 맞는 Row가 없는 원본 파일을 걸러낸다."
 ---
+
+## 전부 열어 볼 수 없는 데이터 파일
 
 Iceberg에서 쿼리를 질의하면 쿼리 엔진은 Catalog부터 Data file까지 차례로 내려가면서 읽을 범위를 좁힌다.
 Keywords 글을 보지 않았다면 이해하기 어려울 수 있으니, 먼저 보고 오는 것을 추천한다.
 가장 간단한 Select 쿼리의 동작원리를 설명하였지만, 다른 조건이 추가됐을 때(스키마 변화, 파티션 변화, 조건절 추가 등등)도 원리는 크게 벗어나지 않는다.
 그래서 본문 내용을 잘 이해한다면 다양한 상황에서의 동작원리도 쉽게 이해할 수 있을 것이다.
+
+데이터 파일이 아무리 많아도 조건절에 맞는 데이터는 그중 일부에만 있을 수 있다.
+그렇다고 어떤 파일이 필요 없는지 알아내려고 파일을 전부 열어 본다면 읽을 범위를 좁히는 의미가 없다.
 
 ## Layers
 

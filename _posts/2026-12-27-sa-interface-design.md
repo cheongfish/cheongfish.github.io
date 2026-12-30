@@ -13,8 +13,13 @@ header:
   teaser: /assets/images/posts/software-architecture/course-thumbnail.png
 ---
 
+## 응답이 오지 않은 결제 요청
+
 [모듈성 글](/sa-modularity/)에서 PG 연동 어댑터로 경계를 다시 그었다.
 경계를 그은 다음에는 컴포넌트가 만나는 그 경계에서 무엇을 약속할지 정해야 한다.
+
+결제를 요청했는데 응답이 오지 않으면 이걸 실패로 봐도 되는지부터 애매하다.
+약속한 적 없는 정렬 순서를 바꿨을 뿐인데 그 순서에 기대던 화면이 깨지는 일도 있다.
 
 ## PG사 변경이 정산까지 번지는 구조
 

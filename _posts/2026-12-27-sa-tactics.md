@@ -13,8 +13,14 @@ header:
   teaser: /assets/images/posts/software-architecture/course-thumbnail.png
 ---
 
+## 캐시가 만료된 순간의 DB
+
+품질 목표를 정해도 그 목표를 어떤 설계로 달성할지는 따로 골라야 한다.
 아키텍처 전술(Architectural Tactics)은 특정 품질 속성을 달성하거나 개선하기 위한 설계 전략이고, [용어 글](/sa-vocabulary/)에서 택틱이라고 부른 것과 같은 말이다.
 [드라이버](/sa-drivers/)와 [품질 시나리오](/sa-quality-scenario/)가 계속 나오니 두 글을 보고 오는 것을 추천한다.
+
+캐시를 넣어 조회가 빨라졌다고 끝나지는 않는다.
+인기 상품의 캐시가 만료되는 순간 요청이 한꺼번에 DB로 갈 수 있고, 같은 상품 정보라도 캐시에 넣어도 되는 것과 안 되는 것이 갈린다.
 
 ## Redis 캐시 도입 전에 답할 질문
 

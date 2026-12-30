@@ -11,6 +11,8 @@ summary:
   - "HPA는 pod 수를, node autoscaler는 노드 수를 조절하고, `requests`를 잘못 적으면 둘 다 제때 늘지 않을 수 있다."
 ---
 
+## 비어 있는 노드와 Pending에 머문 pod
+
 노드의 CPU가 거의 놀고 있는데도 pod가 뜨지 못할 때가 있다.
 CPU가 12개인 worker 노드 2대에, 아무 일도 하지 않는 pod 3개를 띄운 결과다.
 
@@ -23,6 +25,9 @@ idle-748884bfcf-vqkt5   0/1   Pending   <none>
 세 번째 pod의 이벤트에는 `2 Insufficient cpu`라고 적혀 있다.
 pod는 `sleep`만 하고 있으니 CPU가 실제로 모자란 건 아니다.
 pod마다 CPU를 7.2개씩 쓰겠다고 적어 둔 게 이유다.
+
+이렇게 적어 둔 값은 pod를 띄울 때만 쓰이지 않는다.
+메모리를 실제보다 작게 적으면 노드의 메모리가 부족할 때 먼저 쫓겨날 수 있고, CPU를 크게 적으면 앱이 느려지는데도 pod가 늘지 않을 수 있다.
 
 ## Requests와 Limits
 

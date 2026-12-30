@@ -11,6 +11,8 @@ summary:
   - "쿠버네티스 1.24에서 빠진 건 Docker Engine을 연결하던 dockershim이고, `docker build`로 만든 이미지는 그대로 쓸 수 있다."
 ---
 
+## 내 컴퓨터에서만 실행되는 코드
+
 내 컴퓨터에서 잘 돌던 코드가 다른 사람 컴퓨터에서는 실행조차 안 될 때가 있다.
 설정 파일을 읽어서 메시지를 출력하는 짧은 코드로도 이런 일이 생긴다.
 
@@ -29,6 +31,9 @@ Traceback (most recent call last):
     import tomllib
 ModuleNotFoundError: No module named 'tomllib'
 ```
+
+필요한 버전을 README에 적어 두어도 시간이 지나면 문서와 실제 환경이 달라지기도 한다.
+환경을 똑같이 맞춘 뒤에도 서버가 여러 대로 늘어나면, 죽은 컨테이너를 누가 다시 띄울지 같은 문제가 새로 생긴다.
 
 ## 실행 환경 차이로 생기는 문제
 

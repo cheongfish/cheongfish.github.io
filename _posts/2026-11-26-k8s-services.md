@@ -8,15 +8,20 @@ redirect_from:
 excerpt: "Service 타입별 동작과 source IP를 지키는 방법, 그 위에서 HTTP 요청을 나누는 Ingress까지 정리한 글"
 summary:
   - "ClusterIP는 목적지만 바꾸기(DNAT) 때문에 backend pod가 원래 client pod를 그대로 본다."
-  - "NodePort와 LoadBalancer는 출발지도 노드 IP로 바꾸기(SNAT) 때문에 backend pod가 외부 client IP를 볼 수 없다."
+  - "NodePort와 LoadBalancer로 들어온 연결은 기본 설정에서 backend pod가 외부 client IP를 볼 수 없다."
   - "source IP를 지키려면 `externalTrafficPolicy: Local`이나 Calico eBPF native service handling을 쓴다."
   - "Ingress는 Service 위에서 L5-7 load balancing을 하고, 여러 HTTP, HTTPS 서비스를 외부 IP 하나로 묶을 때 쓴다."
   - "in-cluster ingress는 확장성과 선택지가 넓고, external ingress는 운영 부담이 적은 대신 클라우드 한도에 묶인다."
 ---
 
+## client IP 대신 찍힌 노드 IP
+
 클러스터 밖에서 Service로 들어온 연결은 backend pod에서 보면 출발지가 client IP가 아니라 노드 IP로 찍히는 경우가 있다.
 Service 타입에 따라 NAT가 다르게 걸리기 때문인데, pod가 누구와 통신할 수 있는지 정하는 network policy로 무엇을 막을 수 있는지도 여기에 따라 달라진다.
 NAT(SNAT, DNAT) 개념이 이 글 전체에 계속 나오니 Network Model 글을 먼저 보고 오는 것을 추천한다.
+
+출발지가 노드 IP로 찍히는 상태에서 특정 client만 허용하는 정책을 적어도 의도한 대로 막히지 않는다.
+Ingress까지 앞에 두면 backend pod에서 보이는 출발지는 또 달라진다.
 
 ## Kubernetes Service의 개념과 타입 {#what-are-kubernetes-services}
 

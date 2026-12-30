@@ -11,12 +11,17 @@ summary:
   - "모든 pod는 자기 IP를 갖고, 클러스터 안의 다른 pod와 NAT 없이 pod IP로 통신한다."
   - "실제 연결은 CNI 플러그인이 맡는데, 주로 pod를 네트워크에 붙이는 network plugin과 pod IP를 할당하는 IPAM plugin을 쓴다."
   - "namespace `bar`의 service `foo`는 같은 namespace에서는 `foo`로, 다른 namespace에서는 `foo.bar`로 찾는다."
-  - "pod IP가 밖에서 라우팅되지 않으면 노드가 SNAT로 출발지를 노드 IP로 바꿔서 바깥과 통신한다."
+  - "pod IP가 밖에서 라우팅되지 않는 환경에서는 pod가 바깥으로 보내는 연결을 노드가 이어 준다."
 ---
+
+## 클러스터 밖에서는 찾아갈 수 없는 pod IP
 
 쿠버네티스에서는 pod가 다른 노드에 있는 pod와도 NAT 없이 pod IP로 통신한다.
 이 규칙은 쿠버네티스의 네트워크 모델이 정하고, 실제 연결은 CNI 플러그인이 맡는다.
 Tigera에서 공개한 *Intro to Kubernetes Networking* eBook을 읽고 정리한 내용인데, 계층, 오버레이, NAT는 뒤의 네트워킹 글에서도 계속 나와서 여기서 먼저 짚고 넘어간다.
+
+그런데 pod IP는 pod가 새로 만들어질 때마다 바뀌고, 클러스터 밖에서는 찾아갈 수 없는 주소인 경우도 많다.
+그래도 pod는 다른 pod를 찾아가고, 바깥에 연결한 뒤 응답까지 돌려받는다.
 
 ## 네트워크 기초 개념
 

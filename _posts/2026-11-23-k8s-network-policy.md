@@ -8,13 +8,18 @@ redirect_from:
 excerpt: "Network Policy가 왜 필요하고 누가 강제하는지, 클러스터 밖으로 나가는 트래픽은 어떻게 통제하는지 정리한 글"
 summary:
   - "network policy는 IP 대신 label selector로 워크로드를 골라서, 클러스터 안의 north-south와 east-west 트래픽을 모두 통제한다."
-  - "쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다."
+  - "정책은 쿠버네티스 리소스로 적지만, 어디까지 막을 수 있는지는 클러스터가 쓰는 네트워크 플러그인에 달려 있다."
   - "Calico 정책을 쓰면 클러스터 전역 정책, 우선순위, deny와 log, 호스트 인터페이스 보호까지 쓸 수 있다."
   - "모든 pod에 ingress 규칙을 걸고, egress 규칙과 default deny까지 두는 걸 권장한다."
   - "외부 방화벽과 연동해야 한다면 잘 알려진 IP로 나가게 해주는 egress gateway를 고려하면 된다."
 ---
 
+## 내부에서 옆으로 이동하는 공격자
+
 Network Model 글에서 모든 pod는 NAT 없이 서로 통신할 수 있고, 격리는 network policy로 정의한다고 적었다.
+아무것도 막아 두지 않으면 공격자가 pod 하나에 작은 발판을 잡은 뒤 내부에서 옆으로 이동할 수 있다.
+
+경계 방화벽은 이런 이동을 막지 못해서 network policy가 필요하다.
 그럼 네트워크를 보호하는 기본 도구인 이 정책은 누가 강제하고, 어디까지 막을 수 있을까?
 
 ## Network Policy의 필요성 {#what-is-network-policy}

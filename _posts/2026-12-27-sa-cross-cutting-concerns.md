@@ -13,7 +13,12 @@ header:
   teaser: /assets/images/posts/software-architecture/course-thumbnail.png
 ---
 
+## 로그에 남은 카드번호와 두 번 처리된 요청
+
 [컴포넌트를 나누고](/sa-component-partitioning/) [인터페이스로 이어도](/sa-interface-design/) 여러 컴포넌트에 걸친 문제는 남는다. 이런 문제가 횡단 관심사(Cross-cutting Concerns)이고, 나뉜 컴포넌트들이 함께 따를 원칙을 정해서 푼다.
+
+로그를 자세히 남기면 원인을 찾기는 쉬워지지만 카드번호까지 기록될 수 있고, 실패한 처리를 다시 시도하면 같은 일이 두 번 일어날 수 있다.
+해결 방식을 관심사마다 따로 정하면 이렇게 서로 부딪히는 곳을 놓치기 쉽다.
 
 ## 새벽 2시, 컴포넌트마다 다른 대응
 
