@@ -9,6 +9,7 @@
     - state-vs-history
     - write-cost-vs-read-cost
     - latency-vs-completeness
+    - single-node-vs-distributed
 - id: iceberg
   group: data
   title: "Apache Iceberg"

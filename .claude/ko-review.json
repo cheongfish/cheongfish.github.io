@@ -219,6 +219,11 @@
     "reviewed_at": "2026-12-31T21:47:23+09:00",
     "score": 46
   },
+  "_posts/2026-12-31-single-node-vs-distributed.md": {
+    "hash": "64f525b007c5622fc857168549d062af7e98ce7ffb36ebe6bfc5c84013dbc8b7",
+    "reviewed_at": "2026-12-31T22:21:47+09:00",
+    "score": 46
+  },
   "_posts/2026-12-31-state-vs-history.md": {
     "hash": "00d14c5d182a1ad4e72d231eead879a23cb955645da1d27060e6087ea34c4440",
     "reviewed_at": "2026-12-31T21:47:23+09:00",
