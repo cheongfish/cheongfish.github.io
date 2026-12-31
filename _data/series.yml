@@ -22,7 +22,9 @@
     - k8s-architecture
     - k8s-pod-lifecycle
     - k8s-workload
+    - k8s-label-namespace
     - k8s-resource-scheduling
+    - k8s-python-primitives
     - k8s-network-model
     - k8s-services
     - k8s-network-policy

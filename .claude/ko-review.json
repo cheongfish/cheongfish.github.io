@@ -203,5 +203,15 @@
     "hash": "30cfa53d50136c38d061cbcb3dd3373267ad78b70ddee5109db6e8500c3ae1f6",
     "reviewed_at": "2026-12-30T23:50:20+09:00",
     "score": 47
+  },
+  "_posts/2026-12-31-k8s-label-namespace.md": {
+    "hash": "b4b959513e7889b6431216022ca5240d53017c178b75666d6f2d1abccd9c456d",
+    "reviewed_at": "2026-12-31T10:40:37+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-31-k8s-python-primitives.md": {
+    "hash": "7dd66dce3d499039a02bd5ee11930f308819e86c51f243c7364146386c7ffc4d",
+    "reviewed_at": "2026-12-31T10:40:37+09:00",
+    "score": 45
   }
 }
