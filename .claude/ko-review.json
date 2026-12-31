@@ -213,5 +213,20 @@
     "hash": "7dd66dce3d499039a02bd5ee11930f308819e86c51f243c7364146386c7ffc4d",
     "reviewed_at": "2026-12-31T10:40:37+09:00",
     "score": 45
+  },
+  "_posts/2026-12-31-latency-vs-completeness.md": {
+    "hash": "b9cadd7c12d073a597f6391041195dca26432f577678deb5824b906146ef97a7",
+    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-31-state-vs-history.md": {
+    "hash": "00d14c5d182a1ad4e72d231eead879a23cb955645da1d27060e6087ea34c4440",
+    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "score": 46
+  },
+  "_posts/2026-12-31-write-cost-vs-read-cost.md": {
+    "hash": "3fc137985290e0679a95f83cf4d4a86cd8d1d5e554a9eb501cbbf6f0e83f9bc9",
+    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "score": 46
   }
 }

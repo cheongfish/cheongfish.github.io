@@ -1,6 +1,14 @@
 # Series: posts order = order inside the series. slug = file name without the date and .md.
 # When a new part is written, add its slug at its place in the series' posts list.
 # group: Series page group (_data/series_groups.yml). Without it, the series goes under "own".
+# Tool-independent principles, one question per part. Order: what to keep, when to pay, how long to wait, how many machines.
+- id: data-engineering-principles
+  group: data
+  title: "데이터 엔지니어링의 기본 원리"
+  posts:
+    - state-vs-history
+    - write-cost-vs-read-cost
+    - latency-vs-completeness
 - id: iceberg
   group: data
   title: "Apache Iceberg"
