@@ -1,0 +1,13 @@
+{%- comment -%} 시리즈 글 목차. include.chapters = 장 목록(_data/*.yml). 공개된 글만 제목에 링크를 걸고, 옆에 참고 강의 영상을 단다 {%- endcomment -%}
+{%- assign ci_n = 0 -%}
+<div class="course-index">
+{%- for ci_ch in include.chapters -%}
+<p class="course-index__chapter">{{ forloop.index }}장. {{ ci_ch.title }}</p><ul class="course-index__list">
+{%- for ci_e in ci_ch.posts -%}
+{%- assign ci_n = ci_n | plus: 1 -%}
+{%- assign ci_p = site.posts | where: "slug", ci_e.post | first -%}
+<li><span class="course-index__no">{{ ci_n }}</span><span>{% if ci_p %}<a href="{{ ci_p.url | relative_url }}">{{ ci_e.title | escape }}</a>{% else %}{{ ci_e.title | escape }}{% endif %}{% for ci_v in ci_e.videos %} <a class="course-index__video" href="https://www.youtube.com/watch?v={{ ci_v.id }}">{{ ci_v.num }}강 영상</a>{% endfor %}</span></li>
+{%- endfor -%}
+</ul>
+{%- endfor -%}
+</div>

@@ -3,4 +3,5 @@
 - { id: infra, title: CS & Infra }
 - { id: architecture, title: Architecture }
 - { id: ai, title: AI }
+- { id: ontology, title: Ontology }
 - { id: own, title: 개인 연재 }

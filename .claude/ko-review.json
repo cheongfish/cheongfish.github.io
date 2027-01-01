@@ -233,5 +233,15 @@
     "hash": "3fc137985290e0679a95f83cf4d4a86cd8d1d5e554a9eb501cbbf6f0e83f9bc9",
     "reviewed_at": "2026-12-31T21:47:23+09:00",
     "score": 46
+  },
+  "_posts/2027-01-01-ontology-basics.md": {
+    "hash": "f5043b3c2dc606f7c025cc3f0d65cdb724b96628a9ea5f7da5ce1ae69783b4f3",
+    "reviewed_at": "2027-01-01T20:31:07+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-ontology-seminar-intro.md": {
+    "hash": "cbf9dafada787303917408f549b34008b27bbb5827b7db3fefca8c4d9b777fa5",
+    "reviewed_at": "2027-01-01T20:31:07+09:00",
+    "score": 46
   }
 }

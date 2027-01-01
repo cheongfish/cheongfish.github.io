@@ -36,6 +36,16 @@ topics:
     groups:
       - subs:
           - { id: agent, title: Agent }
+  - id: Ontology
+    title: Ontology
+    url: /categories/Ontology/
+    nav: true
+    groups:
+      - subs:
+          - { id: onto-seminar, title: 세미나 소개 }
+          - { id: onto-basics, title: 온톨로지 기초 }
+          - { id: onto-build, title: 구축과 평가 }
+          - { id: onto-kg, title: 지식그래프 }
 
 # Display order = order below.
 natures:

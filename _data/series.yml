@@ -79,3 +79,10 @@
     - agent-mcp
     - agent-a2a
     - agent-mcp-a2a-poppy
+# Concept posts from the DSBA seminar. Planned posts and order: _data/ontology_seminar.yml. Add a slug here when its post is written.
+- id: ontology-seminar
+  group: ontology
+  title: "DSBA 온톨로지·지식그래프 세미나"
+  posts:
+    - ontology-seminar-intro
+    - ontology-basics

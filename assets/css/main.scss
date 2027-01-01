@@ -724,3 +724,31 @@ $menu-chip-border: mix(#000, $border-color, 25%);    // #afa58e: 테마 .page__t
     }
   }
 }
+
+/* 시리즈 글 목차(_includes/course-index.html) */
+.page__content .course-index {
+  margin-bottom: 1.75em;
+
+  .course-index__chapter {
+    margin: 1.25em 0 0.35em;
+    font-weight: 700;
+  }
+  .course-index__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    gap: 0.5em;
+    margin: 0.25em 0;
+  }
+  .course-index__no {
+    flex: 0 0 1.5em;
+    color: $gray;
+  }
+  .course-index__video {
+    margin-left: 0.25em;
+    font-size: 0.85em;
+  }
+}

@@ -1,0 +1,51 @@
+# Post index drawn by _includes/course-index.html in the ontology seminar intro post.
+# One entry per concept post, not per lecture. post = planned slug: the title becomes a link once
+# that post is published. videos = source lectures (num = lecture number, id = YouTube id).
+- title: "온톨로지 기초"
+  posts:
+    - title: "온톨로지와 지식그래프의 기본 개념"
+      post: ontology-basics
+      videos:
+        - { num: 1, id: "JjtpHbRTw-U" }
+    - title: "온톨로지 설계 원칙과 FAIR"
+      post: ontology-design-principles
+      videos:
+        - { num: 2, id: "Jo-LC_QRomQ" }
+    - title: "RDF, RDFS, OWL의 표현력 차이"
+      post: ontology-rdf-owl
+      videos:
+        - { num: 9, id: "Ec0qHh9pyYo" }
+    - title: "SPARQL의 트리플 패턴"
+      post: ontology-sparql
+      videos:
+        - { num: 10, id: "f0WV7b3lGqM" }
+- title: "구축과 평가"
+  posts:
+    - title: "온톨로지 구축 방법론"
+      post: ontology-methodology
+      videos:
+        - { num: 4, id: "udtxFDETnq4" }
+    - title: "텍스트 기반 온톨로지 학습"
+      post: ontology-learning
+      videos:
+        - { num: 3, id: "5SGJHBcOCWU" }
+        - { num: 7, id: "olowD5Jyi1I" }
+    - title: "온톨로지 평가와 역량 질문"
+      post: ontology-evaluation
+      videos:
+        - { num: 8, id: "w193fz0X1oE" }
+- title: "지식그래프"
+  posts:
+    - title: "지식그래프의 구축 과정과 품질"
+      post: kg-lifecycle-quality
+      videos:
+        - { num: 11, id: "Jqf1-xeQpRk" }
+        - { num: 12, id: "l7wd4lkonLw" }
+    - title: "지식그래프 임베딩"
+      post: kg-embedding
+      videos:
+        - { num: 13, id: "Nvn_p3meXxI" }
+    - title: "LLM과 지식그래프의 결합 방식"
+      post: kg-llm-integration
+      videos:
+        - { num: 31, id: "6ancD8gHALc" }
