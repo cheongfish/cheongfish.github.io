@@ -234,14 +234,59 @@
     "reviewed_at": "2026-12-31T21:47:23+09:00",
     "score": 46
   },
+  "_posts/2027-01-01-kg-embedding.md": {
+    "hash": "519dc4a251febcac7fd6437dd92b0d19e65eb7c1720ad4174441ad9062eb9316",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-kg-lifecycle-quality.md": {
+    "hash": "acfa9bdf98139802e531ce0d2c9430fca8571c391e90295030b9f695736abca0",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-kg-llm-integration.md": {
+    "hash": "1d961dd4e52ee59fa164d8382e95dff2e28b28c25040b28358188e6df4dd7015",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 45
+  },
   "_posts/2027-01-01-ontology-basics.md": {
     "hash": "f5043b3c2dc606f7c025cc3f0d65cdb724b96628a9ea5f7da5ce1ae69783b4f3",
     "reviewed_at": "2027-01-01T20:31:07+09:00",
     "score": 46
   },
+  "_posts/2027-01-01-ontology-design-principles.md": {
+    "hash": "2312fa916f24fb0238c978f1f1829603e01b5994d6716bbfc9b774d4ce96dbb5",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-ontology-evaluation.md": {
+    "hash": "833d3085528402a714d31a7aba331f66a8d4c536552b7557845819d27b91d3f3",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 45
+  },
+  "_posts/2027-01-01-ontology-learning.md": {
+    "hash": "3cdf548defb9cdc67e42a161c092dab1f28e6569263aec78721640d7c607c0c8",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 45
+  },
+  "_posts/2027-01-01-ontology-methodology.md": {
+    "hash": "5fa44f15c2b2a61a7cf0584f264be7799c14a28611782a391a7f91b147caa449",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-ontology-rdf-owl.md": {
+    "hash": "1b7ecf2a6d9daf1729433fb8b0740acdea3659f22c0729710efe2f9e55b6ebc4",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "score": 46
+  },
   "_posts/2027-01-01-ontology-seminar-intro.md": {
     "hash": "a560b5089cd95e91109430483b0270becd94184eae75b5b8bc5d369db5e039a3",
     "reviewed_at": "2027-01-01T20:32:00+09:00",
+    "score": 46
+  },
+  "_posts/2027-01-01-ontology-sparql.md": {
+    "hash": "afb0896baa20d4ce7d97fd2f0d0ae67b651940cbd7544d1a6428a7d8e58e872e",
+    "reviewed_at": "2027-01-01T20:47:52+09:00",
     "score": 46
   }
 }

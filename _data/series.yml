@@ -86,3 +86,12 @@
   posts:
     - ontology-seminar-intro
     - ontology-basics
+    - ontology-design-principles
+    - ontology-rdf-owl
+    - ontology-sparql
+    - ontology-methodology
+    - ontology-learning
+    - ontology-evaluation
+    - kg-lifecycle-quality
+    - kg-embedding
+    - kg-llm-integration
