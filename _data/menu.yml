@@ -28,7 +28,9 @@ topics:
       - subs:
           - { id: sa-course, title: 강의 소개 }
           - { id: sa-quality, title: 아키텍처와 품질 }
-          - { id: sa-design, title: 설계 접근법과 원칙 }
+          - { id: sa-decision, title: 설계 결정과 전술 }
+          - { id: sa-design, title: 모듈과 경계 설계 }
+          - { id: sa-pattern, title: 아키텍처 스타일과 패턴 }
   - id: AI
     title: AI
     url: /categories/AI/

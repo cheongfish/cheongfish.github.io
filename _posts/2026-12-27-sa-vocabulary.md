@@ -1,7 +1,7 @@
 ---
 title: "[SW Architecture] 아키텍처 용어 8선"
 date: 2026-12-27 20:43:08 +0900
-categories: [sa-design, study]
+categories: [sa-decision, study]
 tags: [software-architecture, architecture-driver, adr]
 excerpt: "드라이버에서 ADR까지, 설계할 때 쓰는 용어 여덟 개가 하나의 흐름으로 이어지는 방식"
 summary:

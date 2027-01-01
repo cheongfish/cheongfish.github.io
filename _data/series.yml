@@ -57,6 +57,14 @@
     - sa-ddd-strategic-design
     - sa-interface-design
     - sa-cross-cutting-concerns
+    - sa-monolithic-styles
+    - sa-distributed-styles
+    - sa-cqrs
+    - sa-saga
+    - sa-api-gateway-circuit-breaker
+    - sa-queue-load-leveling
+    - sa-strangler-fig
+    - sa-hexagonal
 # How to build and run agents: tools, context, state, permissions, evaluation.
 - id: agent-engineering
   group: ai

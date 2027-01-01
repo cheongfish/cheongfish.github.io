@@ -1,7 +1,7 @@
 ---
 title: "[SW Architecture] 아키텍처 전술"
 date: 2026-12-27 20:45:08 +0900
-categories: [sa-design, study]
+categories: [sa-decision, study]
 tags: [software-architecture, architecture-tactic, performance, availability]
 excerpt: "\"그럼 Redis 도입하죠\" 전에 거쳐야 할 단계, 품질 목표를 설계로 잇는 전술 정리"
 summary:

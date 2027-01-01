@@ -1,7 +1,7 @@
 ---
 title: "[SW Architecture] 아키텍처 드라이버"
 date: 2026-12-27 20:44:08 +0900
-categories: [sa-design, study]
+categories: [sa-decision, study]
 tags: [software-architecture, architecture-driver, add]
 excerpt: "기능이 같은 두 쇼핑몰의 구조가 왜 다른지, 구조를 가르는 드라이버 정리"
 summary:
