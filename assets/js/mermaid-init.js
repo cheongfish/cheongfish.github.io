@@ -39,6 +39,8 @@ if (document.querySelector("pre.mermaid")) {
   await document.fonts.ready;
   mermaid.initialize({
     startOnLoad: false,
+    // 기본값은 시각(ms)으로 id 를 만들어 도표끼리 id 가 겹치면 한 자리에 포개진다. 순번으로 만든다.
+    deterministicIds: true,
     theme: "base",
     fontFamily: FONT_STACK,
     // 화면 폭에 맞춰 줄이지 않고 원래 크기로 그린다. 넓은 도표는 CSS 에서 가로 스크롤.
