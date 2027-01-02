@@ -105,6 +105,11 @@ COMMIT;
 `orders`가 그대로라면 몇 번을 돌려도 결과가 같고, 늦은 주문이 들어온 뒤에 돌리면 그 주문까지 더한 값으로 바뀐다.
 이렇게 여러 번 실행해도 한 번 실행한 것과 결과가 같은 성질을 멱등성(Idempotency)이라고 한다.
 
+다만 두 작업이 동시에 돌면 이 SQL만으로는 부족하다.
+PostgreSQL 17의 기본 격리 수준에서 먼저 시작한 작업이 커밋하기 전에 두 번째 작업을 시작하면, 30일 매출이 다시 두 줄로 남는다.
+두 번째 작업의 `DELETE`가 첫 번째 작업이 방금 넣은 행을 보지 못하기 때문이다.
+`sales_date`를 기본 키로 두면 늦은 쪽이 중복 키 오류로 실패해서 한 줄만 남고, 실패한 작업은 다시 돌리면 된다.
+
 계산할 날짜도 `now()`로 구하지 말고 실행할 때 넘겨받아야 한다.
 31일에 실패한 작업을 1일에 다시 돌리면 다른 날짜를 계산하기 때문이다.
 [Airflow 문서](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)도 재실행할 때마다 같은 결과가 나오도록 단순한 `INSERT`와 `now()`를 피하고, 정해진 구간을 읽고 쓰라고 권한다.
@@ -114,6 +119,40 @@ COMMIT;
 날짜별로 바꿔 쓸 수 있으면 늦은 주문을 처리하는 방법도 단순해진다.
 매일 새벽에 어제 하루만 계산하지 않고 최근 3일을 다시 계산하면, 이틀 늦게 온 주문도 제 날짜에 들어간다.
 며칠을 다시 계산할지는 주문이 실제로 얼마나 늦게 도착하는지 재 보고 정하는 편이 좋다.
+결제 시각 `paid_at`과 함께 도착 시각 `received_at`을 저장해 두었다면 SQL로 잴 수 있다.
+
+```sql
+SELECT w.wait,
+       count(*) FILTER (WHERE o.received_at - o.paid_at > w.wait) AS late_orders,
+       round(100.0 * count(*) FILTER (WHERE o.received_at - o.paid_at <= w.wait)
+             / count(*), 2) AS arrived_pct
+FROM orders o
+CROSS JOIN (VALUES (interval '5 minutes'), (interval '30 minutes'),
+                   (interval '1 day'), (interval '3 days')) AS w(wait)
+GROUP BY w.wait
+ORDER BY w.wait;
+```
+
+지연을 임의로 정해 만든 주문 10만 건에서는 이런 결과가 나온다.
+
+```
+   wait   | late_orders | arrived_pct
+----------+-------------+-------------
+ 00:05:00 |        2028 |       97.97
+ 00:30:00 |         301 |       99.70
+ 1 day    |          50 |       99.95
+ 3 days   |           0 |      100.00
+```
+
+5분을 기다리면 주문의 2%쯤이 첫 결과에서 빠지고, 30분을 기다리면 0.3%로 줄어든다.
+첫 결과에서 2%가 모자라도 되는 화면이라면 워터마크는 5분이면 되고, 허용 지연을 25분 더 두면 301건만 남는다.
+남은 주문은 가장 늦어도 3일 안에 오니 새벽 배치가 맡는다.
+이때 30일에 결제된 주문이 3일 늦으면 2일에 도착하므로, 3일 새벽에는 30일부터 2일까지 4일을 다시 계산해야 한다.
+**늦은 주문을 N일까지 반영하려면 N+1일을 다시 계산한다.**
+
+잴 때는 결제된 지 충분히 지난 날짜만 넣는다.
+어제 주문에는 아직 도착하지 않은 건이 빠져 있어서, 함께 넣으면 지연이 실제보다 짧게 나온다.
+건수 비율이 작아도 금액이 큰 주문이 주로 늦는다면 매출 차이는 커지니 금액 기준으로도 한 번 재 본다.
 
 더 오래된 날짜를 고치려면 그때의 원본이 남아 있어야 한다.
 결과만 있고 원본을 지웠다면 멱등한 작업이 있어도 다시 계산할 재료가 없다.
@@ -127,7 +166,10 @@ COMMIT;
 대신 매출 계산 로직이 두 벌이 된다.
 취소 주문을 빼는 규칙이 한쪽에서만 바뀌면, 새벽마다 매출이 이유 없이 달라지는 것처럼 보인다.
 [Jay Kreps](https://www.oreilly.com/radar/questioning-the-lambda-architecture/)는 이 부담을 지적하면서 스트림 처리 하나로 재처리까지 맡는 Kappa 아키텍처를 제안했다.
+계산 규칙이 바뀌면 새 버전의 작업을 하나 더 띄워 보관된 이벤트를 처음부터 읽고, 결과를 새 테이블에 쓴다.
+새 작업이 현재까지 따라잡으면 화면이 읽는 테이블을 바꾸고 옛 작업과 테이블을 지운다.
 로직은 한 벌로 줄지만, 과거 이벤트를 충분히 오래 보관하고 빠르게 다시 읽을 수 있어야 한다.
+재처리하는 동안에는 작업과 결과 테이블이 두 벌씩 돌아갈 자원도 필요하다.
 
 ## 허용 지연과 정정 방법의 선택 기준
 
@@ -170,6 +212,7 @@ COMMIT;
 - [hyunsooIT(이현수), 『Apache로 읽는 데이터 기술의 지도』, 2026](https://www.linkedin.com/posts/hyunsoo-ryan-lee_%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-%EC%95%BD-10%EB%A7%8C-%EC%9E%90-%EB%B6%84%EB%9F%89%EC%9D%98-%EC%A0%84%EC%9E%90%EC%B1%85%EC%9D%84-%EB%A7%8C%EB%93%A4%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4-%EA%B8%80%EB%BF%90%EB%A7%8C-%EC%95%84%EB%8B%88%EB%9D%BC-activity-7496487983059980288-cPln)
 - [Apache Flink: Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/)
 - [Apache Flink: Windows](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/)
+- [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/17/transaction-iso.html)
 - [Apache Airflow: Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
 - [Maxime Beauchemin: Functional Data Engineering](https://aicouncil.com/blog/functional-data-engineering-a-modern-paradigm-for-batch-data-processing)
 - [Nathan Marz: How to beat the CAP theorem](http://nathanmarz.com/blog/how-to-beat-the-cap-theorem.html)

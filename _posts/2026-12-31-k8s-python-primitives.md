@@ -97,7 +97,41 @@ Deployment는 기본 설정에서 새 pod를 먼저 띄우고 기존 pod를 내�
 
 그렇다고 CronJob이 정확히 한 번을 보장하지는 않는다.
 공식 문서는 드물게 Job이 두 개 만들어지거나 하나도 만들어지지 않을 수 있다고 적고, 여러 번 실행돼도 괜찮은 작업으로 만들라고 한다.
+한 번만 만들어진 Job도 중간에 실패하면 pod를 새로 띄워 다시 시도한다.
 **실행 시점은 플랫폼에 넘길 수 있어도, 두 번 실행됐을 때 리포트가 두 번 나가지 않게 하는 일은 코드에 남는다.**
+
+`threading.Lock`이 프로세스 안에서 하던 일은 모든 pod가 함께 보는 DB에 맡길 수 있다.
+리포트 날짜를 기본 키로 둔 `report_log` 테이블을 만들고, 발송하기 전에 그 날짜를 넣어 본다.
+
+```python
+# 날짜를 넘기면 그 날짜를, 없으면 오늘 날짜를 쓴다
+report_date = (date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1
+               else datetime.now(ZoneInfo("Asia/Seoul")).date())
+with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+    cur = conn.execute(
+        "INSERT INTO report_log (report_date) VALUES (%s) ON CONFLICT DO NOTHING",
+        (report_date,),
+    )
+    if cur.rowcount == 0:
+        print(report_date, "이미 처리한 날짜라 건너뜀")
+        sys.exit(0)
+    send_report(report_date)
+```
+
+같은 날짜로 두 프로세스를 동시에 실행하면 하나만 발송한다.
+
+```
+2026-12-30 리포트 발송
+2026-12-30 이미 처리한 날짜라 건너뜀
+```
+
+나중에 온 쪽은 먼저 넣은 쪽의 트랜잭션이 끝날 때까지 기다렸다가 건너뛴다.
+발송하다가 오류가 나면 넣은 날짜도 함께 롤백되므로 다음 실행이 다시 발송할 수 있다.
+
+그래도 메일을 보낸 직후 커밋하기 전에 pod가 죽으면 기록이 남지 않아 한 번 더 나간다.
+메일 발송은 DB 트랜잭션으로 묶을 수 없기 때문이다.
+발송 서비스가 중복 방지 키를 받는다면 리포트 날짜를 키로 넘겨서 막고, 받지 않는다면 두 번 가는 쪽과 빠지는 쪽 가운데 무엇이 나은지 골라야 한다.
+빠지는 편이 낫다면 발송하기 전에 커밋한다.
 
 ### 코드와 나눠 맡는 종료 처리
 
@@ -150,6 +184,8 @@ init container는 별도의 프로세스라 거기서 만든 Python 객체를 �
 # Reference
 
 - [Kubernetes Docs: CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
+- [Kubernetes Docs: Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
+- [PostgreSQL: INSERT](https://www.postgresql.org/docs/17/sql-insert.html)
 - [Kubernetes Docs: Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)
 - [Kubernetes Docs: Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)
 - [Python Docs: atexit](https://docs.python.org/3/library/atexit.html)

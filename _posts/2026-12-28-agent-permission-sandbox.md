@@ -42,6 +42,7 @@ summary:
   "capability": "process.run",
   "argv": ["python3", "scripts/inspect_release.py", "--format", "json"],
   "cwd": "/workspace/project",
+  "paths": ["scripts/inspect_release.py"],
   "network": [],
   "credentials": [],
   "side_effect": "read_only",
@@ -49,7 +50,46 @@ summary:
 }
 ```
 
-읽기와 쓰기 권한은 따로 주고, 쓰기 안에서도 새 파일을 만드는 것과 기존 파일을 덮어쓰는 것을 구분한다.
+이 요청을 판정하는 규칙은 이렇게 쓸 수 있다.
+`match`에 적은 값이 모두 같아야 규칙에 걸리고, `ask`를 `allow`보다 먼저 보며, 어느 규칙에도 걸리지 않으면 거부한다.
+
+```json
+{
+  "ask": [
+    {"id": "overwrite-needs-approval", "match": {"capability": "file.overwrite"}}
+  ],
+  "allow": [
+    {"id": "inspect-release", "match": {
+      "capability": "process.run",
+      "argv": ["python3", "scripts/inspect_release.py", "--format", "json"],
+      "network": [],
+      "credentials": []
+    }},
+    {"id": "workspace-read", "match": {"capability": "file.read"}},
+    {"id": "workspace-create", "match": {"capability": "file.create"}}
+  ]
+}
+```
+
+`paths`가 작업 디렉토리를 벗어나는지는 규칙보다 먼저 확인한다.
+이 순서로 판정하는 짧은 Python 코드에 요청 여섯 개를 넣으면 이런 결과가 나온다.
+
+```text
+inspect_release.py        allow  inspect-release
+python3 -c                deny   no matching rule
+network added             deny   no matching rule
+create report.md          allow  workspace-create
+overwrite README.md       ask    overwrite-needs-approval
+read ../secret.txt        deny   path outside workspace
+```
+
+`python3 -c`는 실행 파일이 같아도 인자가 달라서 거부되고, 허용한 스크립트도 네트워크를 요구하면 통과하지 못한다.
+규칙에는 `side_effect`와 `reason`을 넣지 않았다.
+두 값은 요청하는 쪽이 적은 설명이라서, `read_only`라고 적혀 있다고 믿고 허용하면 정책이 에이전트의 말에 기대게 되기 때문이다.
+`network`와 `credentials`도 빈 배열로 적었다고 접속이 막히지는 않으니, 실제 차단은 뒤에서 볼 sandbox가 맡아야 한다.
+`paths`도 에이전트가 적은 값을 그대로 쓰지 말고, 도구를 실행하는 쪽이 실제 인자에서 뽑아 채운다.
+
+읽기와 쓰기 권한은 따로 주고, 위의 규칙처럼 쓰기 안에서도 새 파일을 만드는 것과 기존 파일을 덮어쓰는 것을 구분한다.
 허용된 도구라도 인자가 다른 tenant를 가리키면 거부해야 하니 정책은 인자까지 봐야 한다.
 
 어제 허용된 호출이라도 오늘 역할이 회수됐을 수 있어서 호출할 때마다 정책을 다시 검사한다.
@@ -66,16 +106,20 @@ Microsoft Entra 문서는 이걸 두 방식으로 나눈다.
 ### Claude Code의 여섯 가지 권한 모드
 
 Claude Code는 얼마나 자주 물어볼지를 여섯 가지 모드로 나눠 두었다.
-책의 설명에 공식 문서와 다른 부분을 덧붙이면 이렇다(2026-12-28 확인).
+책의 설명에 공식 문서와 다른 부분을 덧붙이면 이렇다(2027-01-02 확인).
 
-- `plan`: 책은 모든 행동을 실행 전에 검토한다고 하는데, 공식 문서를 보면 파일 읽기는 묻지 않는다.
+- `plan`: 책은 모든 행동을 실행 전에 검토한다고 하는데, 공식 문서를 보면 파일 읽기는 묻지 않는다. 파일 도구를 쓰는 편집은 보통 계획을 승인할 때까지 막히지만, 계획 중에 실행한 셸 명령이 파일을 바꿀 수는 있다.
 - `default`: 책은 위험한 행동만 묻는다고 하는데, 공식 문서를 보면 파일 편집도 묻는다.
 - `acceptEdits`: 책은 파일 쓰기만 자동이고 셸과 네트워크는 묻는다고 하는데, 공식 문서를 보면 작업 디렉토리 안에서는 `mkdir`, `mv`, `rm` 같은 파일 시스템 명령도 묻지 않는다.
-- `auto`: 별도 classifier 모델이 행동마다 검토한다.
+- `auto`: 책은 별도 classifier 모델이 행동마다 검토한다고 하는데, 공식 문서를 보면 읽기 전용 작업과 작업 디렉토리 안의 파일 편집은 대부분 자동으로 승인하고 나머지를 classifier에 보낸다.
 - `dontAsk`: 묻지 않고, 미리 허용하지 않은 것은 거부한다.
-- `bypassPermissions`: 책은 전부 승인한다고 하는데, 공식 문서를 보면 `ask` 규칙과 치명적인 경로의 `rm`은 예외이고 deny 규칙은 그대로 막는다.
+- `bypassPermissions`: 책은 전부 승인한다고 하는데, 공식 문서를 보면 `ask` 규칙에 걸린 도구와 홈 디렉토리 같은 치명적인 경로의 `rm`은 기본적으로 예외이고 deny 규칙은 그대로 막는다.
 
-`auto`의 classifier는 행동을 하나씩 보기 때문에, 각각은 안전해 보여도 합치면 유출이 되는 흐름은 놓칠 수 있다.
+이름이 `default`라고 해서 항상 이 모드로 시작하지는 않는다.
+v2.1.283부터는 터미널과 VS Code의 대화형 세션이 따로 설정하지 않으면 `auto`로 시작하고, `auto`를 쓸 수 없을 때 `default`로 돌아간다.
+
+`auto`로 들어가면 `Bash(python*)`처럼 임의 코드를 실행할 수 있는 넓은 허용 규칙은 적용되지 않고, `Bash(npm test)`처럼 좁은 규칙만 남는다.
+그래도 책은 classifier가 행동을 하나씩 판정하기 때문에, 각각은 안전해 보여도 합치면 유출이 되는 흐름은 놓칠 수 있다고 본다.
 그래서 예산 한도, 허용 목록, 격리와 함께 쓴다.
 
 ## Sandbox의 종류와 격리 범위
@@ -101,6 +145,37 @@ Claude Code는 얼마나 자주 물어볼지를 여섯 가지 모드로 나눠 �
 그래도 서로 맞지 않는 설계는 나올 수 있어서 공유 인터페이스는 시작 전에 합의한다.
 
 외부에 이미 반영된 변경은 sandbox를 지워도 남기 때문에, 되돌리는 절차가 따로 필요하다.
+
+### 경로 검사 코드와 검사 뒤에 남는 틈
+
+앞의 정책 예제에서 경로는 이 함수로 확인했다.
+
+```python
+def inside(root, path):
+    root = os.path.realpath(root)
+    target = os.path.realpath(os.path.join(root, path))
+    return os.path.commonpath([root, target]) == root
+```
+
+`realpath`는 `..`과 symlink를 모두 풀어 준다.
+그래서 작업 디렉토리 안의 `notes.txt`가 바깥의 `secret.txt`를 가리키는 symlink여도 거부된다.
+문자열이 `/workspace/project`로 시작하는지만 보면 `/workspace/project-backup/a`도 통과하기 때문에, 마지막 줄은 경로 단위로 비교한다.
+
+하지만 검사와 파일 열기 사이에는 틈이 있다.
+`notes.txt`가 평범한 파일일 때 검사하고, 열기 직전에 바깥을 가리키는 symlink로 바꾸면 검사 결과는 `True`인데 읽힌 내용은 `secret.txt`의 것이었다.
+같은 디렉토리에 쓸 수 있는 다른 프로세스가 있다면 이 틈이 문제가 된다.
+Linux에서는 `openat2`의 `RESOLVE_BENEATH`로 경로를 푸는 일과 여는 일을 한 번에 맡길 수 있고, 작업 디렉토리 밖의 파일을 애초에 mount하지 않으면 틈이 생겨도 그 파일까지는 닿지 않는다.
+
+### 네트워크 정책의 선택 조건
+
+네트워크는 무엇에 접속해야 하는지에 따라 정한다.
+로컬 분석이나 테스트라면 전부 막는 편이 맞고, 대신 의존성을 미리 받아 둬야 한다.
+정해진 API나 저장소에만 접속한다면 허용 목록을 쓰는데, scheme, host, port까지 구분하고 redirect는 따라가기 전에 다시 검사한다.
+나가는 통신을 감사해야 한다면 proxy를 거치게 하고 그만큼 늘어나는 인프라를 감수한다.
+제한 없는 접속은 쓰고 버리는 연구 환경 정도에만 맞고, 유출 위험이 가장 크다.
+
+허용한 곳으로 나가는 유출은 이 방법으로도 막지 못한다.
+Git 저장소에 push할 수 있게 열어 두었다면 그 저장소로 비밀값을 올릴 수도 있으니, 애초에 에이전트가 비밀값을 읽지 못하게 하는 쪽을 함께 챙긴다.
 
 ## 감사 로그의 필수 항목
 
@@ -128,4 +203,5 @@ hash만으로는 에이전트가 무엇을 보고 판단했는지 알 수 없으
 
 - Rohit Ghumare, [*AI Engineering from Scratch*](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 13 Skill Permissions, Sandboxes, and Trust, Stateless MCP Gateways and Registry Admission, MCP Authorization / Phase 14 Delegate Agent Work with Isolation and Merge Contracts, Prompt Injection and the PVE Defense / Phase 15 Permission Modes for Autonomous Agents, Action Budgets / Phase 17 Security
 - [Claude Code Docs: Permission modes](https://code.claude.com/docs/en/permission-modes)
+- [openat2(2), Linux manual page](https://man7.org/linux/man-pages/man2/openat2.2.html)
 - [Microsoft Entra Agent ID: OAuth protocols](https://learn.microsoft.com/entra/agent-id/agent-oauth-protocols)

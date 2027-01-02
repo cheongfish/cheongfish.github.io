@@ -78,14 +78,31 @@ flowchart LR
   P1 -. "서로 다른 범주" .- P2
 ```
 
-사람이 보기에는 둘 다 선수지만 컴퓨터에는 다른 범주다. 그래서 기존 개체(Instance)와 새 개체의 연결이 끊길 수 있다. 6피트와 2야드가 갈라졌을 때처럼, 개념과 상관없는 정보가 개념의 정체를 바꿔 버린 셈이다.
+사람이 보기에는 둘 다 선수지만 컴퓨터에는 다른 범주다. 그래서 기존 개체(Instance)와 새 개체의 연결이 끊길 수 있다. 이강인을 1.0.0의 `Player`로, 손흥민을 1.0.1의 `Player`로 적어 두고 아래 SPARQL을 rdflib 7.6으로 실행하면 손흥민만 나온다.
+
+```sparql
+SELECT ?p WHERE { ?p a <https://w3id.org/worldcup/1.0.1#Player> }
+```
+
+6피트와 2야드가 갈라졌을 때처럼, 개념과 상관없는 정보가 개념의 정체를 바꿔 버린 셈이다. 두 주소를 `owl:equivalentClass`로 잇고 OWL 추론까지 돌리면 두 선수가 모두 나온다. 다만 버전을 낼 때마다 모든 범주를 이렇게 이어야 하고, 추론을 하지 않는 시스템에서는 여전히 한 명만 보인다.
 
 ![버전이 없는 worldcup# 주소를 쓰고 두 선수 개체가 모두 wc:Player를 가리키는 Turtle 코드](/assets/images/posts/ontology/s02-stable-uri.jpg)
 
 prefix 주소에 버전이 없어서 온톨로지를 몇 번 고쳐도 두 선수는 같은 `wc:Player`를 가리킨다. 출처: [DSBA 세미나 2강](https://www.youtube.com/watch?v=Jo-LC_QRomQ&t=1530s)
 {: .image-source}
 
-버전은 온톨로지 전체를 설명하는 메타데이터인 `owl:versionIRI`와 `owl:versionInfo`에 적는다. 특정 버전이 필요한 사람은 버전 주소로 찾아가고, 개체는 바뀌지 않는 주소에 연결해 둘 수 있다. 서버를 옮길 때도 주소를 지키려면 w3id.org처럼 실제 위치로 넘겨 주는 영구 주소를 쓴다.
+개체와 질의가 모두 이 주소를 쓰면 추론 없이도 두 선수가 나온다. 버전은 온톨로지 전체를 설명하는 메타데이터인 `owl:versionIRI`와 `owl:versionInfo`에 적는다.
+
+```turtle
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+<https://w3id.org/worldcup> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/worldcup/1.0.1> ;
+    owl:priorVersion <https://w3id.org/worldcup/1.0.0> ;
+    owl:versionInfo "1.0.1" .
+```
+
+다음 버전을 낼 때는 아래 세 줄만 바뀌고 첫 줄의 주소는 그대로다. 특정 버전이 필요한 사람은 버전 주소로 찾아가고, 개체는 바뀌지 않는 주소에 연결해 둘 수 있다. 서버를 옮길 때도 주소를 지키려면 w3id.org처럼 실제 위치로 넘겨 주는 영구 주소를 쓴다.
 
 ### 문서화와 웹 접근
 
@@ -96,7 +113,23 @@ prefix 주소에 버전이 없어서 온톨로지를 몇 번 고쳐도 두 선�
 위쪽은 같은 주소에서 사람과 프로그램에 맞는 형식을 주는 방법, 아래쪽은 그 주소를 찾게 하는 방법이다. 출처: [DSBA 세미나 2강](https://www.youtube.com/watch?v=Jo-LC_QRomQ&t=1806s)
 {: .image-source}
 
-사람이 브라우저로 URI를 열면 HTML 문서를, 편집기가 같은 URI를 불러오면 Turtle 같은 RDF 파일을 준다. 주소를 하나로 유지하면서 요청에 맞는 형식을 골라 주는 content negotiation이다. 공개한 뒤에는 분야별 등록소에 먼저 올리고, 마땅한 곳이 없으면 LOV 같은 범용 등록소에 올려야 남들이 찾을 수 있다.
+사람이 브라우저로 URI를 열면 HTML 문서를, 편집기가 같은 URI를 불러오면 Turtle 같은 RDF 파일을 준다. 주소를 하나로 유지하면서 요청에 맞는 형식을 골라 주는 content negotiation이다. Garijo와 Poveda-Villalón이 논문에서 예로 든 온톨로지 주소에 `Accept` 헤더만 바꿔 요청하면 차이가 보인다.
+
+```bash
+curl -sI -H 'Accept: text/turtle' https://w3id.org/example/ | grep -iE '^(HTTP|location)'
+curl -sI -H 'Accept: text/html' https://w3id.org/example/ | grep -iE '^(HTTP|location)'
+```
+
+```text
+HTTP/1.1 303 See Other
+Location: https://dgarijo.github.io/example/release/1.0.1/ontology.ttl
+HTTP/1.1 303 See Other
+Location: https://dgarijo.github.io/example/release/1.0.1/index-en.html
+```
+
+같은 주소인데 한 번은 Turtle 파일로, 한 번은 HTML 문서로 넘어간다. 303은 요청한 내용을 다른 주소에서 보라는 응답이고, 실제 파일 주소에만 버전 1.0.1이 들어 있다. 제공하지 않는 형식을 요청받으면 엉뚱한 파일을 주는 대신 406으로 거절해야 한다. W3C의 PROV 온톨로지(`https://www.w3.org/ns/prov`)에 JSON-LD(`application/ld+json`)를 요청하면 406이 돌아온다. 서버를 설정하고 나서 이 세 가지 요청을 보내 보면 접근 설정이 맞는지 확인할 수 있다.
+
+주소가 잘 열려도 남들이 그 주소를 알아야 쓸 수 있다. 공개한 뒤에는 분야별 등록소에 먼저 올리고, 마땅한 곳이 없으면 LOV 같은 범용 등록소에 올린다.
 
 이 과정을 묶어 자동화하는 OnToology 같은 도구도 있다. 다만 Git 기반의 CI/CD를 온프레미스 폐쇄망에 구축해야 한다면 무엇으로 대신할 수 있을지, 나는 아직 답을 찾지 못했다.
 
@@ -111,3 +144,4 @@ prefix 주소에 버전이 없어서 온톨로지를 몇 번 고쳐도 두 선�
 - [[DSBA Study] Ontology & Knowledge Graph 1주차 S02. 전통 구축 방법론 ① 온톨로지 설계 원칙](https://www.youtube.com/watch?v=Jo-LC_QRomQ)
 - [Gruber, Toward Principles for the Design of Ontologies Used for Knowledge Sharing (1995)](https://tomgruber.org/writing/onto-design.pdf)
 - [Garijo & Poveda-Villalón, Best Practices for Implementing FAIR Vocabularies and Ontologies on the Web (2020)](https://arxiv.org/abs/2003.13084)
+- [W3C, OWL 2 Structural Specification: Ontology IRI and Version IRI](https://www.w3.org/TR/owl2-syntax/#Ontology_IRI_and_Version_IRI)

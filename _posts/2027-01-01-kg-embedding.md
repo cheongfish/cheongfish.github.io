@@ -8,6 +8,7 @@ summary:
   - "지식그래프 임베딩은 개체와 관계를 벡터로 바꾸고 점수 함수 f(h, r, t)로 트리플의 타당성을 매긴다."
   - "TransE는 관계를 평행이동으로, DistMult는 차원별 곱으로 계산하고, 둘 다 관계마다 벡터 하나를 쓴다."
   - "어떤 연산을 고르느냐에 따라 대칭, 1-N, 반대칭 관계 중 표현하기 어려운 관계가 달라진다."
+  - "ComplEx와 RotatE는 복소수를 써서 대칭 관계와 방향이 있는 관계를 한 모델에서 함께 표현한다."
   - "링크 예측의 순위는 빠진 트리플의 후보를 좁혀 줄 뿐, 그 트리플이 사실인지는 따로 확인해야 한다."
 ---
 
@@ -71,6 +72,59 @@ $$\sum_i h_i r_i t_i = \sum_i t_i r_i h_i$$
 
 1-N 관계의 차이는 실험에서도 보인다. DistMult 논문은 FB15k-401 데이터에서 두 모델을 같은 조건으로 학습해 정답이 상위 10위에 든 비율(Hits@10)을 관계 유형별로 비교했다. 1-N 관계에서 여러 개인 쪽을 맞히는 문제는 덧셈을 쓴 모델이 17.4%, DistMult가 46.7%였다. 다만 DistMult도 절반을 넘지 못했으니 정답이 여러 개인 쪽은 여전히 어려운 문제다.
 
+## 복소수를 쓰는 ComplEx와 RotatE
+
+한 그래프에 '감독했다'와 '함께 출연했다'가 같이 있으면 두 모델 중 어느 쪽을 골라도 한 관계는 담기 어렵다. 뒤에 나온 ComplEx와 RotatE는 벡터의 값을 복소수로 바꿔 이 문제를 푼다.
+
+ComplEx는 DistMult의 곱셈을 그대로 쓰되 Tail에 켤레복소수 $$\bar{t}$$를 넣고, 결과에서 실수부만 점수로 삼는다. 켤레는 허수부의 부호를 뒤집는 연산이라 Head와 Tail을 바꾸면 값이 달라질 수 있다. RotatE는 TransE의 덧셈을 회전으로 바꾼다. 관계 $$r$$은 크기가 1인 복소수이고, Head를 그 각도만큼 돌렸을 때 Tail에 가까울수록 점수가 높다.
+
+$$f_{\text{ComplEx}} = \mathrm{Re}\Big(\sum_i h_i r_i \bar{t}_i\Big), \qquad f_{\text{RotatE}} = -\lVert h \circ r - t \rVert$$
+
+앞에서처럼 값을 임의로 정하고 1차원에서 계산하면 아래와 같다. '감독했다'는 90도 회전인 $$i$$, '함께 출연했다'는 180도 회전인 $$-1$$이다.
+
+```python
+def complex_score(h, r, t):
+    return (h * r * t.conjugate()).real
+
+def rotate_score(h, r, t):
+    return 0 - abs(h * r - t)
+
+bong, parasite, host = 1 + 0j, 1j, 0.5 + 1j   # 봉준호, 기생충, 괴물
+song, lee = 1 + 0j, -1 + 0j                   # 송강호, 이선균
+directed, costar = 1j, -1 + 0j                # 감독했다, 함께 출연했다
+
+triples = [
+    ("봉준호 감독했다 기생충", bong, directed, parasite),
+    ("기생충 감독했다 봉준호", parasite, directed, bong),
+    ("봉준호 감독했다 괴물", bong, directed, host),
+    ("송강호 함께출연 이선균", song, costar, lee),
+    ("이선균 함께출연 송강호", lee, costar, song),
+]
+for name, h, r, t in triples:
+    print(f"{name}: ComplEx {complex_score(h, r, t):.1f}, RotatE {rotate_score(h, r, t):.1f}")
+```
+
+```text
+봉준호 감독했다 기생충: ComplEx 1.0, RotatE 0.0
+기생충 감독했다 봉준호: ComplEx -1.0, RotatE -2.0
+봉준호 감독했다 괴물: ComplEx 1.0, RotatE -0.5
+송강호 함께출연 이선균: ComplEx 1.0, RotatE 0.0
+이선균 함께출연 송강호: ComplEx 1.0, RotatE 0.0
+```
+
+두 모델 모두 기생충이 봉준호를 감독했다는 트리플에는 낮은 점수를 주고, 함께 출연한 두 배우에게는 어느 방향이든 같은 점수를 준다. 180도를 두 번 돌면 제자리로 오기 때문에 RotatE에서는 두 배우가 겹치지 않아도 대칭이 성립한다.
+
+차이는 괴물에서 난다. ComplEx는 기생충과 괴물에 똑같이 1점을 주지만, RotatE는 봉준호를 돌려 도착하는 곳이 여전히 하나라서 괴물이 0.5만큼 떨어진다.
+
+| 모델 | 대칭 | 반대칭 | 1-N의 도착점 |
+|---|---|---|---|
+| TransE | 불가 | 가능 | 하나 |
+| DistMult | 가능 | 불가 | 정해지지 않음 |
+| ComplEx | 가능 | 가능 | 정해지지 않음 |
+| RotatE | 가능 | 가능 | 하나 |
+
+RotatE 논문이 FB15k에서 1-N 관계의 여러 개인 쪽을 맞힌 결과에서도 도착점이 정해지지 않는 ComplEx가 앞선다. Hits@10이 TransE 67.1%, RotatE 71.3%, ComplEx 82.3%였다. 그런데 같은 표에 실린 예전 TransE의 기록은 19.7%다. 도착점이 하나라는 제약은 그대로인데도 학습 설정에 따라 이만큼 달라지므로, 표의 '하나'를 쓸 수 없다는 뜻으로 읽으면 안 된다. 덧셈을 유지하고 싶다면 관계마다 초평면을 하나씩 두고 그 위에서 평행이동하는 TransH처럼 1-N 관계를 겨냥해 TransE를 고친 모델도 있다.
+
 ## 링크 예측 순위와 사실의 차이
 
 두 모델이 학습하는 건 정답이 오답보다 높은 점수를 받는 순서다. 그래서 점수 2.4가 얼마나 확실한지는 알 수 없고, 같은 빈칸에 들어갈 후보끼리 비교할 때만 뜻이 있다. 후보 중에 정답이 하나도 없어도 줄을 세우면 1등은 나온다.
@@ -80,7 +134,9 @@ $$\sum_i h_i r_i t_i = \sum_i t_i r_i h_i$$
 Mean Rank는 정답 순위의 평균이고 Hits@10은 정답이 상위 10위에 든 비율이라, 두 지표 모두 점수의 크기 대신 순위를 본다. 출처: [DSBA 세미나 13강](https://www.youtube.com/watch?v=Nvn_p3meXxI&t=400s)
 {: .image-source}
 
-순위가 낮다고 틀린 것도 아니다. (봉준호, 감독했다, ?)의 정답을 괴물로 정해 두고 채점하면, 기생충이 1위일 때 괴물은 2위로 밀린다. 하지만 기생충도 맞는 답이므로 이걸 오류로 세면 안 된다. Filtered 평가는 이런 경우를 막으려고 데이터셋에 이미 있는 다른 정답을 빼고 순위를 매긴다.
+정답이 상위에 많이 올랐어도 데이터가 너무 쉬웠던 것일 수 있다. FB15k에는 이름만 다르고 방향이 반대인 관계가 섞여 있다. '수상 후보'와 '후보로 오른 상'이 그런 쌍이라, 한쪽이 학습 데이터에 있으면 반대쪽은 뒤집기만 해도 맞는다. 그래서 거의 같거나 서로 반대인 관계를 하나만 남긴 FB15k-237이 따로 만들어졌다. 앞에서 본 FB15k의 수치는 모델끼리 비교하는 데만 쓰고, 내 그래프를 학습용과 평가용으로 나눌 때도 이런 쌍이 양쪽에 걸쳐 있는지 먼저 확인해야 한다.
+
+반대로 순위가 낮다고 틀린 것도 아니다. (봉준호, 감독했다, ?)의 정답을 괴물로 정해 두고 채점하면, 기생충이 1위일 때 괴물은 2위로 밀린다. 하지만 기생충도 맞는 답이므로 이걸 오류로 세면 안 된다. Filtered 평가는 이런 경우를 막으려고 데이터셋에 이미 있는 다른 정답을 빼고 순위를 매긴다.
 
 하지만 데이터셋에 아직 없는 트리플은 이렇게 걸러낼 수 없다. 살인의 추억이 기록되지 않은 상태에서 상위에 올라왔다면 빠진 사실을 찾은 것일 수도 있고, 올드보이가 올라왔다면 모델이 틀린 것이다. 점수만으로는 둘을 가릴 수 없다. **높은 순위는 먼저 확인해 볼 후보라는 뜻이고, 그래프에 넣으려면 원문이나 다른 근거로 사실인지 확인해야 한다.**
 
@@ -88,10 +144,14 @@ Mean Rank는 정답 순위의 평균이고 Hits@10은 정답이 상위 10위에 
 
 기생충이 봉준호를 감독했다는 트리플은 학습을 더 시켜도 원래 트리플과 같은 점수를 받는다. DistMult의 곱셈에는 순서가 없기 때문이다. 덧셈을 쓰면 방향은 살아나지만 도착점이 하나로 정해져서, 감독 한 명에 영화 여러 편이 이어지는 관계와 부딪힌다.
 
-그래서 모델을 고를 때는 성능표보다 내 그래프에 어떤 관계가 많은지를 먼저 보는 편이 낫다. 방향이 중요한 관계가 많으면 DistMult가 맞지 않고, 대칭이나 1-N 관계가 많으면 TransE만으로는 부족하다. 관계에 맞는 모델을 골랐더라도 결과로 얻는 것은 확인할 순서가 매겨진 후보 목록이다.
+그래서 모델을 고를 때는 성능표보다 내 그래프에 어떤 관계가 많은지를 먼저 보는 편이 낫다. 방향이 중요한 관계가 많으면 DistMult가 맞지 않고, 대칭이나 1-N 관계가 많으면 TransE만으로는 부족하다. 둘이 섞여 있다면 ComplEx와 RotatE를 후보에 넣고, 1-N이 많을수록 ComplEx부터 시험해 볼 만하다. 관계에 맞는 모델을 골랐더라도 결과로 얻는 것은 확인할 순서가 매겨진 후보 목록이다.
 
 # Reference
 
 - [[DSBA Study] Ontology & Knowledge Graph 4주차 S13. ML/DL 구축 방법론 ① — KG 임베딩 기초 (TransE · DistMult)](https://www.youtube.com/watch?v=Nvn_p3meXxI)
 - [Bordes et al., Translating Embeddings for Modeling Multi-relational Data (NeurIPS 2013)](https://papers.nips.cc/paper_files/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html)
 - [Yang et al., Embedding Entities and Relations for Learning and Inference in Knowledge Bases (ICLR 2015)](https://arxiv.org/abs/1412.6575)
+- [Trouillon et al., Complex Embeddings for Simple Link Prediction (ICML 2016)](https://arxiv.org/abs/1606.06357)
+- [Sun et al., RotatE: Knowledge Graph Embedding by Relational Rotation in Complex Space (ICLR 2019)](https://arxiv.org/abs/1902.10197)
+- [Wang et al., Knowledge Graph Embedding by Translating on Hyperplanes (AAAI 2014)](https://ojs.aaai.org/index.php/AAAI/article/view/8870)
+- [Toutanova & Chen, Observed versus Latent Features for Knowledge Base and Text Inference (2015)](https://aclanthology.org/W15-4007/)

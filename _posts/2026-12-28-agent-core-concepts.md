@@ -68,7 +68,8 @@ Cursor는 코드베이스와 diff, ServiceNow는 ticket과 workflow, Salesforce�
 ## 일을 맡기기 전에 적어 둘 5가지
 
 "중복 이메일을 막아 달라"는 요청만으로는 어디서 막을지, 대소문자를 구분할지 알 수 없다.
-유능한 에이전트일수록 이런 빈칸을 그럴듯하게 채워 버리기 때문에, 책은 일을 맡기기 전에 다섯 가지를 적어 두라고 한다.
+유능한 에이전트일수록 이런 빈칸을 그럴듯하게 채워 버리기 때문에, 책은 일을 맡기기 전에 task frame을 적어 두라고 한다.
+책의 표는 여섯 칸인데, 고칠 경로와 두는 경로를 한 항목으로 묶으면 다섯 가지다.
 
 - Goal: 겉으로 보이는 동작 중 무엇이 달라져야 하나
 - Facts: 코드나 테스트에서 직접 확인한 것은 무엇인가
@@ -76,7 +77,32 @@ Cursor는 코드베이스와 diff, ServiceNow는 ticket과 workflow, Salesforce�
 - Acceptance evidence: 어떤 명령이나 관찰로 증명하나
 - Unknowns: 사람이 정해야 하는 것이 남았나
 
-"테스트를 통과했다"로는 부족하고, 어느 테스트가 무엇을 증명하는지까지 적는다.
+가입 함수가 성공하면 201, 중복이면 409를 돌려주는 작은 SQLite 예제를 두고 이 요청을 채우면 이렇게 된다.
+
+```text
+Goal:       이미 가입한 이메일로 다시 가입하면 409를 받는다
+Facts:      account.email에 UNIQUE 제약이 없다 (CREATE TABLE 문)
+            같은 이메일로 두 번 가입하면 둘 다 201이 나온다 (직접 실행)
+Allowed:    signup.py, test_signup.py
+Forbidden:  로그인 코드, 배포 설정
+Acceptance: kim@example.com으로 두 번 가입하면 두 번째가 409
+Unknowns:   Kim@example.com을 같은 이메일로 볼 것인가
+```
+
+Unknowns가 왜 필요한지는 제약을 바꿔 가며 실행해 보면 드러난다.
+`kim@example.com`으로 가입한 뒤 같은 주소(`same`)와 첫 글자만 대문자인 주소(`upper`)로 다시 가입한 결과다.
+
+```text
+before         same: 201  upper: 201
+UNIQUE         same: 409  upper: 201
+UNIQUE NOCASE  same: 409  upper: 409
+```
+
+`UNIQUE`만 걸어도 Acceptance에 적은 테스트는 통과하지만, 대문자로 쓴 주소는 그대로 가입된다.
+이게 버그인지 의도한 동작인지는 코드만 봐서는 알 수 없다.
+서비스의 정책을 아는 사람이 정해야 하고, 같은 이메일로 보기로 했다면 `upper`도 409라는 조건을 Acceptance에 더한다.
+
+그래서 "테스트를 통과했다"로는 부족하고, 어느 테스트가 무엇을 증명하는지까지 적는다.
 읽는 데이터는 넓게, 쓰는 데이터는 좁게 잡고, 둘을 따로 적어 두면 된다.
 
 ## 마무리

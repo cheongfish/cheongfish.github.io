@@ -55,14 +55,14 @@
     "score": 46
   },
   "_posts/2026-12-10-sa-quality-requirements.md": {
-    "hash": "6b5569b02c98e36163b40a924c4d316af2d03910f18f029e0f172d5b1caf6bc1",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 45
+    "hash": "d032f0a3f73da849ded1fc42b852515b462f6ca879fdf4392069c1b1f355423d",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 46
   },
   "_posts/2026-12-15-sa-hidden-quality.md": {
-    "hash": "2db6d2226deb80890768abb86929850aeaa65c43b3b16b4da6693ee8503f5130",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 45
+    "hash": "27e0d495532e090bae1af03231367b571e20e5804ef5bac1aaf6b05d049d8b31",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 46
   },
   "_posts/2026-12-15-sa-iso-25010.md": {
     "hash": "1c5131d71caa2763b00e20ff41282e67b1e96171d342aa4fdd38e196d938d726",
@@ -115,9 +115,9 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-a2a.md": {
-    "hash": "ddcb04c81ab89a68f427d747d91df266800c6ef87ac7a1ecdac3d2ed42f182ca",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 46
+    "hash": "f6f1a2070e962a475cad380550b1d4c2922d3e7aeb6a00a93c2e440f9b8c83b9",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 47
   },
   "_posts/2026-12-28-agent-context-rag.md": {
     "hash": "ef75163d445a52a2abfdcbeeffc522a41a5bf930e4918bcc3423c2a5ec19ac7f",
@@ -125,9 +125,9 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-core-concepts.md": {
-    "hash": "a9dcadd8e85811b83eff6993d70372001cc9f954fb55356914ca8bfa73a1ab74",
-    "reviewed_at": "2026-12-30T23:32:57+09:00",
-    "score": 46
+    "hash": "6c6e18cb8acc5dab30740428b55bf99dd5cda6fd3414f9740c16705d4a58228f",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 47
   },
   "_posts/2026-12-28-agent-evaluation-tracing.md": {
     "hash": "009889f0949ef976e3c146e6a1db272a21b87e64716c9cd615366bfe4261ee71",
@@ -155,8 +155,8 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-permission-sandbox.md": {
-    "hash": "4b84773206a9b5d4ba94ff3f518562a05752394fd1fab7cc2740519293f7fc84",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "91089efee92e7066b03e1e51c7f6ed420f92093cf7a8a677f44d3fbc6d261e2f",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-state-machine.md": {
@@ -210,13 +210,13 @@
     "score": 46
   },
   "_posts/2026-12-31-k8s-python-primitives.md": {
-    "hash": "7dd66dce3d499039a02bd5ee11930f308819e86c51f243c7364146386c7ffc4d",
-    "reviewed_at": "2026-12-31T10:40:37+09:00",
-    "score": 45
+    "hash": "f8d0996ee6ea462108f529aecb400d9896536c23e1b4c1bc7871aadd37c4c720",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 46
   },
   "_posts/2026-12-31-latency-vs-completeness.md": {
-    "hash": "b9cadd7c12d073a597f6391041195dca26432f577678deb5824b906146ef97a7",
-    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "hash": "48888cf1f36ee71b91b1af7c6e25bc01917bea70c43afc1b913b506350a3cc74",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
     "score": 46
   },
   "_posts/2026-12-31-single-node-vs-distributed.md": {
@@ -235,8 +235,8 @@
     "score": 46
   },
   "_posts/2027-01-01-kg-embedding.md": {
-    "hash": "519dc4a251febcac7fd6437dd92b0d19e65eb7c1720ad4174441ad9062eb9316",
-    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "hash": "8bb7e139f45fbea383e8c35e12a4066ebc444c02e153348fd8f9b11182f558a4",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
     "score": 46
   },
   "_posts/2027-01-01-kg-lifecycle-quality.md": {
@@ -255,8 +255,8 @@
     "score": 46
   },
   "_posts/2027-01-01-ontology-design-principles.md": {
-    "hash": "2312fa916f24fb0238c978f1f1829603e01b5994d6716bbfc9b774d4ce96dbb5",
-    "reviewed_at": "2027-01-01T20:47:52+09:00",
+    "hash": "36be684f556132d91fe13f68674d18b867f3fd9ce488e571a40bd84d69ca6ce9",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
     "score": 46
   },
   "_posts/2027-01-01-ontology-evaluation.md": {
@@ -265,9 +265,9 @@
     "score": 46
   },
   "_posts/2027-01-01-ontology-learning.md": {
-    "hash": "3cdf548defb9cdc67e42a161c092dab1f28e6569263aec78721640d7c607c0c8",
-    "reviewed_at": "2027-01-01T20:47:52+09:00",
-    "score": 45
+    "hash": "7297717814f44f2e91a50bc4d92e94e6125a1c4d35d841d22171f9cd5add362b",
+    "reviewed_at": "2027-01-02T17:50:17+09:00",
+    "score": 46
   },
   "_posts/2027-01-01-ontology-methodology.md": {
     "hash": "4ea8e6cc8a4784ac06c80f2dad8d2bb4ad01b76e02953a699ea134f601b1ca1d",
