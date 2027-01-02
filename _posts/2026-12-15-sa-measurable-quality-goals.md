@@ -57,7 +57,7 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 - ISO/IEC 25030 (Requirements): 어떻게 요구사항으로 만들지 정하고, 조건 · 목표 · 평가 기준을 다룬다.
 
 25010의 9개 품질 특성은 [ISO/IEC 25010 글](/sa-iso-25010/)에 정리했다.
-25023:2016은 2011년판 25010 모델을 기준으로 한 현행 측정 표준이고, 25010:2023에 맞춘 개정판은 개발 중이다.
+25023:2016은 2011년판 25010 모델을 기준으로 한 현행 측정 표준이다. 이를 대체할 개정판은 ISO/IEC 25000-23이라는 새 번호로 준비되고 있고, 2027년 1월 초 확인했을 때는 발행 전 단계였다.
 
 ### ISO/IEC 25023의 측정항목과 측정 함수
 
@@ -72,6 +72,10 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 
 응답시간 적정성은 목표 대비 실제 응답시간이다. 목표 500ms에 실제 400ms면 400 ÷ 500 = 0.8로, 1보다 작으니 목표보다 빠르다.
 
+다만 이 측정 함수의 A는 평균이라, 앞에서 정한 p95 기준과 판정이 다를 수 있다.
+요청 100건 중 90건이 300ms, 10건이 2,000ms 걸렸다고 하자. 평균은 (90 × 300 + 10 × 2,000) ÷ 100 = 470ms라서 응답시간 적정성은 470 ÷ 500 = 0.94로 통과한다. 하지만 빠른 순서로 95번째 요청은 2,000ms이므로 "p95 ≤ 500ms"로는 불합격이다. 요청 열 건 중 한 건이 2초씩 걸리는데도 평균만 보면 드러나지 않는다.
+그래서 이 글의 합격선은 표준의 측정항목에서 "응답시간을 목표와 비교한다"는 틀만 가져오고, 지표는 평균 대신 p95로 바꿔 쓴다. 이렇게 바꿨다면 지표 칸에 p95라고 분명히 적어야 표준의 평균값과 섞이지 않는다.
+
 하위 특성 이름이 ISO/IEC 25010 글과 다르다. 이 글은 25023:2016을 따라 "시간 효율성"이라고 쓰고, 그 글은 25010:2023을 따라 "시간 반응성"이라고 썼다.
 
 ### 우리가 정하는 목표값
@@ -81,6 +85,29 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 증권 주문 시스템과 사내 게시판 모두 응답시간 적정성(`PTb-2-G`)을 X = A / B로 재더라도 목표값은 다르다. 예를 들어 증권 주문 시스템은 지연이 곧 금전 손실이라 B를 0.2초로 두고, 사내 게시판은 조금 느려도 업무 영향이 작아 2초로 둔다. 표준도 목표값은 요구사항의 일부로 정해야 한다고 적고 있다. (ISO/IEC 25023:2016)
 
 > "Some quality measures produce a result that is relative to a target value that needs to be established as part of requirements."
+
+### 잠정 목표값의 산정 순서
+
+증권 주문은 지연의 대가가 뚜렷하지만, 그렇지 않은 시스템에서는 B를 얼마로 둘지 막막하다. 이럴 때는 근거를 하나씩 모아 잠정값을 정하고, 운영하면서 고친다.
+
+1. 지금 값을 잰다. 현재 시스템이나 비슷한 시스템에서 같은 조건의 p95를 구한다.
+2. 사용자가 견디는 한계를 정한다. 닐슨(Nielsen)은 0.1초까지는 즉각 반응한다고 느끼고, 1초까지는 생각의 흐름이 끊기지 않으며, 10초를 넘으면 주의가 떠난다고 정리했다.
+3. 그 한계에서 우리 API가 쓸 수 있는 시간을 나눈다. 네트워크와 화면을 그리는 시간도 사용자가 기다리는 시간에 들어간다.
+4. 잠정 목표와 다시 볼 날짜를 함께 적는다.
+
+쇼핑몰에서 주문 버튼을 누른 뒤 완료 화면이 나올 때까지를 예로 들면 이렇게 적을 수 있다. 수치는 모두 가정이다.
+
+```text
+대상        주문 API, 정상 부하 500 TPS
+현재값      p95 700ms
+체감 한계   버튼을 누르고 1초 안에 완료 화면
+시간 배분   네트워크 200ms + 화면 그리기 300ms → API에 남는 시간 500ms
+잠정 목표   p95 ≤ 500ms, 오류율 ≤ 0.1%
+재검토      출시 4주 뒤, 응답시간 구간별 주문 완료율과 함께 확인
+```
+
+현재값 700ms는 목표까지 200ms를 줄여야 한다는 거리로만 쓴다. 구글 SRE 책도 현재 성능을 그대로 목표로 삼지 말라고 한다. 따져 보지 않고 받아들이면 무리해야만 지킬 수 있는 목표에 묶일 수 있기 때문이다.
+반대로 처음부터 지나치게 빡빡한 값을 걸 필요도 없다. 같은 책은 느슨한 목표로 시작해 조여 가는 편이 낫다고 권한다. 재검토할 때 500ms를 넘긴 구간에서도 주문 완료율이 떨어지지 않았다면 목표를 더 줄이는 데 돈을 쓸 이유가 약하고, 뚜렷하게 떨어졌다면 조일 근거가 생긴다.
 
 ## 세 가지 요구의 목표 전환
 
@@ -98,6 +125,9 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 
 가용성 목표별로 허용되는 월 중단시간을 30일, 24×7 기준으로 단순 계산하면 99.9%는 약 43분, 99.95%는 약 22분, 99.99%는 약 4.3분이다.
 
+②의 두 목표는 함께 봐야 한다. 99.95%가 허용하는 시간은 정확히 21.6분이라, 10분짜리 장애가 한 달에 두 번 나면 복구 목표를 매번 지키고도 1.6분만 남는다. 세 번째 장애가 나면 복구를 10분 안에 끝내도 월 가용성은 불합격이다.
+그래서 장애 복구 훈련을 통과한 것만으로 월 가용성까지 지킨다고 볼 수는 없다. 한 달에 두 번 넘게 장애가 날 것 같으면 복구 시간을 더 줄이거나 장애 횟수를 줄이는 설계가 필요하다. 반면 99.99%를 걸면 10분짜리 장애 한 번으로도 목표를 넘기므로, 10분 복구와는 처음부터 맞지 않는 목표다.
+
 ③의 실제 목표는 법규, 위험도, 조직 정책, 시스템 특성에 따라 정한다.
 
 ## 목표, 설계, 검증의 연결
@@ -109,6 +139,42 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 
 - 수치화할 수 있으면 수치로 쓴다. 수치화할 수 없으면 최소한 검증 가능한 기준을 세운다.
 - 기준을 정할 때 표준을 참고한다. 다만 목표값은 표준에 없다.
+
+### 합격선을 옮긴 부하 테스트 설정
+
+네 칸을 채운 목표는 테스트 설정으로 그대로 옮길 수 있다. 부하 테스트 도구 k6로 "500 TPS에서 주문 API p95 ≤ 500ms, 오류율 ≤ 0.1%"를 적으면 이렇다.
+
+```javascript
+import http from 'k6/http';
+
+export const options = {
+  scenarios: {
+    normal_load: {
+      executor: 'constant-arrival-rate',
+      rate: 500,                 // 조건: 초당 500건
+      timeUnit: '1s',
+      duration: '10m',
+      preAllocatedVUs: 300,
+      maxVUs: 1000,
+    },
+  },
+  thresholds: {
+    http_req_duration: ['p(95)<=500'],  // 지표와 목표: p95 500ms
+    http_req_failed: ['rate<=0.001'],   // 오류율 0.1%
+    dropped_iterations: ['count==0'],   // 500 TPS를 실제로 보냈는지
+  },
+};
+
+export default function () {            // 대상: 주문 API
+  http.post(`${__ENV.BASE_URL}/orders`, JSON.stringify({ productId: 1, quantity: 1 }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+```
+
+`constant-arrival-rate`는 응답이 늦어져도 정해진 속도로 요청을 계속 시작한다. 앞 요청이 끝나야 다음 요청을 보내는 방식이면 서버가 느려질수록 부하도 같이 줄어서, 500 TPS라는 조건이 깨진 채 합격할 수 있다.
+`dropped_iterations`는 보내려고 했지만 가상 사용자가 모자라 시작하지 못한 횟수다. 응답이 500ms일 때 동시에 처리 중인 요청은 500 × 0.5 = 250건이라 가상 사용자를 300명 준비해 두었다. 이 횟수가 0이 아니면 목표한 부하를 걸지 못한 것이니 응답시간이 좋게 나와도 그 결과로 판정하지 않는다.
+기준을 하나라도 어기면 k6가 0이 아닌 코드로 끝나므로 CI에서 합격과 불합격을 자동으로 가를 수 있다. 다만 상품 하나만 반복해서 주문하면 캐시나 잠금 때문에 실제와 다른 결과가 나오니, 상품과 사용자의 분포는 운영 데이터에 맞춰야 한다.
 
 ### AI에게 맡기는 일의 완료 기준
 
@@ -126,3 +192,12 @@ SQuaRE(System and Software Quality Requirements and Evaluation)는 소프트웨�
 "빠르게 해 주세요"라는 말을 들으면 캐시를 떠올리기 전에 조건, 대상, 지표, 목표 네 칸부터 채운다. 표준은 무엇을 어떻게 잴지까지만 알려 주기 때문에 마지막 칸의 숫자는 시스템의 요구사항에서 가져와야 하고, 그래서 같은 측정항목을 써도 증권 주문과 사내 게시판의 목표가 다르다.
 
 네 칸이 채워져 있으면 고객이 "좀 느린데요?"라고 할 때 느낌 대신 측정한 값으로 답할 수 있다. 숫자로 적기 어려운 요구라도 최소한 합격인지 아닌지 확인할 방법은 남겨 둔다.
+
+---
+
+# Reference
+
+- [Google SRE Book: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)
+- [Nielsen Norman Group: Response Times: The 3 Important Limits](https://www.nngroup.com/articles/response-times-3-important-limits/)
+- [Grafana k6: Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
+- [Grafana k6: Constant arrival rate](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/)

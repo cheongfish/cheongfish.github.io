@@ -65,13 +65,13 @@
     "score": 45
   },
   "_posts/2026-12-15-sa-iso-25010.md": {
-    "hash": "4aac35c02c4473237dfe0d92c9ef0e61bd73532541f37ce80b5c820be9cc07e5",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 45
+    "hash": "1c5131d71caa2763b00e20ff41282e67b1e96171d342aa4fdd38e196d938d726",
+    "reviewed_at": "2027-01-02T16:29:09+09:00",
+    "score": 47
   },
   "_posts/2026-12-15-sa-measurable-quality-goals.md": {
-    "hash": "1be3d83f60136ef812e69e2564bdbe33b4bd7d8783725cb359d8c40845dfd4af",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "9f7475a8d7d220d05d537463f9a2d5693155460546cff628c9cb167fb19c3560",
+    "reviewed_at": "2027-01-02T16:29:09+09:00",
     "score": 46
   },
   "_posts/2026-12-27-sa-component-partitioning.md": {
@@ -105,13 +105,13 @@
     "score": 46
   },
   "_posts/2026-12-27-sa-tactics.md": {
-    "hash": "f71cdfd325d8b49a3e62259417d00700f200005fcbad643513f55b7e120df1bd",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "814de37282e18840618f96b5bc2cad8b2041c8200473aa2f8e52aaa75135e63c",
+    "reviewed_at": "2027-01-02T16:29:08+09:00",
     "score": 46
   },
   "_posts/2026-12-27-sa-vocabulary.md": {
-    "hash": "c32cf24d9c57c4639731ac954629b2bc12fb9b25ebb67923ca7dc7ae5774ca62",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "937b1cfb41d06972756ff18af930f772b5ff3ce6d366ccc377e0ca00a9edaae1",
+    "reviewed_at": "2027-01-02T16:29:09+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-a2a.md": {
