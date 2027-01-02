@@ -112,3 +112,11 @@ DB 서버가 몇 대인지가 기준은 아니라서, 같은 서버 안에서 �
 결제 호출의 결과에 '모름'이 더해지는 건 배포 단위를 나누는 순간부터 계속 따라다니는 비용이다. 독립 배포와 독립 확장이 그 비용보다 값질 때 나누는 쪽이 맞고, 나누더라도 DB를 함께 쓰는 서비스 기반에서 멈출 수 있다.
 
 나누기로 했다면 얽힌 경계부터 정리한다. 얽힘은 서비스로 쪼갠다고 사라지지 않고, 공유 테이블은 서비스를 나눈 뒤에도 여러 서비스를 함께 흔든다. 그다음 생기는 문제는 어느 영역에 속하는지부터 가린 뒤 패턴을 고르면 된다.
+
+---
+
+# Reference
+
+- [우아한형제들 기술블로그: 메인 데이터베이스 IDC 탈출 성공기](https://techblog.woowahan.com/2656/)
+- [Martin Fowler: Microservice Prerequisites](https://martinfowler.com/bliki/MicroservicePrerequisites.html)
+- [Martin Fowler: Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)

@@ -131,3 +131,12 @@ CRUD 위주라 규칙이 단순하거나, 외부 데이터를 모아서 보여 �
 두 팀의 결과를 가른 건 경계 안쪽에 지키고 재사용할 로직이 있었는지였다. 세 벌의 주문 클래스는 규칙이 복잡하고 여러 입구에서 쓰일 때 제값을 하고, 데이터를 모아 보여 주기만 하는 곳에서는 유지할 비용으로 남는다.
 
 도입을 고민한다면 구조를 그리기 전에 핵심 업무 로직이 지금 무엇에 의존하는지부터 찾아본다. 규칙 하나를 테스트하려고 DB와 메시지 브로커까지 띄우고 있다면 경계를 세울 이유가 있다. 반대로 안쪽에 넣을 규칙이 잘 떠오르지 않는다면 아직 필요하지 않은 구조일 수 있다.
+
+---
+
+# Reference
+
+- [카카오뱅크 기술블로그: 유일한 멀티모듈 헥사고날 아키텍처 : 메시지 허브 적용기](https://tech.kakaobank.com/posts/2311-hexagonal-architecture-in-messaging-hub/)
+- [카카오페이 기술 블로그: Hexagonal Architecture, 진짜 하실 건가요?](https://tech.kakaopay.com/post/home-hexagonal-architecture/)
+- [우아한형제들 기술블로그: Spring Boot Kotlin Multi Module로 구성해보는 헥사고날 아키텍처](https://techblog.woowahan.com/12720/)
+- [Alistair Cockburn: Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture)

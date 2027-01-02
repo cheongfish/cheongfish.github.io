@@ -295,24 +295,24 @@
     "score": 45
   },
   "_posts/2027-01-01-sa-cqrs.md": {
-    "hash": "66219bef58b43128ae9a23c81d33fd1d193f7a3a4b008b6dd201cf48d4639c46",
-    "reviewed_at": "2027-01-01T21:26:07+09:00",
-    "score": 46
+    "hash": "f80acc2f5ec4b214433f5cbc0835dd696a70853cf5b3ebf476a2710cfa084c96",
+    "reviewed_at": "2027-01-02T11:05:10+09:00",
+    "score": "skip"
   },
   "_posts/2027-01-01-sa-distributed-styles.md": {
-    "hash": "806bf4e170bcc6d8ea0f043b927175fc429270ae1c7ce31512c3f4631061a83b",
-    "reviewed_at": "2027-01-01T21:26:07+09:00",
-    "score": 45
+    "hash": "624f85c91b338ced6f4296a2aa7543820d6a79cc5a42a35c874aa60ab97cb7d0",
+    "reviewed_at": "2027-01-02T11:05:10+09:00",
+    "score": "skip"
   },
   "_posts/2027-01-01-sa-hexagonal.md": {
-    "hash": "86c6e552125bac9b25d82aab540f7d5db0908105f3d24a86328bfceceb64c275",
-    "reviewed_at": "2027-01-01T21:26:07+09:00",
-    "score": 46
+    "hash": "de1cbabcd0694d2707664fa2f5d33ebe6704399af9770349bb058c85789cf02a",
+    "reviewed_at": "2027-01-02T11:05:10+09:00",
+    "score": "skip"
   },
   "_posts/2027-01-01-sa-monolithic-styles.md": {
-    "hash": "2158129377816d1b9db2138b593bbe30b08b276fa0a36b0583b5703a489f0a6a",
-    "reviewed_at": "2027-01-01T21:26:07+09:00",
-    "score": 46
+    "hash": "14ab535e7f2ff10230600520d28d9a5432b9eace0aa47d991cc88132f64816ce",
+    "reviewed_at": "2027-01-02T11:05:10+09:00",
+    "score": "skip"
   },
   "_posts/2027-01-01-sa-queue-load-leveling.md": {
     "hash": "f2e5e63eaefd4d80ff24d7460f7b40d06636c7d8657984536636688c01d788e8",
@@ -325,8 +325,8 @@
     "score": 46
   },
   "_posts/2027-01-01-sa-strangler-fig.md": {
-    "hash": "443300abefe833caf90661b5e1a48e3f498041968e9e6d824c0ecbcc639b71ff",
-    "reviewed_at": "2027-01-01T21:26:07+09:00",
-    "score": 46
+    "hash": "658e54d60eea28672b2fe41f49edda876419a6d56c845ae7a376f55ab46e432d",
+    "reviewed_at": "2027-01-02T11:05:10+09:00",
+    "score": "skip"
   }
 }

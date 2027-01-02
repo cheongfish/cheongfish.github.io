@@ -121,3 +121,10 @@ cat log | grep ERROR | sort | uniq -c
 - 정해 둔 호출 규칙을 어기면 사람이 발견하기 전에 빌드가 먼저 알려 주는가?
 
 부분 배포나 독립 확장이 꼭 필요하다는 답이 나오기 전까지는, 하나로 배포하는 단순함을 서둘러 포기하지 않아도 된다.
+
+---
+
+# Reference
+
+- [Shopify Engineering: Deconstructing the Monolith](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity)
+- [Brian Foote, Joseph Yoder: Big Ball of Mud](https://www.laputan.org/mud/)

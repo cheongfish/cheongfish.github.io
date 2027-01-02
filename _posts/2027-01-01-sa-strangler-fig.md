@@ -95,3 +95,11 @@ flowchart LR
 리포트에서 상품이 빠진 사례를 보면 기능을 옮기는 일과 레거시를 대신하는 일은 범위가 다르다. 화면과 API가 새 시스템으로 넘어왔어도 누군가 레거시의 데이터를 읽고 있다면 아직 옮길 것이 남아 있다.
 
 두 시스템을 함께 운영하는 기간이 길어질수록 과도기 코드도 오래 남는다. **전환은 레거시가 사라져야 끝난다.** 그래서 계획을 세울 때도 새 시스템을 여는 날까지가 아니라 레거시를 걷어내는 날까지의 비용을 넣는다.
+
+---
+
+# Reference
+
+- [Martin Fowler: Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)
+- [Patterns of Legacy Displacement](https://martinfowler.com/articles/patterns-legacy-displacement/)
+- [Patterns of Legacy Displacement: Event Interception](https://martinfowler.com/articles/patterns-legacy-displacement/event-interception.html)
