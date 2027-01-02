@@ -18,26 +18,41 @@ $sans-serif: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFon
   "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 $monospace: "JetBrains Mono", "D2Coding", Menlo, Consolas, monospace;
 
-// 코드 블록: dirt 의 어두운 갈색 대신 밝은 GitHub 계열 (base16 순서)
-$base00: #f6f8fa; // 배경
-$base01: #eaeef2;
-$base02: #d0d7de;
-$base03: #6e7781;
-$base04: #6e7781; // 주석, 줄 번호
-$base05: #24292f; // 기본 글자
-$base06: #fff8c5; // 강조한 줄 배경
+// 코드 블록: GitHub Dark 계열 (base16 순서). 본문 속 인라인 코드는 밝은 배경 그대로다.
+$base00: #161b22; // 배경
+$base01: #21262d;
+$base02: #30363d;
+$base03: #9198a1;
+$base04: #9198a1; // 주석, 줄 번호
+$base05: #e6edf3; // 기본 글자
+$base06: #3d3415; // 강조한 줄 배경
 $base07: #ffffff;
-$base08: #cf222e;
-$base09: #953800;
-$base0a: #9a6700;
-$base0b: #116329;
-$base0c: #0550ae;
-$base0d: #0969da;
-$base0e: #8250df;
-$base0f: #6e7781;
+$base08: #ff7b72;
+$base09: #ffa657;
+$base0a: #e3b341;
+$base0b: #7ee787;
+$base0c: #a5d6ff;
+$base0d: #79c0ff;
+$base0e: #d2a8ff;
+$base0f: #9198a1;
 
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
+
+// 코드 블록 글자 크기(본문 14px 보다 조금 작게)와 어두운 가로 스크롤바
+div.highlighter-rouge,
+figure.highlight {
+  font-size: 13px;
+  line-height: 1.7;
+  color-scheme: dark;
+}
+
+// mermaid 블록은 JS 가 도식으로 바꾸기 전까지 코드로 보인다. 어두운 배경이 번쩍이지 않게 한다.
+div.language-mermaid.highlighter-rouge {
+  background: transparent;
+  color: $text-color;
+  color-scheme: light;
+}
 
 .page__content details {
   margin-bottom: 1.75em; /* 접은 블록 아래 본문과 간격 */

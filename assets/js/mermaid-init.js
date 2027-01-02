@@ -35,8 +35,7 @@ blocks.forEach((block) => {
 });
 
 if (document.querySelector("pre.mermaid")) {
-  // Pretendard 웹폰트가 늦게 오면 라벨 폭이 대체 글꼴로 측정되어 잘린다. 다 받은 뒤 그린다.
-  await document.fonts.ready;
+  // 설정을 먼저 한다. 기다리는 사이 load 이벤트가 오면 mermaid 가 기본 테마로 자동 실행되기 때문이다.
   mermaid.initialize({
     startOnLoad: false,
     // 기본값은 시각(ms)으로 id 를 만들어 도표끼리 id 가 겹치면 한 자리에 포개진다. 순번으로 만든다.
@@ -76,5 +75,7 @@ if (document.querySelector("pre.mermaid")) {
       noteTextColor: SKY.text,
     },
   });
+  // Pretendard 웹폰트가 늦게 오면 라벨 폭이 대체 글꼴로 측정되어 잘린다. 다 받은 뒤 그린다.
+  await document.fonts.ready;
   await mermaid.run({ querySelector: "pre.mermaid" });
 }
