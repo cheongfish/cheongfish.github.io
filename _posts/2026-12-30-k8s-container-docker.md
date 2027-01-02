@@ -7,6 +7,7 @@ excerpt: "내 컴퓨터에서만 되는 코드를 Docker 이미지로 맞추는 
 summary:
   - "같은 코드라도 언어 버전이나 라이브러리가 다르면 다른 컴퓨터에서 실패할 수 있다."
   - "Docker 이미지는 코드와 실행 환경을 한 덩어리로 묶고, 컨테이너는 그 이미지로 띄운 격리된 프로세스다."
+  - "태그는 나중에 다른 이미지를 가리킬 수 있어서, 똑같은 이미지를 받아야 하면 digest로 지정한다."
   - "이미지는 실행 환경을 맞춰 주지만, 여러 서버에 나눠 띄우고 복구하는 일은 해 주지 않는다. 이 일을 쿠버네티스가 맡는다."
   - "쿠버네티스 1.24에서 빠진 건 Docker Engine을 연결하던 dockershim이고, `docker build`로 만든 이미지는 그대로 쓸 수 있다."
 ---
@@ -42,7 +43,7 @@ ModuleNotFoundError: No module named 'tomllib'
 소스코드를 Git으로 똑같이 맞춰도 그 코드를 실행하는 환경까지 같아지지는 않는다.
 
 환경에는 언어 버전만 있는 게 아니라 라이브러리와 운영체제 패키지, 환경 변수도 들어간다.
-README에 설치 방법을 적어 두면 어느 정도 맞출 수 있지만, 사람이 따라 하는 방식이라 빠뜨리는 단계가 생기고 시간이 지나면 문서와 실제 환경이 달라지기도 한다.
+README에 설치 방법을 적어 두면 어느 정도 맞출 수 있지만, 사람이 따라 하는 방식이라 빠뜨리는 단계가 생긴다.
 한 컴퓨터에서 3.10을 쓰는 프로젝트와 3.12를 쓰는 프로젝트를 같이 돌려야 하면 더 번거롭다.
 
 그렇다면 설치 방법을 전달하는 대신, 설치가 끝난 환경을 코드와 함께 전달하면 된다.
@@ -69,11 +70,40 @@ hello
 ```
 
 이미지는 한 번 만들면 바뀌지 않는다.
-그래서 registry에 올려 두면 동료의 컴퓨터와 CI, 운영 서버가 모두 같은 이미지를 받아서 실행할 수 있다.
+그래서 registry에 올려 두면 동료의 컴퓨터와 CI, 운영 서버가 같은 이미지를 받아서 실행할 수 있다.
 **사람이 문서를 보고 맞추던 실행 환경을 이제는 파일처럼 만들어서 주고받는다.**
 
 다만 이미지가 모든 차이를 없애 주지는 않는다.
 CPU 아키텍처가 다르면 거기에 맞는 이미지가 따로 필요하고, 개발용 DB 주소처럼 환경마다 달라야 하는 값은 이미지에 넣지 않고 실행할 때 밖에서 넣어 준다.
+
+### 태그와 digest의 차이
+
+이미지는 바뀌지 않아도 `1.0` 같은 태그는 나중에 다른 이미지를 가리킬 수 있다.
+`hello:1.0`을 registry에 올린 뒤 `config.toml`의 메시지를 `hello v2`로 고치고, 같은 태그로 다시 빌드해서 올리면 이렇게 된다.
+
+```bash
+$ docker push localhost:5055/hello:1.0     # 처음 올린 이미지
+1.0: digest: sha256:f120989b8324...
+$ docker push localhost:5055/hello:1.0     # 메시지를 고쳐 다시 올린 이미지
+1.0: digest: sha256:c750465bf131...
+
+$ docker run --rm localhost:5055/hello:1.0
+hello v2
+$ docker run --rm localhost:5055/hello@sha256:f120989b8324...
+hello
+```
+
+digest는 이미지 내용으로 계산한 해시값이라 내용이 달라지면 값도 달라진다.
+그래서 digest로 지정하면 처음 올린 이미지가 그대로 실행되지만, 태그로 지정하면 언제 받았는지에 따라 다른 코드가 실행될 수 있다.
+
+쿠버네티스에서는 이 차이가 서버마다 다르게 나타날 수도 있다.
+`latest`가 아닌 태그를 쓰고 `imagePullPolicy`를 따로 적지 않으면, 쿠버네티스는 서버에 이미 있는 이미지를 다시 받지 않는다.
+이 상태에서 `1.0`을 덮어쓰면 예전에 받아 둔 서버는 옛 코드를, 처음 받는 서버는 새 코드를 실행하게 된다.
+**배포할 때마다 새 태그를 붙이고, 반드시 같은 이미지여야 하는 곳은 digest로 지정한다.**
+
+Dockerfile의 `FROM python:3.12-slim`도 태그라서 다음 달에 다시 빌드하면 바탕 이미지가 달라질 수 있다.
+여기도 digest로 고정할 수 있지만, 그러면 바탕 이미지에 나온 보안 수정까지 따라오지 않는다.
+그래서 고정하기로 했다면 Dependabot 같은 도구로 digest를 주기적으로 올려 준다.
 
 ## 격리된 프로세스로서의 Container
 
@@ -93,6 +123,21 @@ $ docker run --rm hello:1.0 uname -r
 이렇게 커널을 같이 쓰면서도 따로 떨어진 것처럼 보이게 하는 건 리눅스 커널의 기능이다.
 namespace는 프로세스가 볼 수 있는 범위를 나누고, cgroup은 쓸 수 있는 CPU와 메모리의 양을 제한한다.
 컨테이너 안에서는 애플리케이션이 1번 프로세스로 보이지만, 호스트에서 보면 여러 프로세스 중 하나일 뿐이다.
+
+cgroup의 제한은 메모리를 64MB로 묶은 컨테이너에서 200MB를 할당해 보면 드러난다.
+
+{% raw %}
+```bash
+$ docker run --name oom --memory 64m hello:1.0 \
+    python -c "b = bytearray(200 * 1024 * 1024); print('ok')"
+$ docker inspect --format '{{.State.OOMKilled}} {{.State.ExitCode}}' oom
+true 137
+```
+{% endraw %}
+
+제한이 없으면 같은 코드가 `ok`를 출력하지만, 여기서는 커널이 프로세스를 강제로 종료해서 아무것도 나오지 않는다.
+종료 코드 137은 128에 SIGKILL의 번호 9를 더한 값이다.
+컨테이너가 조용히 죽었는데 종료 코드가 137이라면 메모리 제한부터 확인해 볼 만하다.
 
 이런 격리 기술은 Docker가 나오기 전부터 리눅스에 있었다.
 Docker는 여기에 이미지를 만들고, 주고받고, 실행하는 방법을 붙여서 컨테이너를 널리 쓰이게 했다.
@@ -138,8 +183,12 @@ Docker Engine은 CRI를 구현하지 않아서 dockershim이라는 연결 코드
 
 - [Docker Docs: What is a container?](https://docs.docker.com/learn/content/what-is-a-container/)
 - [Docker Docs: Docker Engine security](https://docs.docker.com/engine/security/)
+- [Docker Docs: Building best practices](https://docs.docker.com/build/building/best-practices/)
+- [Docker Docs: docker image pull](https://docs.docker.com/reference/cli/docker/image/pull/)
+- [Docker Docs: Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/)
 - [Docker Docs: Multi-platform builds](https://docs.docker.com/build/building/multi-platform/)
 - [Kubernetes Docs: Overview](https://kubernetes.io/docs/concepts/overview/)
+- [Kubernetes Docs: Images](https://kubernetes.io/docs/concepts/containers/images/)
 - [Kubernetes Blog: Updated: Dockershim Removal FAQ](https://kubernetes.io/blog/2022/02/17/dockershim-faq/)
 - [Open Container Initiative: About](https://opencontainers.org/about/overview/)
 - [Python Docs: tomllib](https://docs.python.org/3/library/tomllib.html)

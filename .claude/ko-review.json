@@ -90,8 +90,8 @@
     "score": 46
   },
   "_posts/2026-12-27-sa-drivers.md": {
-    "hash": "e915d5f0eb82a2be60f4dd266c4e588ce409b518bf3c99f51cb612235347bd34",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "ace7bfb33f6a732a193126e6575b6b6dac39ad9d95decb9b209df04305eed556",
+    "reviewed_at": "2027-01-02T17:31:04+09:00",
     "score": 46
   },
   "_posts/2026-12-27-sa-interface-design.md": {
@@ -180,8 +180,8 @@
     "score": 46
   },
   "_posts/2026-12-30-k8s-container-docker.md": {
-    "hash": "03d533fa5862392b53d9deccde7f6a91fff805ffc2b801f62932bfbe35eeb466",
-    "reviewed_at": "2026-12-30T23:32:58+09:00",
+    "hash": "c489923e06252f38f7f1b81dcc430e237ac5aa6d63153e5d490ed81b59920234",
+    "reviewed_at": "2027-01-02T17:31:04+09:00",
     "score": 46
   },
   "_posts/2026-12-30-k8s-pod-lifecycle.md": {
@@ -225,8 +225,8 @@
     "score": 46
   },
   "_posts/2026-12-31-state-vs-history.md": {
-    "hash": "00d14c5d182a1ad4e72d231eead879a23cb955645da1d27060e6087ea34c4440",
-    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "hash": "a69a0f153d87b0c961f08aaed66ccd27f0919a707c9b2fda0ed9fc6dac107a47",
+    "reviewed_at": "2027-01-02T17:31:04+09:00",
     "score": 46
   },
   "_posts/2026-12-31-write-cost-vs-read-cost.md": {

@@ -53,6 +53,25 @@ VALUES
 ```
 
 `SHIPPED` 이벤트도 같은 테이블에 쌓여 있다면, 두 이벤트의 시각을 비교해서 고객 문의에 답할 수 있다.
+
+```sql
+SELECT version, event_type, address_id, occurred_at
+FROM order_events
+WHERE order_id = 1024
+ORDER BY version;
+```
+
+```
+ version |   event_type    | address_id |     occurred_at
+---------+-----------------+------------+---------------------
+       1 | ORDERED         |         15 | 2026-12-30 09:10:00
+       2 | ADDRESS_CHANGED |         72 | 2026-12-30 14:05:00
+       3 | SHIPPED         |         15 | 2026-12-30 16:30:00
+```
+
+고객 말대로 주소는 출고 두 시간 반쯤 전에 바뀌었는데, 출고는 예전 주소인 15번으로 나갔다.
+이제 바뀐 주소가 출고 작업에 왜 전달되지 않았는지를 찾으면 된다.
+
 주문의 이벤트를 처음부터 순서대로 적용하면 현재 상태가 나오고, 중간에 멈추면 그 시점의 상태가 나온다.
 환불액 계산에 버그가 있었다면 코드를 고친 뒤 같은 이벤트로 다시 계산할 수도 있다.
 
@@ -77,9 +96,30 @@ VALUES
 [Debezium 문서](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)가 설명하듯 PostgreSQL은 오래된 로그를 정리하기 때문에, CDC를 켜기 전에 일어난 변경까지 되살려 주지는 못한다.
 
 이전 값이 항상 따라오는 것도 아니다.
-PostgreSQL 테이블의 `REPLICA IDENTITY`가 기본값이면 수정 이벤트에 들어 있는 이전 값은 기본 키에 한정되고, 옛 `address_id`까지 받으려면 `FULL`로 바꿔야 한다.
+PostgreSQL은 테이블의 `REPLICA IDENTITY` 설정에 따라 로그에 남기는 이전 값이 달라진다.
+PostgreSQL 17에서 배송지를 바꾸고 변경 로그를 `test_decoding` 플러그인으로 읽으면 차이가 바로 보인다.
+
+```
+-- 기본값(DEFAULT): 15 → 72로 변경
+table public.orders: UPDATE: order_id[integer]:1024 address_id[integer]:72 status[text]:'PAID'
+
+-- FULL: 72 → 73으로 변경
+table public.orders: UPDATE: old-key: order_id[integer]:1024 address_id[integer]:72 status[text]:'PAID'
+                             new-tuple: order_id[integer]:1024 address_id[integer]:73 status[text]:'PAID'
+```
+
+기본값에서는 기본 키의 이전 값만, 그것도 키가 바뀐 수정에만 남는다. 그래서 첫 번째 변경에는 옛 주소 15가 없다.
+옛 `address_id`까지 받으려면 `ALTER TABLE orders REPLICA IDENTITY FULL`로 바꿔야 하는데, 고칠 때마다 이전 행 전체를 로그에 쓰게 되므로 수정이 잦은 테이블이라면 로그가 얼마나 늘어나는지 먼저 재 본다.
+
 그리고 CDC는 `address_id`가 바뀌었다는 사실만 안다.
 고객이 요청했는지, 상담원이 오타를 고쳤는지는 서비스가 데이터로 남기지 않았다면 로그에도 없다.
+
+CDC를 켜면 원본 DB도 함께 살펴야 한다.
+PostgreSQL은 CDC가 아직 읽지 않은 로그를 지우지 않고 남겨 두기 때문에, 커넥터가 멈추면 원본 DB의 디스크가 차오른다.
+읽는 쪽이 없는 상태로 200바이트짜리 문자열이 든 행을 200만 건 넣으면 로그 505MB가 그대로 남는다.
+`max_slot_wal_keep_size`로 상한을 둘 수 있지만 [기본값은 무제한](https://www.postgresql.org/docs/17/runtime-config-replication.html)이다.
+상한을 넘기면 아직 읽지 않은 로그가 지워져서, 현재 상태를 다시 통째로 읽더라도 그 사이의 변경은 이력에서 빠진다.
+그래서 상한은 커넥터가 멈춰도 버텨야 하는 시간에 시간당 로그 발생량을 곱해서 잡고, 밀린 로그의 크기에 알림을 걸어 둔다.
 
 ### 큐와 로그의 보관 방식
 
@@ -89,8 +129,13 @@ PostgreSQL 테이블의 `REPLICA IDENTITY`가 기본값이면 수정 이벤트�
 배송 알림을 한 번 보내는 일이라면 큐로 충분하지만, 나중에 생긴 분석 작업이 지난 주문까지 읽어야 한다면 로그가 필요하다.
 
 로그라고 영원히 남지는 않는다.
-[Kafka](https://kafka.apache.org/intro)는 읽었다고 이벤트를 지우지 않는 대신 토픽마다 보관 기간을 정하고, 기간이 지나면 오래된 이벤트를 버린다.
-보관 기간이 7일이라면 8일 전 계산의 버그를 고쳐도 로그만으로는 다시 계산할 수 없다.
+[Kafka](https://kafka.apache.org/intro)는 읽었다고 이벤트를 지우지 않는 대신, 오래된 이벤트를 정리하는 방식을 토픽마다 `cleanup.policy`로 정한다.
+기본값인 `delete`는 보관 기간이 지난 이벤트를 버리고, 이 기간을 정하는 `retention.ms`의 [기본값은 7일](https://kafka.apache.org/41/configuration/topic-configs/)이다.
+그대로 두면 8일 전 계산의 버그를 고쳐도 로그만으로는 다시 계산할 수 없다.
+
+`compact`는 기간 대신 키를 기준으로 정리해서 키마다 적어도 마지막 값은 남긴다.
+그런데 주문 번호를 키로 쓰는 토픽이라면 배송지 15번 이벤트는 정리되고 72번 이벤트만 남을 수 있다.
+주문별 최신 상태를 다시 읽는 데는 맞지만, 바뀐 과정을 보려는 토픽에는 맞지 않는다.
 
 ### 테이블 스냅샷과 이벤트의 차이
 
@@ -111,6 +156,12 @@ Iceberg 같은 테이블 포맷도 과거를 보여 준다.
 지난달 이벤트에는 이 필드가 없으므로, 다시 읽는 코드는 빈 값을 어떻게 볼지 알아야 한다.
 [Avro](https://avro.apache.org/docs/1.12.0/specification/)는 읽는 쪽 스키마의 새 필드에 기본값이 있으면 그 값으로 채우고, 기본값이 없으면 오류로 처리한다.
 현재 상태만 저장할 때는 테이블을 한 번 고치면 끝나지만, 이력을 남기면 예전 구조도 읽을 수 있어야 한다.
+
+이벤트 소싱이라면 이벤트가 쌓일수록 현재 상태를 구하는 비용도 커진다.
+포인트 잔액처럼 한 대상에 이벤트가 1,000개 쌓였다면 잔액을 볼 때마다 1,000개를 적용해야 한다.
+그래서 900번까지 적용한 잔액을 스냅샷으로 저장해 두고 그 뒤의 100개만 적용한다.
+앞에서 본 테이블 스냅샷과 이름은 같지만 이쪽은 속도를 위한 사본이고, 원본은 여전히 이벤트다.
+어디까지 반영했는지 알 수 있게 이벤트 번호도 함께 저장한다.
 
 다시 계산하는 과정에도 주의할 점이 있다.
 이벤트를 재생하면서 환불 요청이나 배송 알림까지 다시 나가면 안 되므로, 외부로 보내는 동작은 재생 중에 막아야 한다.
@@ -160,6 +211,10 @@ Iceberg 같은 테이블 포맷도 과거를 보여 준다.
 - [Microsoft: Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)
 - [Debezium: PostgreSQL connector](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
 - [Debezium: Features](https://debezium.io/documentation/reference/stable/features.html)
+- [PostgreSQL: Replication settings](https://www.postgresql.org/docs/17/runtime-config-replication.html)
+- [PostgreSQL: ALTER TABLE](https://www.postgresql.org/docs/17/sql-altertable.html)
 - [Apache Kafka: Introduction](https://kafka.apache.org/intro)
+- [Apache Kafka: Topic configs](https://kafka.apache.org/41/configuration/topic-configs/)
+- [Apache Kafka: Design](https://kafka.apache.org/41/design/design/)
 - [Apache Iceberg: Maintenance](https://iceberg.apache.org/docs/latest/maintenance/)
 - [Apache Avro: Specification](https://avro.apache.org/docs/1.12.0/specification/)
