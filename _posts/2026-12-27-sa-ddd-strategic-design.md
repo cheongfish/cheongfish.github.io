@@ -119,9 +119,40 @@ SKU(Stock Keeping Unit)는 재고를 셀 때 구분하는 가장 작은 단위�
 1. 주문은 카탈로그에서 상품명과 가격을 받아 구매 시점의 값으로 보관한다.
 2. 주문이 재고에 확보를 요청하면, 재고는 SKU와 수량으로 확인해 결과를 돌려준다.
 3. 재고가 확보되면 주문은 배송에 주문번호·배송지·품목·수량을 넘겨 배송을 요청한다.
-4. 택배사마다 다른 데이터 형식과 상태 코드는 ACL이 배송 컨텍스트의 언어로 변환한다. 택배사가 바뀌어도 내부 배송 모델은 그대로다.
+4. 택배사마다 다른 데이터 형식과 상태 코드는 ACL이 배송 컨텍스트의 언어로 변환한다.
 
 재고 확보와 주문 확정 시점은 업무 정책에 따라 다르니, 처리 순서보다 각 컨텍스트가 무엇을 책임지고 어떤 정보를 주고받는지를 본다.
+
+### ACL의 상태 코드 변환
+
+4번의 변환을 코드로 옮기면 이렇다. 택배사 A가 배송 상태를 `stat_cd`라는 두 자리 코드로 준다고 가정했다.
+
+```java
+enum DeliveryStatus { PREPARING, IN_TRANSIT, DELIVERED, UNKNOWN }   // 배송 컨텍스트의 언어
+record DeliveryUpdate(String trackingNo, DeliveryStatus status) {}
+
+record CourierAResponse(String invoice_no, String stat_cd) {}       // 택배사 A의 모델
+
+class CourierATranslator {
+    private static final Map<String, DeliveryStatus> STATUS = Map.of(
+        "10", DeliveryStatus.PREPARING,
+        "20", DeliveryStatus.IN_TRANSIT,    // 터미널 이동
+        "21", DeliveryStatus.IN_TRANSIT,    // 배달 출발
+        "30", DeliveryStatus.DELIVERED);
+
+    DeliveryUpdate translate(CourierAResponse r) {
+        return new DeliveryUpdate(r.invoice_no(),
+            STATUS.getOrDefault(r.stat_cd(), DeliveryStatus.UNKNOWN));
+    }
+}
+```
+
+`stat_cd`와 `"21"`을 아는 코드는 `CourierATranslator`뿐이고, 배송 컨텍스트의 나머지는 `IN_TRANSIT`만 안다.
+그래서 택배사 B를 추가할 때는 B의 변환기를 하나 더 만들면 되고, 배송 모델을 쓰는 코드는 그대로 둘 수 있다.
+
+변환기를 둬도 택배사의 변경이 모두 막히지는 않는다.
+택배사가 예고 없이 `35`라는 코드를 추가하면 위 코드는 `UNKNOWN`을 돌려준다. 이 값을 그냥 저장하고 지나가면 배송이 멈춘 것처럼 보이므로, 원래 코드를 로그에 남기고 알림을 걸어 변환표를 고칠 수 있게 한다.
+`35`가 반송처럼 우리 모델에 없던 개념이라면 변환표만으로는 부족하고, 배송 컨텍스트에서 반송을 어떻게 다룰지부터 정해야 한다.
 
 ## 컨텍스트와 배포 단위, 팀, 데이터 표준
 
@@ -132,7 +163,10 @@ SKU(Stock Keeping Unit)는 재고를 셀 때 구분하는 가장 작은 단위�
 출처: [인프런 「AI 시대, 개발자여 아키텍트로 오라!」](https://www.inflearn.com/course/in-the-age-of-ai-dev) (코딩하는기술사)
 {: .image-source}
 
-모놀리스 하나 안에 컨텍스트를 여럿 둘 수 있고, 컨텍스트 하나를 서비스 여럿으로 배포할 수도 있다. 피해야 할 건 서비스 하나가 여러 컨텍스트의 모델을 섞는 구조다.
+모놀리스 하나 안에 컨텍스트를 여럿 둘 수 있고, 컨텍스트 하나를 서비스 여럿으로 배포할 수도 있다. 그림처럼 주문 컨텍스트를 주문 접수와 주문 조회로 나눠 배포하면 조회 쪽 서버만 따로 늘릴 수 있다.
+대신 두 서비스는 같은 주문 모델을 쓴다. 주문 상태에 '부분 취소'를 추가하면 접수 서비스는 그 상태를 만들고 조회 서비스는 화면에 보여 줘야 하니, 두 서비스를 함께 고치고 배포 순서도 맞춰야 한다. 조회가 새 상태를 모르는 채로 접수가 먼저 배포되면 그 주문을 제대로 보여 주지 못한다. 그래서 조회 서비스가 새 상태를 읽을 수 있게 먼저 배포한다.
+
+피해야 할 건 서비스 하나가 여러 컨텍스트의 모델을 섞는 구조다.
 주문 서비스가 상품 테이블에서 판매 가격을 직접 읽어 금액을 계산한다면, 카탈로그가 가격을 할인 전·후로 나누는 순간 두 서비스를 같이 고치고 같이 배포해야 한다. 이런 상태를 분산 모놀리스라고 하는데, 서비스를 나눈 효과 없이 운영 부담만 늘어난다.
 
 한 컨텍스트는 한 팀이 맡고, 한 팀은 여러 컨텍스트를 맡을 수 있다. 한 주문 컨텍스트를 두 팀이 각자 수정하면 주문의 개념을 바꿀 때 누가 최종 결정하는지 불분명해진다. 다른 팀의 모델이 필요하면 직접 수정하지 않고 그 팀에 요청해 계약을 변경한다.
@@ -145,3 +179,11 @@ SKU(Stock Keeping Unit)는 재고를 셀 때 구분하는 가장 작은 단위�
 업무의 경계는 같은 말의 뜻과 규칙이 달라지는 곳에서 찾는다. 판매 가격은 언제든 바꿀 수 있어야 하고 구매 가격은 바뀌면 안 되는데, 이 둘을 한 모델에 두면 어느 규칙을 따를지 매번 협의해야 한다. 나눈 뒤에는 상대 모델을 그대로 가져다 쓰지 않고 필요한 정보만 계약으로 주고받는다.
 
 다만 경계가 늘면 계약과 팀 사이 협의도 늘고, 컨텍스트를 나눴다고 서비스까지 따로 배포해야 하는 건 아니다. 확신이 서지 않을 때는 크게 시작해서 차이가 분명해진 곳부터 나누면 된다.
+
+---
+
+# Reference
+
+- [인프런: AI 시대, 개발자여 아키텍트로 오라!](https://www.inflearn.com/course/in-the-age-of-ai-dev)
+- [Martin Fowler: Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)
+- [Microsoft: Anti-corruption Layer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer)

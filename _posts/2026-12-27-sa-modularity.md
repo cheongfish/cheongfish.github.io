@@ -47,6 +47,10 @@ KWIC는 문장의 단어를 한 칸씩 돌린 문장들을 만들어 정렬하�
 두 방식은 똑같이 동작하고, 차이는 변경이 들어왔을 때 나타난다. 이 차이는 모듈 개수보다 나누는 기준에서 나온다. (원 논문의 비교를 단순화했다.)
 
 Parnas의 조언은 결정하기 까다롭거나 바뀔 가능성이 큰 설계 결정의 목록에서 시작해, 각 모듈이 그 결정을 다른 모듈로부터 숨기도록 설계하라는 것이다. 바깥에는 인터페이스, 즉 약속만 노출한다.
+까다로운 결정은 다루는 데 전문 지식이 필요하거나, 처음에 제대로 정하기 어려워 나중에 바꿀 가능성이 있는 결정을 말한다. 이런 결정이 모듈 안에 있으면 그 모듈을 쓰는 개발자는 복잡한 내용을 몰라도 된다.
+Parnas가 모듈화에서 기대한 효과도 변경에 그치지 않는다. 팀끼리 소통을 많이 하지 않아도 모듈을 따로 개발할 수 있고, 시스템을 한 모듈씩 나눠 이해할 수 있다는 점도 함께 꼽았다.
+
+쇼핑몰에서는 이런 결정을 숨길 수 있다.
 
 - 테이블 구조, 파일 형식 같은 데이터 저장 방식은 숨기고 "주문을 저장해 줘", "주문을 찾아 줘"를 노출한다.
 - PG사 응답, 기관 연계 전문 같은 외부 연동 형식은 숨기고 우리 쪽 '결제 결과' 모델을 노출한다.
@@ -93,7 +97,7 @@ Parnas의 조언은 결정하기 까다롭거나 바뀔 가능성이 큰 설계 
 출처: [인프런 「AI 시대, 개발자여 아키텍트로 오라!」](https://www.inflearn.com/course/in-the-age-of-ai-dev) (코딩하는기술사)
 {: .image-source}
 
-Robert C. Martin의 불안정성(Instability) 지표는 나를 쓰는 모듈 수(Ca)와 내가 쓰는 모듈 수(Ce)로 계산하고, 그림의 I가 그 값이다. 원래는 패키지 경계를 넘는 클래스 단위로 세는데 여기서는 모듈 단위로 단순하게 셌다.
+Robert C. Martin의 불안정성(Instability) 지표는 나를 쓰는 모듈 수(Ca)와 내가 쓰는 모듈 수(Ce)로 계산하고, 식은 `I = Ce / (Ca + Ce)`다. 그림의 결제는 주문, 환불, 정산이 쓰니 Ca가 3이고 PG 연동 하나를 쓰니 Ce가 1이라서, 1 / (3 + 1) = 0.25가 된다. 원래는 패키지 경계를 넘는 클래스 단위로 세는데 여기서는 모듈 단위로 단순하게 셌다.
 
 - 0에 가까우면 안정적: 기대는 모듈이 많아 바꾸면 영향받는 곳이 많다.
 - 1에 가까우면 불안정: 다른 모듈에 기대고 있어 그쪽 변경에 흔들리기 쉽다. 대신 나를 의존하는 곳이 적어 이 모듈 자체는 비교적 부담 없이 바꿀 수 있다.
@@ -118,6 +122,25 @@ I가 낮은 모듈일수록 바뀔 결정은 안에 숨기고 인터페이스는
 
 PG사 응답 형식은 우리가 정할 수 없고 바뀌니 숨길 결정이다. 그래서 결제 성공 여부, 승인 금액, 실패 이유처럼 업무에 필요한 것만 담은 '결제 결과' 모델을 만들고, 응답 해석은 PG 연동 어댑터 한곳에 맡긴다. 그러면 형식이 바뀌어도 어댑터만 고치면 된다.
 
+```java
+// com.shop.pg: 업무 모듈이 쓰는 약속
+public record PaymentResult(boolean approved, long approvedAmount, String failureReason) {}
+
+// com.shop.pg: PG사 응답을 아는 유일한 곳
+public class PgAdapter {
+    PaymentResult toResult(PgResponse r) {
+        boolean approved = "0000".equals(r.resultCode());
+        return new PaymentResult(approved,
+            approved ? r.amt() : 0,
+            approved ? null : r.resultMsg());
+    }
+}
+```
+
+두 구조를 작은 예제로 만들어 `PgResponse`의 `resultCode`와 `amt` 필드 이름을 바꾸고 컴파일해 보면 차이가 드러난다. 직접 해석하던 구조에서는 `OrderService`, `RefundService`, `SettlementService`, `InquiryService` 네 파일에서 오류가 나고, 어댑터를 둔 구조에서는 `PgAdapter` 한 파일에서만 난다.
+
+필드 이름은 컴파일러가 잡아 주지만, 성공 코드가 `0000`에서 다른 값으로 바뀌면 컴파일은 그대로 된다. 이런 변경은 PG사가 준 응답 예시로 어댑터를 테스트해야 드러나는데, 해석하는 곳이 하나라서 테스트도 한 곳에만 두면 된다.
+
 대신 변환 코드와 관리할 모델이 하나씩 더 생긴다. 외부 형식을 쓰는 곳이 한 곳뿐이고 바뀔 위험도 낮다면 과할 수 있다.
 
 ## 경계의 붕괴와 자동 검사
@@ -136,14 +159,24 @@ PG사 응답 형식은 우리가 정할 수 없고 바뀌니 숨길 결정이다
 
 경계를 잘 그어도 몇 달 뒤 급한 요구가 들어오면 주문 모듈에서 PG 응답을 바로 쓰는 코드가 들어올 수 있다. 코드 리뷰에서 매번 잡아내기는 어려우니 검사를 자동화한다.
 
-먼저 jdeps로 지금의 의존을 확인한다. 경계를 나누기 전의 출력 예다.
+먼저 jdeps로 지금의 의존을 확인한다. `-e`로 우리 패키지만 골라 보면 앞의 예제는 경계를 나누기 전에 이렇게 나온다.
 
 ```text
-$ jdeps -verbose:package target/shop.jar
-com.shop.order      -> com.shop.pg.external
-com.shop.refund     -> com.shop.pg.external
-com.shop.settlement -> com.shop.pg.external
-com.shop.inquiry    -> com.shop.pg.external
+$ jdeps -verbose:package -e "com\.shop\..*" shop.jar
+   com.shop.inquiry      -> com.shop.pg.external    shop.jar
+   com.shop.order        -> com.shop.pg.external    shop.jar
+   com.shop.refund       -> com.shop.pg.external    shop.jar
+   com.shop.settlement   -> com.shop.pg.external    shop.jar
+```
+
+어댑터를 둔 뒤에는 `com.shop.pg.external`을 쓰는 패키지가 `com.shop.pg` 하나로 줄어든다.
+
+```text
+   com.shop.inquiry      -> com.shop.pg             shop.jar
+   com.shop.order        -> com.shop.pg             shop.jar
+   com.shop.pg           -> com.shop.pg.external    shop.jar
+   com.shop.refund       -> com.shop.pg             shop.jar
+   com.shop.settlement   -> com.shop.pg             shop.jar
 ```
 
 그다음 ArchUnit으로 경계 규칙을 테스트로 만든다.
@@ -164,7 +197,19 @@ class ArchitectureTest {
 }
 ```
 
-빌드할 때마다 검사해서 규칙을 어기면 빌드가 실패한다. .NET에는 NetArchTest, JavaScript·TypeScript에는 dependency-cruiser가 비슷한 역할을 하고, 멀티 모듈 빌드로 컴파일 단계에서 막을 수도 있다.
+빌드할 때마다 검사해서 규칙을 어기면 빌드가 실패한다. 경계를 나누기 전의 예제에 이 테스트를 돌리면 어느 파일의 몇 번째 줄이 규칙을 어겼는지까지 나온다.
+
+```text
+Rule 'no classes that reside in any package ['..order..', ...] should depend on
+classes that reside in a package '..pg.external..'' was violated (12 times):
+Method <com.shop.order.OrderService.paid(com.shop.pg.external.PgResponse)> calls method
+  <com.shop.pg.external.PgResponse.resultCode()> in (OrderService.java:4)
+...
+```
+
+이미 위반이 수백 건 쌓인 프로젝트라면 규칙을 넣는 순간 빌드가 계속 깨진다. 이때는 규칙을 `FreezingArchRule.freeze(...)`로 감싸서 지금의 위반은 기록해 두고 새로 생긴 위반만 실패시킨 뒤, 기존 위반을 조금씩 줄여 간다.
+
+.NET에는 NetArchTest, JavaScript·TypeScript에는 dependency-cruiser가 비슷한 역할을 하고, 멀티 모듈 빌드로 컴파일 단계에서 막을 수도 있다.
 다만 이런 도구는 코드 수준의 의존만 보니, DB 테이블 공유나 실행 순서 같은 결합은 설계 리뷰로 함께 확인한다.
 
 ## 마무리
@@ -172,3 +217,12 @@ class ArchitectureTest {
 처음의 쇼핑몰이 네 모듈을 모두 고쳐야 했던 건 PG사 응답 형식이라는 바뀔 결정이 밖으로 드러나 있었기 때문이다. 세 질문에 답하면, 바뀔 수 있는 결정을 기준으로 나누고, 변경 요청을 던져서 잘 나눴는지 판단하고, 경계 규칙은 테스트로 만들어 지킨다.
 
 다만 경계를 나누면 변환 코드와 관리할 모델도 늘어난다. 외부 형식을 쓰는 곳이 한 곳뿐이고 바뀔 위험도 낮다면 과할 수 있다.
+
+---
+
+# Reference
+
+- [인프런: AI 시대, 개발자여 아키텍트로 오라!](https://www.inflearn.com/course/in-the-age-of-ai-dev)
+- [D. L. Parnas: On the Criteria To Be Used in Decomposing Systems into Modules (1972)](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf)
+- [Oracle: The jdeps Command](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jdeps.html)
+- [ArchUnit: User Guide](https://www.archunit.org/userguide/html/000_Index.html)

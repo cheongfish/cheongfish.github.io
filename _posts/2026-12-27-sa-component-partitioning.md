@@ -56,7 +56,9 @@ header:
 | 기술 교체 (DB, 외부 라이브러리) | 관련 기술 코드를 찾고 관리하기 쉽다 | 도메인마다 흩어질 수 있다. 데이터 접근을 인터페이스 뒤에 두면 한곳에 모을 수 있다 |
 | 여러 업무에 걸친 정책 (회원 등급별 혜택) | 여러 계층에 걸친다 | 여러 도메인에 걸친다 |
 
-**우리 시스템에 어떤 변경이 더 자주 들어오는지를 먼저 묻고 고른다.** 세 번째 유형은 어느 쪽으로 나눠도 걸치기 때문에, 컴포넌트 사이의 책임과 의존성을 어떻게 설계하느냐가 더 중요해진다.
+**우리 시스템에 어떤 변경이 더 자주 들어오는지를 먼저 묻고 고른다.**
+짐작으로 답하기보다 지난 반년의 변경 요청을 표의 세 유형으로 나눠 세어 보면 된다. 예를 들어 20건 가운데 업무 규칙이 14건, 기술 교체가 2건, 여러 업무에 걸친 정책이 4건이라면 업무 중심으로 나눌 근거가 된다. 반대로 기술 교체가 대부분이라면 기술 중심을 그대로 두는 편이 낫다.
+세 번째 유형은 어느 쪽으로 나눠도 걸치기 때문에, 컴포넌트 사이의 책임과 의존성을 어떻게 설계하느냐가 더 중요해진다.
 
 ### 업무로 나눈 바깥과 계층으로 나눈 안쪽
 
@@ -134,6 +136,38 @@ src/
 
 Manager라는 이름은 상관없고, 업무 흐름과 책임을 보지 않고 테이블과 컴포넌트를 기계적으로 하나씩 짝지은 게 문제다.
 
+### 주문 흐름과 업무 규칙의 분담
+
+그래서 '주문하기'는 흐름과 규칙을 나눠서 둔다. 어떤 순서로 진행하고 실패하면 어떻게 할지는 주문 컴포넌트가 맡고, 각 단계의 규칙은 그 책임을 가진 컴포넌트에 남긴다.
+
+```java
+class PlaceOrder {                         // order/service
+    private final Stock stock;             // 상품이 공개한 인터페이스
+    private final MemberBenefit benefit;   // 회원이 공개한 인터페이스
+    private final Payment payment;         // 결제가 공개한 인터페이스
+    private final Orders orders;           // 주문의 저장소
+    // 생성자 생략
+
+    Order place(Cart cart, long memberId) {
+        stock.reserve(cart);
+        long amount = benefit.discounted(memberId, cart.total());
+        Order order = new Order(amount, "PENDING");
+        if (!payment.pay(amount)) {
+            stock.release(cart);
+            return orders.save(order.fail());
+        }
+        return orders.save(order.confirm());
+    }
+}
+```
+
+`PlaceOrder`에는 등급별 할인율도, 재고를 세는 방법도 없다. 할인율이 바뀌면 회원만, 재고를 세는 기준이 바뀌면 상품만 고치고, 주문은 단계가 추가되거나 순서가 바뀔 때 고친다.
+테이블마다 Manager를 둔 구조와 달리 '주문하기'가 어떤 단계로 이어지는지도 이 클래스 하나에서 보인다.
+
+이렇게 나눠도 중간에 멈추는 문제는 남는다. 결제가 거절되면 잡아 둔 재고를 풀지만, 결제가 승인된 직후 서버가 죽으면 돈은 나갔는데 주문은 저장되지 않는다. 외부 결제는 DB 트랜잭션으로 되돌릴 수 없어서, 결제를 요청하기 전에 주문을 `PENDING`으로 먼저 저장해 두고 나중에 결제 결과를 조회해 맞추는 처리가 필요하다. 단계가 여러 서비스로 나뉘었을 때의 보상 처리는 [Saga 글](/sa-saga/)에서 다룬다.
+
+### 경계 점검 질문
+
 나눈 경계는 이런 질문으로 점검한다.
 
 - 책임: 이 컴포넌트가 맡은 역할이 분명한가? 한 문장으로 설명되지 않으면 여러 책임이 섞여 있을 수 있다.
@@ -146,3 +180,10 @@ Manager라는 이름은 상관없고, 업무 흐름과 책임을 보지 않고 �
 
 업무로 나누기로 했다면 그 업무의 경계를 어디에 그을지가 남는다.
 [DDD 전략 설계](/sa-ddd-strategic-design/)가 이 문제를 다룬다.
+
+---
+
+# Reference
+
+- [인프런: AI 시대, 개발자여 아키텍트로 오라!](https://www.inflearn.com/course/in-the-age-of-ai-dev)
+- [Melvin E. Conway: How Do Committees Invent? (1968)](https://www.melconway.com/Home/Committees_Paper.html)
