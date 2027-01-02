@@ -120,8 +120,8 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-context-rag.md": {
-    "hash": "77973dd00348d23fb7ca8ead97507fb710a36aeb0cd4d32d71b3b66ee99aa4cf",
-    "reviewed_at": "2026-12-30T23:32:57+09:00",
+    "hash": "ef75163d445a52a2abfdcbeeffc522a41a5bf930e4918bcc3423c2a5ec19ac7f",
+    "reviewed_at": "2027-01-02T16:11:46+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-core-concepts.md": {
@@ -135,13 +135,13 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-human-approval.md": {
-    "hash": "1a7314d44c43630ecd38e946ae89b8d93d9723c1d2ed07a429c7f21044ff9f9f",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "0853025cefde598dfd55106ee15afb98476b7e3e3941140cbeb806cb2debe8e4",
+    "reviewed_at": "2027-01-02T16:11:46+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-loop-engineering.md": {
-    "hash": "b55c455ef974a893b02c2960703874de5d680fb73dfdded88cc7c6faa1a442c0",
-    "reviewed_at": "2026-12-30T23:32:58+09:00",
+    "hash": "4b3bae25dce57768733f2b568df53afa3dc88156eea8265679b2f002f77ae916",
+    "reviewed_at": "2027-01-02T16:11:46+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-mcp-a2a-poppy.md": {
@@ -165,13 +165,13 @@
     "score": 46
   },
   "_posts/2026-12-28-agent-tool-calling.md": {
-    "hash": "b81ad50d509c43c13dfe367e81b0deb1baa9981d72de82a5452bfa5e5bc46b32",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "181dd51938d03d0a5a45f54e047b556a6ab08710b616927cb9f0009d829bec74",
+    "reviewed_at": "2027-01-02T16:11:46+09:00",
     "score": 46
   },
   "_posts/2026-12-28-agent-workflow-multi-agent.md": {
-    "hash": "7669c6d06c2688394ec2243da4eb0920059a316d6819fa62949d4e8e27039c82",
-    "reviewed_at": "2026-12-30T23:32:58+09:00",
+    "hash": "a2a49bdfe9a05708bba2183897902d69d2e94b6aa80dd6b742ba60f91b2c0fa5",
+    "reviewed_at": "2027-01-02T16:11:46+09:00",
     "score": 46
   },
   "_posts/2026-12-30-k8s-architecture.md": {
