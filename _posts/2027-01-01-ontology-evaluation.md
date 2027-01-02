@@ -37,7 +37,30 @@ DITOnto 행은 값이 작을수록, RROnto부터 ANOnto까지의 행은 비율�
 
 이렇게 바꾼 점수를 관련 있는 것끼리 평균 내면 하위 특성 점수가 되고, 하위 특성 점수를 다시 평균 내면 품질 특성 점수가 된다. 저자들은 순위를 매기기보다 강점과 약점을 알려 주려고 만든 방법이라고 설명한다. 그래서 총점 하나보다 특성별 점수를 봐야 한다. 구조 점수는 높아도 이해하고 사용하는 데 드는 노력을 보는 Operability 점수는 낮을 수 있기 때문이다.
 
-다만 점수 구간은 저자들이 제안한 값이고, 모든 항목을 같은 비중으로 평균 내도 되는지는 후속 과제로 남겨 두었다. 무엇보다 계층의 깊이와 관계의 수만으로는 돼지고기를 묻는 질문에 답할 수 있는지 알 수 없다. OQuaRE에도 목적 적합성을 보는 Functional adequacy가 있지만, 하위 특성은 검색과 질의, 지식 재사용 같은 일반적인 용도로 나뉜다. **내가 던질 질문을 받을 수 있는지는 그 질문을 기준으로 따로 확인해야 한다.**
+### 유지보수성 점수의 계산 예
+
+유지보수성에 속하는 두 하위 특성을 직접 계산해 보면 평균이 무엇을 보여 주고 무엇을 가리는지 드러난다. Metric 값은 예시로 정했고, 점수는 위의 기준표로 바꿨다.
+
+모듈성(Modularity)에는 Metric 두 개가 연결된다. 범주당 속성과 관계의 평균 수인 WMCOnto가 6이면 4점, 범주당 직접 부모의 평균 수인 CBOOnto가 1이면 5점이라 모듈성은 (4 + 5) ÷ 2 = 4.5점이다.
+오류의 원인을 찾기 쉬운지 보는 분석 용이성(Analysability)은 Metric 여섯 개의 평균이다.
+
+```text
+Metric      값   점수      한 갈래를 9단계로 늘린 뒤
+WMCOnto     6    4        4
+DITOnto     4    4        1   (값 9)
+RFCOnto     5    4        4
+NOMOnto     3    4        4
+LCOMOnto    3    4        4
+CBOOnto     1    5        5
+평균             4.2      3.7
+```
+
+계층 한 갈래만 9단계까지 깊어지면 가장 긴 경로를 재는 DITOnto는 1점, 즉 수용할 수 없는 수준으로 떨어진다. 나머지 Metric은 평균값이라 같은 점수 구간에 머문다고 가정했다. 그러면 분석 용이성은 4.2점에서 3.7점으로 내려갈 뿐이라 평균만 보면 여전히 무난해 보인다. 그래서 특성 점수가 괜찮아도 1점이나 2점을 받은 Metric이 있는지는 따로 확인해야 한다.
+버전을 올릴 때마다 같은 Metric을 재서 앞 버전과 비교하면 이런 변화를 더 빨리 찾을 수 있다.
+
+### 구조 점수로 알 수 없는 질문 적합성
+
+점수 구간은 저자들이 제안한 값이고, 모든 항목을 같은 비중으로 평균 내도 되는지는 후속 과제로 남겨 두었다. 무엇보다 계층의 깊이와 관계의 수만으로는 돼지고기를 묻는 질문에 답할 수 있는지 알 수 없다. OQuaRE에도 목적 적합성을 보는 Functional adequacy가 있지만, 하위 특성은 검색과 질의, 지식 재사용 같은 일반적인 용도로 나뉜다. **내가 던질 질문을 받을 수 있는지는 그 질문을 기준으로 따로 확인해야 한다.**
 
 ## 역량 질문의 전제와 Authoring Test
 
@@ -52,7 +75,52 @@ DITOnto 행은 값이 작을수록, RROnto부터 ANOnto까지의 행은 비율�
 
 그림의 satisfiable은 그 조건에 맞는 개체(Instance)가 존재할 수 있다는 뜻이고, 추론기(Reasoner)가 자동으로 판정한다. 처음에 본 두 상황은 마지막 두 전제에서 걸린다. 모든 피자에 돼지고기 토핑이 필수라고 정의했다면 돼지고기가 없는 피자는 존재할 수 없어서 피자 전체가 답이 된다. 반대로 돼지고기 토핑을 아예 가질 수 없게 정의했다면 답은 언제나 '없음'이다. 어느 쪽이든 질문으로 피자를 구분할 수 없으니 설계를 다시 봐야 한다.
 
-하지만 테스트를 통과했다고 답까지 맞는 것은 아니다. 검사하는 것은 그런 피자가 존재할 수 있는지까지다. 실제 피자 데이터가 비어 있거나 페퍼로니 피자에 토핑을 잘못 연결해 두었다면, 테스트를 모두 통과하고도 답이 비거나 틀릴 수 있다. **Authoring Test는 온톨로지가 질문을 의미 있게 받을 준비가 되었는지를 확인한다.**
+### owlready2로 실행한 Authoring Test
+
+그림의 다섯 전제는 Python 라이브러리 `owlready2`로 검사할 수 있다. 용어가 있는지는 이름으로 찾아보고, 존재할 수 있는지는 전제를 범주로 정의한 다음 추론기에 맡긴다.
+
+```python
+from owlready2 import *
+
+onto = get_ontology("http://example.org/pizza.owl")
+with onto:
+    class Pizza(Thing): pass
+    class Topping(Thing): pass
+    class PorkTopping(Topping): pass
+    class hasTopping(ObjectProperty):
+        domain = [Pizza]
+        range = [Topping]
+
+    # 잘못된 설계: 모든 피자에 돼지고기 토핑을 필수로 건다
+    # Pizza.is_a.append(hasTopping.some(PorkTopping))
+
+# 위의 세 전제: 용어가 있는가
+for name in ["Pizza", "PorkTopping", "hasTopping"]:
+    print("PASS" if onto[name] else "FAIL", name)
+
+# 아래의 두 전제: 그런 피자가 존재할 수 있는가
+with onto:
+    class PizzaWithPork(Thing):
+        equivalent_to = [Pizza & hasTopping.some(PorkTopping)]
+    class PizzaWithoutPork(Thing):
+        equivalent_to = [Pizza & hasTopping.only(Not(PorkTopping))]
+
+sync_reasoner()   # HermiT 추론기를 실행한다. Java가 필요하다
+impossible = set(default_world.inconsistent_classes())
+for cls in [PizzaWithPork, PizzaWithoutPork]:
+    print("FAIL" if cls in impossible else "PASS", cls.name)
+```
+
+이대로 실행하면 다섯 줄이 모두 PASS로 나온다. 주석으로 막아 둔 줄을 풀면 `PizzaWithoutPork`가 FAIL로 바뀐다. 이때 토핑을 하나도 적지 않은 마르게리타를 등록해도 추론기는 `PizzaWithPork`로 분류하는데, 처음에 본 "등록된 피자가 전부 답으로 나오는" 상황이 바로 이것이다.
+반대로 `some(PorkTopping)` 대신 `only(Not(PorkTopping))`을 걸면 `PizzaWithPork`가 FAIL이 된다. 답이 언제나 비는 쪽이다.
+
+두 경우 모두 온톨로지 자체에는 모순이 없어서 추론기가 오류를 내지 않는다. 그래서 CQ의 전제를 범주로 만들어 추론기에 물어봐야 드러난다. 이 스크립트를 온톨로지를 고칠 때마다 CI에서 돌리면, 나중에 추가한 제약이 기존 질문을 망가뜨렸는지도 확인할 수 있다.
+
+### 테스트로 확인하지 못하는 정답
+
+테스트를 통과했다고 답까지 맞는 것은 아니다. 검사하는 것은 그런 피자가 존재할 수 있는지까지다. 실제 피자 데이터가 비어 있거나 페퍼로니 피자에 토핑을 잘못 연결해 두었다면, 테스트를 모두 통과하고도 답이 비거나 틀릴 수 있다. **Authoring Test는 온톨로지가 질문을 의미 있게 받을 준비가 되었는지를 확인한다.**
+
+답이 맞는지까지 보려면 같은 CQ에 기대하는 답을 붙여 둔다. 예를 들어 돼지고기가 든 피자 두 개와 들지 않은 피자 한 개를 시험용 데이터로 넣고, 질의 결과가 정확히 그 두 개인지 비교한다. 전제 검사는 통과했는데 이 비교에서 어긋나면 설계보다 데이터나 질의문을 먼저 의심할 수 있다.
 
 ## 비교 질문에 추가되는 전제
 

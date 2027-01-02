@@ -86,7 +86,22 @@ class RecentPaper(Paper):
 JournalPaper인 p1을 ConferencePaper에도 넣으면 추론기가 모순으로 판정한다. 출처: [DSBA 세미나 9강](https://www.youtube.com/watch?v=Ec0qHh9pyYo&t=722s)
 {: .image-source}
 
-저자 자리에 들어간 키워드도 이 규칙이 있어야 드러난다. `Researcher`와 `Keyword`가 겹칠 수 없다고 선언하면, 연구자로 추론된 `ontology`가 키워드이기도 하다는 사실과 부딪친다. **OWL에서 잘못된 데이터가 드러나려면 규칙과 사실을 합쳤을 때 논리적으로 모순이 생겨야 한다.**
+저자 자리에 들어간 키워드도 이 규칙이 있어야 드러난다. `Researcher`와 `Keyword`가 겹칠 수 없다고 선언하면, 연구자로 추론된 `ontology`가 키워드이기도 하다는 사실과 부딪친다.
+
+```python
+# written_by의 range는 Researcher다
+paper_001.written_by = [kw_ontology]   # 저자 자리에 키워드를 넣는 실수
+sync_reasoner()
+print(kw_ontology.is_a)                # [Keyword, Researcher], 오류 없음
+
+with onto:
+    AllDisjoint([Researcher, Keyword])
+sync_reasoner()                        # OwlReadyInconsistentOntologyError
+```
+
+같은 데이터인데 선언 한 줄을 더하자 조용하던 추론이 오류로 바뀐다. 다만 여기서 쓴 추론기 HermiT의 오류는 온톨로지 어딘가에 모순이 있다는 것만 알려 주고, 어느 트리플이 잘못됐는지는 짚어 주지 않는다. 모순이 하나라도 있으면 다른 추론 결과도 쓸 수 없으니, 데이터를 한꺼번에 넣지 말고 나눠 넣으면서 추론기를 돌려야 원인을 좁히기 쉽다.
+
+**OWL에서 잘못된 데이터가 드러나려면 규칙과 사실을 합쳤을 때 논리적으로 모순이 생겨야 한다.**
 
 ## 열린 세계 가정과 입력 검증의 차이
 
@@ -95,6 +110,52 @@ JournalPaper인 p1을 ConferencePaper에도 넣으면 추론기가 모순으로 
 DB는 보통 반대로 동작한다. 테이블에 없는 사실은 거짓으로 보고, 필수 컬럼이 비어 있으면 저장을 막는다. 반면 OWL 2 안내서는 특정 정보가 문서에 꼭 적혀 있도록 강제할 방법이 없다고 설명한다. 여러 곳에서 모은 불완전한 지식을 합칠 때는 빈칸을 오류로 보지 않는 편이 맞지만, 등록 화면에서 필수 항목을 확인하는 용도로는 쓰기 어렵다.
 
 값이 빠졌는지, 형식이 맞는지 검사하려면 검증 규칙을 따로 둔다. W3C의 SHACL(Shapes Constraint Language)은 RDF 그래프가 정해진 조건을 만족하는지 검증하는 언어다. 같은 "참여자는 한 명 이상"이라는 문장도 **OWL에 적으면 모르는 참여자가 있다는 추론이 되고, SHACL에 적으면 참여자가 빠졌다는 검증 결과가 된다.**
+
+### SHACL의 검증 규칙과 결과
+
+도입부의 두 실수를 SHACL 규칙으로 적으면 이렇다. 프로젝트에는 연구자인 참여자가 한 명 이상 있어야 하고, 논문의 저자는 연구자여야 한다.
+
+```turtle
+:ProjectShape a sh:NodeShape ;
+    sh:targetClass :Project ;
+    sh:property [
+        sh:path     :has_participant ;
+        sh:minCount 1 ;
+        sh:class    :Researcher ;
+    ] .
+
+:PaperShape a sh:NodeShape ;
+    sh:targetClass :Paper ;
+    sh:property [
+        sh:path  :written_by ;
+        sh:class :Researcher ;
+    ] .
+```
+
+참여자가 없는 프로젝트와, 저자 자리에 키워드가 들어간 논문을 넣고 Python 도구 pySHACL로 검사하면 위반이 두 건 나온다. 결과에서 필요한 부분만 옮겼다.
+
+```turtle
+[] a sh:ValidationReport ;
+    sh:conforms false ;
+    sh:result
+        [ sh:focusNode     :battery_project ;
+          sh:resultPath    :has_participant ;
+          sh:sourceConstraintComponent sh:MinCountConstraintComponent ] ,
+        [ sh:focusNode     :paper_001 ;
+          sh:resultPath    :written_by ;
+          sh:value         :ontology ;
+          sh:sourceConstraintComponent sh:ClassConstraintComponent ] .
+```
+
+`sh:focusNode`는 문제가 있는 개체, `sh:resultPath`는 어긴 관계, `sh:value`는 잘못 들어간 값이다. 앞에서 본 모순 오류와 달리 어디를 고쳐야 하는지가 바로 나온다. 다만 SHACL은 위반을 보고할 뿐이라, 위반이 있을 때 저장을 멈추는 처리는 데이터를 넣는 프로그램에서 따로 만들어야 한다.
+
+### 추론과 검증의 실행 순서
+
+추론과 SHACL 검증을 함께 쓸 때는 순서가 결과를 바꾼다. 같은 데이터에 RDFS 추론을 먼저 적용하고 검사하면 위반이 한 건으로 줄어든다. `range` 선언 때문에 `ontology`가 연구자로 추론되어 저자 검사를 통과해 버리기 때문이다. 그래서 들어온 데이터는 추론하기 전에 먼저 검증해야 한다.
+
+반대로 검증에 필요한 계층 정보를 빠뜨려도 문제가 생긴다. bob이 쓴 논문을 넣는다고 해 보자. bob은 `PhDStudent`로만 적혀 있어서, `PhDStudent rdfs:subClassOf Researcher`가 검사 대상 그래프에 없으면 SHACL은 bob을 연구자로 보지 않아 멀쩡한 논문까지 위반으로 잡는다. 입력 데이터만 넘기지 말고 온톨로지의 계층 선언도 함께 넣어야 한다.
+
+관계의 방향이 뒤집힌 트리플을 SHACL로 거르는 예는 [지식그래프 구축 과정 글](/kg-lifecycle-quality/)에서 다룬다.
 
 ## 마무리
 
