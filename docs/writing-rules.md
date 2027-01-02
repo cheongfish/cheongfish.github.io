@@ -12,7 +12,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
   - Name the topic and the technical term, so the TOC alone shows what a section covers (`## Checkpoint와 Replay를 이용한 작업 재개`, not `## 저장과 재개`). Promise only what the section says; no hype.
   - End Korean headings on a noun, the first heading of a post included (`## 병렬 호출의 사용 기준`, `## 품질 체계의 필요성`). No sentences or questions (`~다`, `~까`, `~나`), no `~하기`, and no `~할 때` or `~것`. Short English headings are fine.
   - No colon followed by an explanation (`## 가용성: 30초 안에 복구`), and no label prefix (`예:`, `사례:`, `실습:`). Drop the explanation or make it a `###` under the heading. A colon inside an identifier (`externalTrafficPolicy:local`) is fine.
-  - At most 4 `##` per post, not counting the opening heading, `## 마무리` and `# Reference`, and at most 4 `###` in the whole post. Merge neighboring sections on one topic, and introduce a concept where the post first needs it instead of collecting background sections up front. This is a limit, not a target: skip a `###` when the text reads as one flow.
+  - There is no limit on the number of `##` or `###`. Merge neighboring sections on one topic, and introduce a concept where the post first needs it instead of collecting background sections up front. Skip a `###` when the text reads as one flow.
   - No heading directly under another heading: put one or two sentences between a `##` and its first `###` that say what ties the parts together or sets them apart. Do not list or announce the parts. If there is nothing to say, drop the `###`.
   - Changing a heading changes its anchor: search `_posts/`, `_drafts/`, `_pages/` and `_data/` for links to the old one first.
 - Table column headers are short Korean nouns or noun phrases (`확인 내용`, `잘못된 예`, `선택 주체`), or the technical term itself:
@@ -23,7 +23,7 @@ Rules for posts in `_posts/` and `_drafts/`. `AGENTS.md` holds the rest: where d
 - A post that belongs to a series is added to `_data/series.yml` at its place; do not hand-write series links in the body.
 - Drafting new posts and revising existing ones:
   - Do not reuse a fixed opening (`이번 글에선 ~을 정리한다`) or closing (`다시 한번 정리하자면 ~`) in every post. Start directly with the problem, question, or example (see Opening), and end with a `## 마무리` section (see Closing Section).
-  - Keep tables to at most 1–2 per post, only when comparing or mapping several items (experience posts: up to 4, if the extra ones hold test conditions or measurements). If 2–3 items can be explained in 2–3 sentences, write prose instead.
+  - Use at most 4 tables per post, whatever its nature, and only when comparing or mapping several items. If 2–3 items can be explained in 2–3 sentences, write prose instead.
   - Do not fill a post with book or spec summaries alone. Before drafting, pull 1–2 points of the maintainer's own perspective (why they looked it up, what felt unclear, or where they disagree) from their notes or by asking; never invent personal experience.
   - Vary paragraph length instead of cutting every paragraph to 2–3 sentences. Keep sentence endings consistent with the body (`~한다`), and do not switch bullet lists into noun-style endings (`~함`, `~둠`, `~줌`).
   - Avoid repeating defensive disclaimers or meta-commentary (`2026-12-28 기준이다`, `가상의 회사다`, `표 오른쪽은 내가 해석한 내용이다`). Mention a spec version or reference date once only where it actually matters. In experience posts, measurement conditions, limits on comparing results, and notation definitions are not disclaimers: state each once.
@@ -46,7 +46,7 @@ Every post opens with a short intro that ends on a teaser: the reason to keep re
 
 - Place: right under the 요약 box, as the first `##` of the post.
 - Heading: written for this post, naming the problem or odd situation its opening describes (`## Running인데 요청을 받지 못하는 pod`), not the answer. Like other headings it ends on a noun, with no question, sentence, or hype. No title that would fit any post (`들어가며`, `Intro`, `문제 제기`), and no repeated frame within a series.
-- The opening heading is exempt, like `## 마무리`, from the rule that headings name the topic and from the limit of 4 `##`. If the next `##` names the same problem, merge the two or change one.
+- The opening heading is exempt, like `## 마무리`, from the rule that headings name the topic. If the next `##` names the same problem, merge the two or change one.
 - Length: 2 to 3 short paragraphs, the teaser included. The teaser is the last one, 2 to 3 sentences.
 - Order: the problem, question, or example first; then, only if needed, why the author looked into it or the source the post follows; then the teaser.
 - Teaser: name one or two concrete situations from the body that go wrong or are hard to decide, and stop before the answer (`파일이 절반만 저장됐을 때 다음 단계가 시작되면`, not `중요한 내용을 다룬다`). At most one question, which counts toward the one-per-post limit above.
@@ -74,6 +74,18 @@ Every post ends with a `## 마무리` section, placed right before `# Reference`
 - If the last section or its last sentence is already the conclusion, move it into `## 마무리` instead of saying it twice.
 - Skip it for short notice posts such as a course introduction.
 - Existing posts get one only when the maintainer asks. Show the draft first; adding it changes the body, so the Korean prose review in `AGENTS.md` applies.
+
+## Concept and Study Posts
+
+For posts with the nature `concept` or `study`, in addition to the rules above:
+
+- Gather material in this order. For a post based on a course, read both the maintainer's vault note and the lecture transcript: the note is a summary and can miss explanations or examples. When revising a published post, check it against these rules first and list what is missing. Search the web only for gaps the note and the transcript do not fill, not to add links.
+- Show how the core mechanism works at least once, with whichever fits best: code, configuration, a table schema, a request or message example, or a worked calculation. A diagram of the components alone does not count. Keep it to the lines the explanation needs.
+- Do not stop at "set it appropriately" or "as much as the backend can handle". Say what to measure or compare to decide, and add a short worked example when the answer is a number. Mark assumed values as assumptions once.
+- When comparing alternatives, say under which conditions each one fits, not only their pros and cons.
+- When recommending a technique, name what it leaves unsolved and how that is usually handled.
+- Check product behavior, defaults, and version-specific claims against official documentation. List the sources the post relies on under `# Reference`; never add one that was not read.
+- If a topic does not fit at this depth in one post, narrow the scope or propose splitting the post. Do not list names without explaining them.
 
 ## Experience Posts
 
