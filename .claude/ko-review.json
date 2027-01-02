@@ -1,12 +1,12 @@
 {
   "_posts/2024-12-02-iceberg-keywords.md": {
-    "hash": "1ee2e41d913dfd07c0bcebf014b21cea78b1a4cfea2b4c4a53ec3db8419a034a",
-    "reviewed_at": "2026-12-30T23:32:57+09:00",
-    "score": 45
+    "hash": "e8175f09c38f9cd42b9fb530fa6fa88752fce03b161f3729527afb386f5298fb",
+    "reviewed_at": "2027-01-02T17:11:12+09:00",
+    "score": 46
   },
   "_posts/2024-12-02-iceberg-overview.md": {
-    "hash": "321108b0196ec2f1f5d8a4f8d34b5ce7f52dd472cc9364c60991637034d35807",
-    "reviewed_at": "2026-12-30T23:32:57+09:00",
+    "hash": "9101c7f4777e2c6334621c45c2a1b933ab422050f6e356008ece1e173fc60d55",
+    "reviewed_at": "2027-01-02T17:11:12+09:00",
     "score": 46
   },
   "_posts/2024-12-04-iceberg-features.md": {
@@ -15,9 +15,9 @@
     "score": 45
   },
   "_posts/2024-12-04-iceberg-mechanism.md": {
-    "hash": "0dbf8f068fb9ebc1d15bf1b1b7726c96529a1fb57579d4c09e673e058f2633c9",
-    "reviewed_at": "2026-12-30T23:50:19+09:00",
-    "score": 45
+    "hash": "9b8e9caa60ca071a1f598666d1cdaba862c3150afbcdd509ecefd4062dda460f",
+    "reviewed_at": "2027-01-02T17:11:12+09:00",
+    "score": 46
   },
   "_posts/2026-11-19-k8s-network-model.md": {
     "hash": "f446ef8d9a7302832117492faa3c0a2eee123373b0d78be17f5b3a36321d3287",
@@ -200,9 +200,9 @@
     "score": 46
   },
   "_posts/2026-12-30-pipeline-medallion-architecture.md": {
-    "hash": "30cfa53d50136c38d061cbcb3dd3373267ad78b70ddee5109db6e8500c3ae1f6",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 47
+    "hash": "033d88b94dc9fb7232628f06acd7d8aca9ee36abb263f29e12f5b56883581e8b",
+    "reviewed_at": "2027-01-02T17:11:12+09:00",
+    "score": 46
   },
   "_posts/2026-12-31-k8s-label-namespace.md": {
     "hash": "b4b959513e7889b6431216022ca5240d53017c178b75666d6f2d1abccd9c456d",
@@ -230,8 +230,8 @@
     "score": 46
   },
   "_posts/2026-12-31-write-cost-vs-read-cost.md": {
-    "hash": "3fc137985290e0679a95f83cf4d4a86cd8d1d5e554a9eb501cbbf6f0e83f9bc9",
-    "reviewed_at": "2026-12-31T21:47:23+09:00",
+    "hash": "c2ffd11e8a12d15fbed969a664063052ac0c4ba21037175a30dd513e98d66b44",
+    "reviewed_at": "2027-01-02T17:11:12+09:00",
     "score": 46
   },
   "_posts/2027-01-01-kg-embedding.md": {

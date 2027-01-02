@@ -78,9 +78,58 @@ Merge-on-Read(MoR)는 이 일을 미룬다.
 MoR을 골라도 파일을 다시 쓰는 일이 없어지지는 않고, 취소를 처리하는 순간에서 뒤로 옮겨질 뿐이다.
 **CoW는 병합 비용을 쓰는 쪽이 내고, MoR은 읽는 쪽과 컴팩션 작업이 나눠 낸다.**
 
+### 취소 한 건에 다시 쓰는 데이터의 양
+
+두 방식의 차이는 같은 취소를 각각 반영해 보면 숫자로 드러난다.
+[Iceberg](https://iceberg.apache.org/docs/latest/configuration/)는 삭제, 수정, 병합 명령마다 방식을 따로 정할 수 있고, 기본값은 모두 CoW다.
+
+```sql
+ALTER TABLE lake.db.orders SET TBLPROPERTIES (
+    'write.update.mode' = 'merge-on-read',
+    'write.delete.mode' = 'merge-on-read',
+    'write.merge.mode'  = 'merge-on-read'
+);
+```
+
+주문 400만 건을 파일 4개(합계 47.4MB)에 나눠 담고, Spark 3.5와 Iceberg 1.10에서 `UPDATE`로 주문을 취소하면 새로 쓴 파일의 크기는 이렇게 나온다.
+
+| 취소한 주문 | Copy-on-Write | Merge-on-Read |
+|---|---|---|
+| 1건 | 11.8MB, 100만 건 | 3.5KB |
+| 4건, 파일마다 1건씩 | 47.4MB, 400만 건 | 14.1KB |
+
+CoW는 취소가 한 건이어도 그 주문과 같은 파일에 든 100만 건을 함께 다시 쓴다.
+네 건이 파일마다 하나씩 흩어져 있으면 테이블 전체를 다시 쓰게 된다.
+그래서 CoW의 쓰기 비용은 취소 건수보다 취소가 걸친 파일 수를 따라간다. 최근 주문만 취소되고 파일이 날짜별로 나뉘어 있다면, 건수가 많아도 다시 쓰는 파일은 적다.
+
+MoR은 취소 한 건에 몇 KB만 쓰지만 작은 파일이 남는다.
+같은 테이블에서 한 건씩 20번 더 취소하면, 모두 25건을 취소하는 동안 데이터 파일이 4개에서 29개로 늘어난다.
+이걸 컴팩션으로 합치면 47.4MB를 다시 읽고 쓰게 되니, 미뤄 둔 비용이 이때 나온다.
+
+### 컴팩션 시점의 판단 기준
+
 하루에 한 번 취소를 모아서 반영하고 종일 조회만 한다면 CoW가 단순하다.
 취소와 상태 변경이 수시로 들어온다면 MoR이 맞을 수 있지만, 컴팩션을 언제 돌릴지까지 함께 정해야 한다.
-[Iceberg](https://iceberg.apache.org/docs/latest/configuration/)는 삭제, 수정, 병합 명령마다 방식을 따로 정할 수 있고, 기본값은 모두 CoW다.
+
+먼저 커밋 횟수로 파일이 늘어나는 속도를 어림한다.
+취소를 1분마다 반영하면 하루에 1,440번 커밋하고, 한 번에 작은 파일이 적어도 하나씩 생기니 하루에 1,440개가 넘는다.
+실제로 얼마나 쌓였는지는 Iceberg의 `files` 메타데이터 테이블에서 확인한다.
+
+```sql
+SELECT content, COUNT(*) AS files, SUM(record_count) AS records
+FROM lake.db.orders.files
+GROUP BY content;
+-- content 0: 데이터 파일, 1: 위치로 지정한 삭제, 2: 값으로 지정한 삭제
+```
+
+데이터 파일 수와 삭제 기록이 늘어날 때 매출 쿼리의 응답 시간을 함께 기록해 두면, 허용할 수 있는 시간을 넘기기 전의 파일 수가 컴팩션을 돌릴 기준이 된다.
+
+```sql
+CALL lake.system.rewrite_data_files(table => 'db.orders');
+```
+
+[기본 설정](https://iceberg.apache.org/docs/latest/spark-procedures/)에서는 함께 합칠 파일이 5개 이상 모이거나, 한 파일에서 삭제된 행이 30%를 넘은 경우 등을 다시 쓸 대상으로 고른다.
+컴팩션이 도는 동안 같은 파일의 주문이 또 취소되면 [커밋이 충돌](https://iceberg.apache.org/docs/latest/reliability/)할 수 있으니, 취소가 적은 시간에 돌리거나 이미 지난 날짜의 파티션부터 처리한다.
 
 ## 사전 집계와 역색인의 유지 비용
 
@@ -113,6 +162,15 @@ GROUP BY region;
 도입부의 화면에 취소 주문이 남아 있던 이유가 여기에 있다.
 원본의 상태를 바꿔도 구체화 뷰는 따라 바뀌지 않고, `REFRESH MATERIALIZED VIEW`를 실행해야 새 결과가 들어간다.
 이 명령은 [뷰의 내용 전체를 교체](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html)하므로, 취소 한 건 때문에 전체 합계를 다시 구하게 된다.
+갱신하는 동안에는 이 뷰를 읽는 쿼리도 기다려야 한다.
+화면을 계속 보여 줘야 한다면 뷰에 고유 인덱스를 만들고 `CONCURRENTLY`를 붙인다.
+
+```sql
+CREATE UNIQUE INDEX ON sales_by_region (region);
+REFRESH MATERIALIZED VIEW CONCURRENTLY sales_by_region;
+```
+
+이렇게 하면 갱신 중에도 이전 결과를 읽을 수 있지만, 전체 합계를 다시 구하는 일은 그대로다.
 자주 갱신하면 화면은 최신에 가까워지지만 미리 계산해서 아낀 비용이 도로 늘어난다.
 
 집계하면서 사라지는 정보도 있다.
@@ -178,6 +236,8 @@ Druid는 적재할 때 여러 행을 미리 합치는 롤업을 지원하는데,
 - [Apache Hudi: Table & Query Types](https://hudi.apache.org/docs/table_types/)
 - [Apache Hudi: Compaction](https://hudi.apache.org/docs/compaction/)
 - [Apache Iceberg: Configuration](https://iceberg.apache.org/docs/latest/configuration/)
+- [Apache Iceberg: Reliability](https://iceberg.apache.org/docs/latest/reliability/)
+- [Apache Iceberg: Spark Procedures](https://iceberg.apache.org/docs/latest/spark-procedures/)
 - [PostgreSQL: REFRESH MATERIALIZED VIEW](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html)
 - [PostgreSQL: Materialized Views](https://www.postgresql.org/docs/current/rules-materializedviews.html)
 - [PostgreSQL: Indexes Introduction](https://www.postgresql.org/docs/current/indexes-intro.html)

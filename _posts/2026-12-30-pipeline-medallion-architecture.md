@@ -69,6 +69,60 @@ manifest가 없으면 Silver는 그 자료를 완료된 입력으로 보지 않�
 
 Silver도 같은 방식을 쓴다. 데이터셋 3개를 저장하고 검증한 다음 `complete.json`을 마지막에 올리고, Gold는 이 표시를 확인한 결과만 가져간다.
 
+### Silver의 원본 검증 절차
+
+manifest에 적힌 값은 Silver가 원본을 읽을 때 다시 대조한다.
+원 글에는 manifest의 전체 내용이 나오지 않아서, 글에서 설명한 항목으로 짧게 만들어 봤다. 필드 이름은 예시다.
+
+```json
+{
+  "run_id": "1001",
+  "run_attempt": 1,
+  "files": [
+    {"name": "qa-test-data.zip", "size": 48213, "sha256": "9f2c41d7..."},
+    {"name": "run.json", "size": 512, "sha256": "44136fa3..."}
+  ]
+}
+```
+
+Silver는 이 목록으로 세 가지 상황을 구분한다.
+
+```python
+import hashlib
+import json
+from pathlib import Path
+
+
+class CorruptedInput(Exception):
+    pass
+
+
+def load_verified(folder: Path):
+    manifest_path = folder / "manifest.json"
+    if not manifest_path.exists():
+        return None                       # 아직 저장 중이다. 오류가 아니다
+
+    manifest = json.loads(manifest_path.read_text())
+    for item in manifest["files"]:
+        path = folder / item["name"]
+        if not path.exists():
+            raise CorruptedInput(f"{item['name']}: 파일 없음")
+        data = path.read_bytes()
+        if len(data) != item["size"]:
+            raise CorruptedInput(f"{item['name']}: 크기 다름")
+        if hashlib.sha256(data).hexdigest() != item["sha256"]:
+            raise CorruptedInput(f"{item['name']}: 해시 다름")
+    return manifest
+```
+
+모두 맞으면 변환을 시작하고, manifest가 없으면 아직 저장이 끝나지 않은 것이니 처리하지 않고 기다린다.
+manifest는 있는데 파일이 없거나 크기와 해시가 다르면, 기다려도 해결되지 않는 손상이라 오류로 남긴다.
+둘을 같은 실패로 다루면 저장이 조금 늦은 실행에도 장애 알림이 울린다.
+
+다만 수집기가 중간에 멈춰서 manifest를 끝내 올리지 못하면 Silver에는 메시지도 오지 않아서, 그 실행이 빠졌다는 것을 알 수 없다.
+그래서 테스트가 끝난 시각부터 정해 둔 시간이 지나도록 manifest가 없는 실행을 찾는 점검이 따로 필요하다.
+기준 시간은 평소 수집에 걸린 시간을 재서 그보다 넉넉하게 잡는다.
+
 ### Outbox와 Idempotent Consumer를 닮은 메시지 처리
 
 manifest까지 올렸어도 Silver에 알리는 메시지가 나가지 않으면 다음 단계는 시작되지 않는다.
@@ -76,7 +130,23 @@ manifest까지 올렸어도 Silver에 알리는 메시지가 나가지 않으면
 그래서 LINE Plus는 발행할 요청을 기록해 두고, 발행되지 않은 요청을 다시 시도한다.
 같은 메시지가 두 번 올 수도 있는데, 이때 Silver는 같은 원본과 변환 규칙으로 만든 결과가 이미 있으면 검증한 뒤 재사용한다.
 
-이 부분을 읽으면서 최근 소프트웨어 아키텍처를 공부하며 본 두 패턴이 떠올랐다.
+이미 만든 결과인지는 결과 ID로 알아본다.
+LINE Plus는 결과 ID를 원본 버전과 변환 규칙으로 정한다고 설명하는데, 코드로 옮기면 이런 모양이 된다.
+
+```python
+def silver_result_id(source_sha256: str, rule_version: str) -> str:
+    key = f"{source_sha256}:{rule_version}"
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+silver_result_id("9f2c41d7...", "junit-v1")   # 메시지가 두 번 와도 같은 ID
+silver_result_id("9f2c41d7...", "junit-v2")   # 규칙을 고치면 다른 ID
+```
+
+메시지를 받은 시각이나 메시지 번호로 ID를 만들면, 같은 원본이 다시 올 때마다 새 결과가 생겨 버린다.
+반대로 원본만으로 ID를 만들면 변환 규칙의 오류를 고쳐도 예전 결과를 계속 재사용하게 된다.
+
+발행을 다시 시도하고 중복 메시지를 걸러내는 부분을 읽으면서 최근 소프트웨어 아키텍처를 공부하며 본 두 패턴이 떠올랐다.
 Transactional Outbox는 보낼 메시지를 DB 변경과 같은 트랜잭션으로 기록해 두고 따로 전달하는 패턴이고, Idempotent Consumer는 같은 메시지를 여러 번 받아도 한 번 처리한 것과 결과가 같게 만드는 패턴이다.
 LINE Plus 글에 패턴 이름이 나오지는 않지만, 이 둘에서 착안해 구현한 것 같다.
 다만 원본 저장과 발행 기록을 한 트랜잭션으로 묶는다는 설명은 없어서, Outbox를 그대로 옮긴 구조라고 보기는 어렵다.
@@ -90,6 +160,19 @@ manifest가 있다는 건 처리할 자료가 준비됐다는 뜻이지, 테스�
 결과 보고서가 없거나 형식이 잘못됐으면 "테스트 0건"으로 기록하지 않고, 소요 시간이 없으면 0초 대신 `null`을 넣는다.
 0으로 채우면 데이터를 처리하지 못한 문제가 정상 결과처럼 보이기 때문이다.
 계층을 나누는 것만으로 품질이 올라가지는 않고, 이렇게 무엇을 다음 계층으로 넘길지 정해 둬야 한다.
+
+### 검증에 실패한 데이터의 처리 범위
+
+검증에 실패한 데이터를 어디까지 막을지도 정해야 한다.
+LINE Plus는 필수 검증에 실패하면 그 실행을 정상 결과로 내보내지 않고 처리 기록을 따로 남긴다.
+반면 Databricks 문서의 예시는 잘못된 레코드만 따로 격리하고 나머지는 Silver로 보낸다.
+
+둘은 데이터 한 건이 빠졌을 때 나머지의 뜻이 달라지는지를 보고 고를 수 있다.
+테스트 결과는 몇 건만 빠져도 성공률이 틀리기 때문에 실행 전체를 막는 편이 맞다.
+서로 관계없는 이벤트 로그라면 한 건 때문에 전체를 멈추는 손해가 더 크니, 잘못된 레코드만 격리해도 된다.
+
+레코드만 격리할 때는 격리한 비율을 함께 기록해야 한다.
+예를 들어 평소 0.1%이던 비율이 어느 날 5%가 됐다면 몇 건의 오류라기보다 원천의 스키마가 바뀌었을 가능성이 크고, 이때는 전체를 멈추고 확인하는 편이 안전하다.
 
 ## Medallion의 적용 기준과 한계
 
