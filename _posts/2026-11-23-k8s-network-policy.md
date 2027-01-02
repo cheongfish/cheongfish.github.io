@@ -51,6 +51,11 @@ flowchart TB
 - 다른 pod, namespace, CIDR과의 트래픽을 허용하는 규칙을 쓴다.
 - 규칙에 프로토콜(TCP, UDP, SCTP)과 named port나 포트 번호를 지정한다.
 
+여기서 헷갈리기 쉬운 건 정책이 없을 때의 동작이다.
+어떤 정책도 고르지 않은 pod는 모든 트래픽이 허용된다.
+정책 하나가 그 pod를 고르는 순간 그 방향(ingress나 egress)은 규칙에 적힌 것만 허용된다.
+여러 정책이 같은 pod를 고르면 허용 목록이 더해지고, 한 정책이 다른 정책의 허용을 취소하지는 못한다.
+
 **다만 쿠버네티스 자체는 정책을 강제하지 않고, 강제는 네트워크 플러그인이 한다.**
 대부분의 플러그인이 주요 기능은 구현하지만 전부 구현하지는 않는다.
 반면 Calico는 전체 기능을 구현하고, 쿠버네티스 network policy의 원래 reference implementation이었다.
@@ -114,12 +119,50 @@ spec:
 
 이 예시에서 헷갈리기 쉬운 부분이 있는데, 정책 이름은 `front-end`지만 실제로 적용되는 대상은 `podSelector`에 있는 `app: back-end` pod다.
 그래서 back-end pod는 front-end에서 TCP 443으로 들어오는 연결과, database로 TCP 27017로 나가는 연결만 허용된다.
-DNS 조회도 나가는 연결이라 이 정책만 있으면 막힌다. `database`라는 이름으로 접속한다면 DNS를 허용하는 규칙이 더 있어야 한다.
+DNS 조회도 나가는 연결이라 이 정책만 있으면 막힌다. `database`라는 이름으로 접속한다면 DNS를 허용하는 정책이 더 있어야 한다.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: staging
+spec:
+  podSelector: {}            # 이 namespace의 모든 pod
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+```
+
+DNS는 보통 UDP를 쓰지만 응답이 커서 잘리면 TCP로 다시 묻는다. UDP만 열면 평소에는 잘 되다가 응답이 큰 이름에서만 조회가 실패할 수 있어서 둘 다 연다.
+허용 목록은 더해지니 앞의 정책을 고치지 않고 이 정책만 추가하면 된다.
+DNS 정책이 빠졌을 때는 IP로는 붙는데 이름으로는 시간 초과가 난다. 정책을 건 뒤에 연결이 안 되면 이 차이부터 확인해 볼 만하다.
 
 ### Default Deny
 
 default deny 정책을 두면 명시적으로 허용하지 않은 트래픽은 모두 막힌다.
 새 pod를 배포할 때마다 정책도 같이 써야 하니, 위의 모범 사례가 자연스럽게 지켜진다.
+쿠버네티스 정책으로는 모든 pod를 고르고 허용 규칙을 비워 두면 된다.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: staging
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+```
+
+다만 이 정책은 namespace마다 하나씩 있어야 한다. 새 namespace를 만들면서 빠뜨리면 그 안의 pod는 모두 열려 있다.
 Calico `GlobalNetworkPolicy`로 만들면 namespace가 생길 때마다 정책을 만들 필요가 없고, DNS 조회 같은 예외를 같이 넣어두면 편하다.
 
 ```yaml
@@ -148,7 +191,22 @@ spec:
 ```
 
 시스템 namespace를 뺀 모든 pod의 트래픽을 막고, kube-dns로 가는 53번 포트(DNS 조회)만 열어둔 정책이다.
-DNS는 보통 UDP를 쓰지만 응답이 커서 잘리면 TCP로 다시 묻는다. UDP만 열면 평소에는 잘 되다가 응답이 큰 이름에서만 조회가 실패할 수 있어서 둘 다 연다.
+
+### 운영 중인 클러스터의 적용 순서
+
+이미 서비스가 돌고 있는 클러스터에 default deny를 바로 걸면, 정책을 아직 쓰지 않은 통신이 한꺼번에 끊긴다.
+Calico에는 실제로 막지 않고 결과만 미리 보는 staged policy가 있다.
+위의 정책에서 `kind`만 `StagedGlobalNetworkPolicy`로 바꾸면 된다.
+
+같은 내용을 staged로 걸면 pod 사이의 연결이 그대로 되고, `GlobalNetworkPolicy`로 바꿔 걸면 바로 시간 초과가 난다.
+이 정책을 실제로 걸었다면 어떤 연결이 막혔을지는 Calico의 웹 콘솔 Whisker에서 flow log의 `policies.pending` 항목으로 확인한다.
+
+1. staged로 걸어 두고, 막힐 연결 가운데 필요한 것을 찾는다.
+2. 필요한 연결마다 허용 정책을 쓴다.
+3. 막힐 연결에 필요한 것이 더 없으면 같은 내용의 `GlobalNetworkPolicy`로 바꾼다.
+
+월말 배치처럼 가끔만 일어나는 통신은 며칠 지켜봐서는 보이지 않는다.
+이런 작업이 있다면 한 번 돌 때까지 기다리거나, 작업 목록을 따로 확인해서 정책을 미리 써 둬야 한다.
 
 ## 클러스터 밖으로 나가는 트래픽의 통제 {#what-is-kubernetes-egress}
 
@@ -160,6 +218,39 @@ DNS는 보통 UDP를 쓰지만 응답이 커서 잘리면 TCP로 다시 묻는�
 쿠버네티스 network policy로 특정 외부 리소스만 허용하려고 하면, 외부 리소스를 IP 주소나 IP 대역으로만 적어야 한다는 한계가 있다.
 그래서 외부 리소스의 IP가 바뀌면 그 IP를 쓴 정책을 전부 고쳐야 한다.
 이 문제를 피하려면 Calico NetworkSet을 쓰거나, Calico Enterprise의 도메인 이름 규칙을 쓰면 된다.
+
+NetworkSet은 IP 묶음에 label을 붙인 리소스다. 정책은 IP 대신 그 label을 가리킨다.
+
+```yaml
+apiVersion: projectcalico.org/v3
+kind: NetworkSet
+metadata:
+  name: partner-api
+  namespace: staging
+  labels:
+    role: partner-api
+spec:
+  nets:
+    - 203.0.113.10/32
+---
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: allow-partner-api
+  namespace: staging
+spec:
+  selector: app == "back-end"
+  types: [Egress]
+  egress:
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: role == "partner-api"
+        ports: [443]
+```
+
+상대 회사의 IP가 바뀌면 NetworkSet의 `nets`만 고친다. 이 label을 쓰는 정책이 몇 개든 손대지 않아도 된다.
+그래도 IP가 바뀌었다는 사실은 누군가 알려 줘야 한다. CDN 뒤에 있어 IP가 수시로 바뀌는 API라면 NetworkSet으로도 따라가기 어려우니 도메인 이름으로 규칙을 쓸 수 있는 제품을 검토한다.
 
 경계 방화벽으로도 특정 외부 IP 대역이나 서비스로만 나가게 할 수 있다.
 다만 경계 방화벽은 보통 pod를 하나하나 구분하지 못해서 클러스터의 모든 pod에 같은 규칙이 적용된다.
@@ -196,6 +287,7 @@ outgoing NAT가 필요 없는 환경이라면 방화벽이 들어오는 트래�
 쿠버네티스 정책은 pod에 허용 규칙을 거는 데까지고, 우선순위나 deny, 호스트 보호까지 필요하면 Calico 정책을 함께 쓰면 된다.
 
 무엇부터 할지 고민된다면 모든 pod에 ingress 규칙을 거는 것에서 시작해 egress 규칙과 default deny로 넓혀 가면 된다.
+이미 운영 중인 클러스터라면 default deny는 막힐 연결을 미리 확인한 뒤에 건다.
 경계 방화벽에서도 나눠서 통제해야 한다면, 그다음에 egress gateway처럼 방화벽이 알아볼 수 있는 IP를 만들어 주는 방법을 더한다.
 
 ---
@@ -204,4 +296,6 @@ outgoing NAT가 필요 없는 환경이라면 방화벽이 들어오는 트래�
 
 - Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 3, 6
 - [Kubernetes Docs: Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [Calico Docs: Staged network policies](https://docs.tigera.io/calico/latest/network-policy/staged-network-policies)
+- [Calico Docs: Network set](https://docs.tigera.io/calico/latest/reference/resources/networkset)
 - [RFC 7766: DNS Transport over TCP](https://www.rfc-editor.org/rfc/rfc7766.html)

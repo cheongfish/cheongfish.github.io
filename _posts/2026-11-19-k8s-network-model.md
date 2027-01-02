@@ -57,6 +57,18 @@ flowchart LR
 예전에는 아주 기본적인 연결만 제공하는 kubenet이 들어 있었지만 1.24에서 제거됐다.
 CNI 플러그인은 종류가 많은데, 그중 주로 쓰이는 건 pod를 네트워크에 연결하는 network plugin과 pod IP를 할당하는 IPAM(IP Address Management) plugin이다.
 
+pod가 하나 만들어질 때 두 플러그인은 이 순서로 불린다.
+
+```
+1. 컨테이너 런타임이 pod의 network namespace를 만든다
+2. 컨테이너 런타임이 network plugin을 부른다           ADD
+3. network plugin이 IPAM plugin에 IP를 요청한다        → 10.244.1.5
+4. network plugin이 pod에 IP를 붙이고 노드와 연결한다
+```
+
+pod가 없어질 때는 반대로 `DEL`을 불러서 연결을 지우고 IP를 돌려준다.
+pod가 `ContainerCreating`에서 멈춰 있고 이벤트에 network plugin 오류가 보인다면 앱이 아니라 이 과정에서 막힌 것이다.
+
 Calico는 두 가지를 다 제공하고, AWS, Azure, Google의 network CNI나 host-local IPAM과 같이 쓸 수도 있어서 환경에 맞게 조합을 골라 쓰면 된다.
 IPv4와 IPv6를 섞어 쓰는 dual-stack도 이를 지원하는 플러그인이 있어야 한다.
 
@@ -96,8 +108,26 @@ flowchart LR
 ```
 
 underlay 인프라에 거의 의존하지 않는다는 장점이 있지만, 오버레이가 아닌 네트워크보다 성능이 조금 떨어진다.
-감싸는 만큼 패킷이 커지기 때문에 링크 하나로 보낼 수 있는 최대 크기(MTU)도 신경 써야 한다.
 또 바깥 네트워크에서 바로 주소를 찾아갈 수 없어서, 오버레이로 들어오거나 나갈 때 NAT gateway나 load balancer가 필요하다.
+
+감싸는 만큼 패킷이 커지는 것도 신경 써야 한다.
+VXLAN으로 묶은 노드 사이의 패킷을 잡아 보면 안쪽 52바이트가 바깥에서는 102바이트로, 50바이트 커져 있다.
+노드 사이 링크가 한 번에 보낼 수 있는 최대 크기(MTU)가 1500이라면 pod가 쓸 수 있는 크기는 1500 - 50 = 1450이 된다.
+1450바이트 패킷은 다른 노드의 pod까지 도착하지만, 1바이트만 커도 나가지 못한다.
+
+Calico는 이 값을 자동으로 맞춰 주지만, 직접 정했거나 중간에 VPN처럼 MTU가 더 작은 구간이 있으면 어긋날 수 있다.
+그러면 작은 요청은 잘 되는데 큰 응답에서만 멈추는 증상이 나온다.
+이럴 때는 `ping -M do -s 1422`처럼 쪼개지 말라고 표시한 패킷으로 어느 크기까지 지나가는지 확인해 본다(헤더 28바이트를 더하면 1450이다).
+
+### 오버레이와 라우팅의 선택 기준
+
+노드 사이의 네트워크에 pod로 가는 길을 알려 줄 수 있으면 오버레이 없이 라우팅하고, 그럴 수 없으면 오버레이를 쓴다.
+
+- 라우팅: 사내 데이터센터처럼 라우터와 BGP로 경로를 주고받을 수 있거나, 클라우드의 CNI가 VPC 주소를 pod에 바로 주는 환경에 맞다. 바깥에서 pod IP로 바로 접근해야 할 때도 이쪽이다.
+- 오버레이: 네트워크 장비를 건드릴 수 없거나, pod에 줄 만큼 사내 IP나 VPC 주소가 넉넉하지 않을 때 맞다.
+
+둘을 섞을 수도 있다.
+Calico의 `CrossSubnet` 설정은 같은 subnet 안에서는 감싸지 않고 바로 보내고, subnet을 넘어갈 때만 감싼다.
 
 ## Kubernetes DNS
 
@@ -112,6 +142,22 @@ Pod     : pod-ip-address.my-namespace.pod.cluster-domain.example
 DNS 서비스 자체도 쿠버네티스 Service로 만들어져 있고, 뒤에서 DNS 서버 pod(보통 CoreDNS)가 다른 pod처럼 스케줄되어 돈다.
 pod는 이 DNS 서비스를 쓰도록 설정되는데, search list에 자기 namespace와 클러스터 기본 도메인이 들어 있다.
 그래서 namespace `bar`에 `foo`라는 service가 있으면, 같은 namespace의 pod는 `foo`로, 다른 namespace의 pod는 `foo.bar`로 부를 수 있다.
+
+namespace `bar`에 있는 pod의 `/etc/resolv.conf`는 보통 이렇게 생겼다.
+
+```
+nameserver 10.96.0.10
+search bar.svc.cluster.local svc.cluster.local cluster.local
+options ndots:5
+```
+
+`foo`를 찾으면 search에 있는 도메인을 앞에서부터 붙여 보다가 `foo.bar.svc.cluster.local`에서 답을 얻는다.
+`ndots:5`는 이름에 점이 5개보다 적으면 이 도메인들을 먼저 붙여 보라는 설정이다.
+
+그래서 바깥 이름을 찾을 때는 필요 없는 조회가 생긴다.
+`example.com`에는 점이 하나뿐이라, 도메인 세 개를 차례로 붙여 실패한 뒤에야 네 번째에서 원래 이름을 찾는다.
+외부 API를 자주 부르는 앱에서 DNS 조회가 많다면 `example.com.`처럼 끝에 점을 붙인다. 그러면 붙여 보는 과정 없이 한 번에 찾는다.
+다만 이 이름을 그대로 HTTP 요청에 쓰면 서버나 인증서 확인에서 문제가 될 수 있어서, 코드를 바꾸기 어렵다면 pod의 `dnsConfig`에서 `ndots`를 줄이는 방법도 있다.
 
 ## NAT Outgoing
 
@@ -128,6 +174,17 @@ NAT(Network Address Translation)는 패킷이 NAT 장치를 지나갈 때 IP 주
 
 바깥에서 찾아갈 수 없는 pod IP로 클러스터 밖에 연결하면, pod가 떠 있는 노드가 SNAT로 출발지를 pod IP에서 노드 IP로 바꿔서 내보낸다.
 노드 IP는 바깥 네트워크에서 라우팅되니 연결이 성립하고, 응답이 오면 노드가 다시 pod IP로 바꿔서 pod에게 넘겨준다.
+
+```
+pod가 보낸 패킷       10.244.1.5   → 203.0.113.10
+노드를 나간 패킷      192.168.0.11 → 203.0.113.10   출발지를 노드 IP로
+돌아온 응답           203.0.113.10 → 192.168.0.11
+pod가 받은 응답       203.0.113.10 → 10.244.1.5     목적지를 다시 pod IP로
+```
+
+그래서 바깥 서버의 접속 로그에는 pod IP가 아니라 노드 IP가 남는다.
+같은 노드에 있는 pod는 모두 같은 주소로 보이니, 바깥 방화벽에서 특정 앱만 허용하려고 해도 구분할 수 없다.
+이 문제는 [Egress Gateway](/k8s-network-policy/#egress-gateways)처럼 나가는 주소를 따로 정해 주는 방법으로 푼다.
 
 대부분 클러스터는 이 NAT 동작을 클러스터 전체에 한 번에 정해둔다.
 반면 Calico는 IP pool 단위로 더 잘게 정할 수 있고, 환경에 따라 pod IP를 바깥에서도 라우팅되게 할 수도 있다.
@@ -146,3 +203,7 @@ pod가 밖으로 나갈 때 출발지가 노드 IP로 바뀌는지도 여기에 
 
 - Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 1, 2
 - [Kubernetes Docs: DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)
+- [CNI Specification](https://github.com/containernetworking/cni/blob/main/SPEC.md)
+- [Calico Docs: Determine best networking option](https://docs.tigera.io/calico/latest/networking/determine-best-networking)
+- [Calico Docs: Configure MTU](https://docs.tigera.io/calico/latest/networking/configuring/mtu)
+- [Calico Docs: Overlay networking](https://docs.tigera.io/calico/latest/networking/configuring/vxlan-ipip)

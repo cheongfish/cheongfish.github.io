@@ -20,14 +20,14 @@
     "score": 45
   },
   "_posts/2026-11-19-k8s-network-model.md": {
-    "hash": "a8ef00bff0fd268cf4e91dc6a7cb6ea76e93e247156c5b40f3d2ad833ea9d5f1",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "f446ef8d9a7302832117492faa3c0a2eee123373b0d78be17f5b3a36321d3287",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
     "score": 46
   },
   "_posts/2026-11-23-k8s-network-policy.md": {
-    "hash": "c01d15df9c9de3c2c8995663dc0d15de483c9f96aaf171a3e138eb7789991eac",
-    "reviewed_at": "2027-01-02T15:25:39+09:00",
-    "score": 45
+    "hash": "ededf934f0891f5885e227fd4201002ba33732b6571fb4f5f36437d296c26d0f",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
+    "score": 46
   },
   "_posts/2026-11-26-k8s-services.md": {
     "hash": "547b9123eb6ec2d8c8f163c4b022f0d65f91a74a901d63f41db999b308b3adcb",
@@ -35,8 +35,8 @@
     "score": 46
   },
   "_posts/2026-12-07-k8s-ebpf.md": {
-    "hash": "b50d3924c69be32ce60302897b0beebc1e7e0f58179555bcca82d98edef14f36",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
+    "hash": "62cd8bc4992b9412ddfcd90b57b0427d99621b1a3845ccbf0a43192e40fde0e1",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
     "score": 46
   },
   "_posts/2026-12-08-sa-course-intro.md": {
@@ -185,19 +185,19 @@
     "score": 46
   },
   "_posts/2026-12-30-k8s-pod-lifecycle.md": {
-    "hash": "0e50e5c2eb1ba359555b4da69383c5423f722082b523a5807ddbb32b82f67ef7",
-    "reviewed_at": "2027-01-02T15:25:39+09:00",
-    "score": 45
+    "hash": "0d5cb9d0677efd48e07fe2b52d02a59eb257a2f52b8636bd5523a8145ff3741d",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
+    "score": 46
   },
   "_posts/2026-12-30-k8s-resource-scheduling.md": {
-    "hash": "55d00466a901481c46456c9b910ca3cc3a9e1b81aa2fde7448d62cd87f093bab",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 47
+    "hash": "07023d0b5dba95555862a51e6523d0d6bbb8292aa0d1a03861b3bb37e450177d",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
+    "score": 46
   },
   "_posts/2026-12-30-k8s-workload.md": {
-    "hash": "aaefb888d43477ddcf80c95673f2984aaa9112e10ba16105ffc7ddc6eb4c3f11",
-    "reviewed_at": "2026-12-30T23:50:20+09:00",
-    "score": 47
+    "hash": "19183e05aa3bbd18c24bd85822063327768f1baa4a29fe705c652d21d27962f0",
+    "reviewed_at": "2027-01-02T15:49:37+09:00",
+    "score": 46
   },
   "_posts/2026-12-30-pipeline-medallion-architecture.md": {
     "hash": "30cfa53d50136c38d061cbcb3dd3373267ad78b70ddee5109db6e8500c3ae1f6",

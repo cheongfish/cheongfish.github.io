@@ -121,6 +121,35 @@ web   0/1   Running   0     30s
 DB가 잠깐 끊겼을 때 앱을 재시작해도 DB는 돌아오지 않고, 같은 probe를 쓰는 pod가 한꺼번에 재시작되면서 장애가 더 커진다.
 **재시작으로 고쳐지는 문제만 liveness probe에 넣고, 기다리면 풀리는 문제는 readiness probe에 넣는다.**
 
+### 시작 시간에 맞춘 probe 설정
+
+시간을 따로 적지 않으면 probe는 10초마다 확인하고, 세 번 연속 실패하면 실패로 본다.
+그래서 시작하는 데 60초 걸리는 앱에 기본값 그대로 liveness probe만 걸면 앱이 뜨기도 전에 종료된다.
+이런 pod를 띄우면 23초 만에 세 번째 실패가 기록되고, 그 뒤로 재시작만 반복한다.
+
+시작이 느린 앱은 startup probe로 시작할 시간을 따로 준다.
+
+```yaml
+startupProbe:
+  httpGet: {path: /ready, port: 8080}
+  periodSeconds: 5
+  failureThreshold: 12   # 5초 × 12번, 시작에 60초까지 준다
+livenessProbe:
+  httpGet: {path: /live, port: 8080}
+  periodSeconds: 10
+  failureThreshold: 3    # 약 30초 동안 응답이 없으면 재시작
+readinessProbe:
+  httpGet: {path: /ready, port: 8080}
+  periodSeconds: 5
+  failureThreshold: 2    # 약 10초면 트래픽에서 제외
+```
+
+시작에 25초 걸리는 앱에 이 설정을 적용하면 재시작 없이 26초 만에 준비 상태가 된다.
+startup probe에 줄 시간은 가장 느렸던 시작 시간을 재서 정한다. 여기서는 25초의 두 배가 조금 넘는 60초로 잡았다.
+이 시간을 넉넉히 줘도 앱이 먼저 뜨면 바로 다음 단계로 넘어가니 배포가 그만큼 느려지지는 않는다.
+반면 liveness probe를 느슨하게 하면 멈춘 앱을 그만큼 늦게 발견한다.
+readiness probe가 먼저 실패하게 해 두면, 재시작하기 전에 트래픽부터 빠지고 그사이 회복할 기회도 생긴다.
+
 ## 종료 단계의 SIGTERM 처리
 
 새 버전을 배포하거나 pod 수를 줄이면 잘 돌던 pod도 종료된다.
@@ -142,10 +171,44 @@ SIGTERM 처리 안 함  30.9초
 처리하지 않은 쪽은 30초를 꽉 채우고 강제로 끝났다.
 앱에 종료 코드를 넣었는데도 매번 30초가 걸린다면 1번 프로세스가 무엇인지 봐야 한다.
 셸 스크립트로 앱을 띄우면 셸이 1번 프로세스가 되어 SIGTERM을 받고, 앱에는 전달되지 않을 수 있다.
+이럴 때는 앱이 1번 프로세스가 되도록 실행 방법을 바꾼다.
+
+```dockerfile
+# 셸을 거친다
+CMD java -jar app.jar
+# 앱이 1번 프로세스가 된다
+CMD ["java", "-jar", "app.jar"]
+```
+
+시작 스크립트가 꼭 필요하다면 마지막 줄을 `exec java -jar app.jar`로 적어서 셸이 앱으로 바뀌게 한다.
+
+### preStop을 이용한 종료 지연
 
 SIGTERM을 잘 처리해도 요청이 일부 실패할 수 있다.
 트래픽 대상에서 빠지는 일과 SIGTERM이 동시에 진행되기 때문에, 앱이 먼저 닫히면 그사이에 들어온 요청은 갈 곳이 없다.
-그래서 `preStop`에 몇 초 기다리는 단계를 넣어 트래픽이 먼저 끊기게 하기도 한다.
+그래서 `preStop`에 몇 초 기다리는 단계를 넣어 트래픽이 먼저 끊기게 한다.
+
+```yaml
+terminationGracePeriodSeconds: 30
+containers:
+  - name: web
+    image: nginx:1.27
+    lifecycle:
+      preStop:
+        sleep: {seconds: 5}
+```
+
+nginx pod 3개에 초당 300건씩 모두 7,500건을 보내면서 배포를 다시 하면 이런 차이가 난다. 요청마다 연결을 새로 맺는 조건이다.
+
+```
+preStop 없음   실패 112건 (1.5%)
+preStop 5초    실패 0건
+```
+
+몇 초가 필요한지는 클러스터마다 다르니, 이렇게 부하를 주면서 배포해 보고 실패가 없어지는 값을 찾는다.
+다만 기다리는 시간도 유예 시간에 들어간다.
+`preStop`이 5초이고 앱이 정리하는 데 최대 20초가 걸린다면 25초라서 기본 30초 안에 끝나지만, 정리에 40초가 걸리는 앱이라면 `terminationGracePeriodSeconds`를 45초보다 길게 늘려야 한다.
+또 이미 맺어 둔 연결은 기다린다고 끊기지 않는다. 오래 유지하는 연결은 앱이 SIGTERM을 받은 뒤 직접 정리해야 한다.
 
 ## 마무리
 
@@ -168,6 +231,7 @@ SIGTERM을 잘 처리해도 요청이 일부 실패할 수 있다.
 - [Kubernetes Docs: Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)
 - [Kubernetes Docs: Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)
 - [Kubernetes Docs: Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+- [Kubernetes Docs: Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)
 - [Kubernetes Docs: Termination of Pods](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)
 - [Kubernetes Docs: ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)
 - [Kubernetes Docs: Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)

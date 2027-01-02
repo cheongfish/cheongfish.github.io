@@ -54,6 +54,53 @@ CPU는 나눠 쓸 수 있는 자원이라 상한에 닿으면 느려질 뿐이�
 상한이 50Mi인 컨테이너에서 메모리를 계속 쓰면 상태가 `OOMKilled`로 바뀌고 종료 코드 137이 남는다.
 앱 로그에 아무것도 없이 재시작이 반복된다면 이 상태부터 확인해 볼 만하다.
 
+위의 예시에서 CPU에 `limits`를 적지 않은 것도 이 차이 때문이다.
+CPU는 상한이 없으면 노드에 남는 만큼 더 쓰고, 노드가 붐빌 때는 `requests`가 큰 쪽이 더 많이 나눠 갖는다.
+반면 메모리는 상한이 없으면 새는 앱 하나가 노드 전체를 위험하게 만든다.
+다만 남는 CPU가 얼마인지에 따라 속도가 달라지면 안 되거나, 여러 팀이 노드를 같이 써서 사용량을 묶어야 한다면 CPU에도 `limits`를 적는다.
+
+### 사용량으로 정하는 requests
+
+값을 정하려면 먼저 실제 사용량을 봐야 한다.
+`kubectl top pod`는 지금 이 순간의 값만 보여 주니, 모니터링 도구에 쌓인 기록을 쓴다.
+요일마다 부하가 다른 서비스라면 적어도 일주일은 봐야 한다.
+
+일주일을 재서 이런 값이 나왔다고 해 보자(가정한 값이다).
+
+```
+CPU      절반의 시간은 120m 이하, 90%의 시간은 210m 이하, 최대 600m
+메모리   평소 310Mi, 최대 380Mi
+```
+
+CPU는 잠깐 모자라도 느려질 뿐이라 최댓값에 맞출 필요가 없다.
+90% 지점인 210m에 여유를 15% 더하면 약 242m이니 `requests`를 250m으로 적는다.
+메모리는 모자라면 쫓겨나거나 종료될 수 있으니 최댓값을 기준으로 잡는다.
+380Mi에 15%를 더한 437Mi를 올려서 `requests`는 448Mi, `limits`는 그보다 큰 512Mi로 적는다.
+
+CPU `requests`를 500m에서 250m으로 줄이면 차이가 크다.
+pod에 내줄 수 있는 CPU가 3.9개인 노드라면 CPU만 따졌을 때 7개 들어가던 pod가 15개까지 들어간다.
+
+이 계산을 자동으로 해 주는 VerticalPodAutoscaler(VPA)도 있다.
+VPA도 기본으로 사용량의 90% 지점에 15%를 더해 권장값을 만들고, 메모리는 하루 단위의 최고치를 모아서 계산한다.
+쿠버네티스에 기본으로 들어 있지 않아 따로 설치해야 한다.
+
+```yaml
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: web
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  updatePolicy:
+    updateMode: "Off"   # 권장값만 계산하고 pod는 건드리지 않는다
+```
+
+처음에는 이렇게 `Off`로 두고 권장값을 내가 적은 값과 비교해 보는 정도가 안전하다.
+배포로 앱이 바뀌면 사용량도 바뀌니, 한 번 정한 값도 주기적으로 다시 봐야 한다.
+
 ## 노드 선택 과정
 
 scheduler는 두 단계로 노드를 고른다.
@@ -118,12 +165,39 @@ HorizontalPodAutoscaler(HPA)는 CPU 사용률 같은 지표를 보고 pod 수를
 ```
 
 pod 4개가 평균 90%를 쓰고 있고 목표가 60%라면 4 × 90 / 60 = 6개가 된다.
+목표와 차이가 10% 안쪽이면 그대로 둔다. 평균이 63%라면 63 / 60 = 1.05라서 pod를 늘리지 않는다.
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 4
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60   # requests 대비 60%
+```
+
 이 사용률은 `requests` 대비 얼마나 쓰는지를 나타낸다.
 `requests`를 실제보다 크게 적어 두면 사용률이 낮게 나와서, 앱은 느려지는데 pod는 늘지 않을 수 있다.
 
 늘릴 때와 달리 줄일 때는 기본으로 최근 5분을 보고 천천히 줄인다.
 부하가 오르내릴 때마다 pod가 생겼다 없어지는 걸 막기 위해서다.
 CPU와 메모리 지표를 쓰려면 Metrics Server도 따로 설치되어 있어야 한다.
+
+지표는 pod를 늘렸을 때 pod 하나당 값이 줄어드는 것으로 골라야 한다.
+CPU나 초당 요청 수는 부하를 나눠 가지면 줄어든다.
+하지만 캐시처럼 한번 잡은 메모리를 놓지 않는 앱은 pod를 늘려도 메모리 사용률이 그대로라, `maxReplicas`까지 계속 늘어날 수 있다.
 
 ### 노드 수의 확장
 
@@ -139,8 +213,8 @@ Cluster Autoscaler나 Karpenter 같은 node autoscaler는 이렇게 자리를 �
 노드가 놀고 있어도 pod가 뜨지 못한 건 scheduler가 사용량이 아니라 `requests`를 보기 때문이다.
 노드를 고르는 일뿐 아니라 메모리가 부족할 때 누구를 내보낼지, pod와 노드를 언제 늘릴지도 이 값에 영향을 받는다.
 
-처음부터 정확한 값을 알기는 어려우니, 일단 적어 두고 실제 사용량을 보면서 맞춰 가면 된다.
-메모리 `requests`가 평소 사용량보다 작지 않은지, CPU `requests`가 사용량보다 지나치게 크지 않은지 두 가지부터 보면 된다.
+이미 돌고 있는 앱이라면 적어 둔 값을 일주일치 사용량과 나란히 놓고 보는 것부터 하면 된다.
+메모리 `requests`가 최대 사용량보다 작지 않은지, CPU `requests`가 사용량보다 지나치게 크지 않은지 두 가지를 먼저 본다.
 
 ---
 
@@ -152,5 +226,7 @@ Cluster Autoscaler나 Karpenter 같은 node autoscaler는 이렇게 자리를 �
 - [Kubernetes Docs: Pod Quality of Service Classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
 - [Kubernetes Docs: Node-pressure Eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 - [Kubernetes Docs: Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
+- [Kubernetes Docs: Vertical Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/)
+- [VPA recommender flags](https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/flags.md)
 - [Kubernetes Docs: Node Autoscaling](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/)
 - 빌긴 이브리암, 롤란트 후스, 『쿠버네티스 패턴』, 2장, 6장, 24장
