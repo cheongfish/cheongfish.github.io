@@ -114,6 +114,7 @@ spec:
 
 이 예시에서 헷갈리기 쉬운 부분이 있는데, 정책 이름은 `front-end`지만 실제로 적용되는 대상은 `podSelector`에 있는 `app: back-end` pod다.
 그래서 back-end pod는 front-end에서 TCP 443으로 들어오는 연결과, database로 TCP 27017로 나가는 연결만 허용된다.
+DNS 조회도 나가는 연결이라 이 정책만 있으면 막힌다. `database`라는 이름으로 접속한다면 DNS를 허용하는 규칙이 더 있어야 한다.
 
 ### Default Deny
 
@@ -138,9 +139,16 @@ spec:
         selector: k8s-app == "kube-dns"
         ports:
           - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
 ```
 
-시스템 namespace를 뺀 모든 pod의 트래픽을 막고, kube-dns로 가는 UDP 53(DNS 조회)만 열어둔 정책이다.
+시스템 namespace를 뺀 모든 pod의 트래픽을 막고, kube-dns로 가는 53번 포트(DNS 조회)만 열어둔 정책이다.
+DNS는 보통 UDP를 쓰지만 응답이 커서 잘리면 TCP로 다시 묻는다. UDP만 열면 평소에는 잘 되다가 응답이 큰 이름에서만 조회가 실패할 수 있어서 둘 다 연다.
 
 ## 클러스터 밖으로 나가는 트래픽의 통제 {#what-is-kubernetes-egress}
 
@@ -196,3 +204,4 @@ outgoing NAT가 필요 없는 환경이라면 방화벽이 들어오는 트래�
 
 - Tigera, *Intro to Kubernetes Networking* (eBook), Chapter 3, 6
 - [Kubernetes Docs: Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [RFC 7766: DNS Transport over TCP](https://www.rfc-editor.org/rfc/rfc7766.html)

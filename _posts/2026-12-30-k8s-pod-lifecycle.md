@@ -55,6 +55,7 @@ flowchart LR
 앱보다 먼저 끝나야 하는 일은 init container에 맡긴다.
 설정 파일을 받아 오거나 DB가 뜰 때까지 기다리는 일이 여기에 해당한다.
 여러 개를 적으면 하나씩 차례로 실행하고, 모두 성공해야 앱 컨테이너가 시작된다.
+다만 `restartPolicy: Always`를 붙인 init container는 사이드카로 취급되어, 끝나기를 기다리지 않고 앱 옆에서 계속 실행된다.
 
 init container를 하나 넣고 상태를 지켜보면 순서가 그대로 보인다.
 
@@ -82,6 +83,7 @@ env=blue file=green
 
 환경 변수는 프로세스가 시작할 때 정해지기 때문에 pod를 다시 만들어야 새 값이 들어간다.
 파일은 kubelet이 주기적으로 확인해서 바꿔 주지만 바로 바뀌지는 않고, 앱이 파일을 다시 읽어야 효과가 있다.
+파일 하나만 골라 넣으려고 `subPath`로 연결했다면 파일로 넣었어도 새 값이 들어오지 않는다.
 ConfigMap을 고쳤는데 앱이 그대로라면 먼저 어느 방식으로 넣었는지 보면 된다.
 
 Secret은 이름과 달리 기본 설정에서는 암호화되지 않은 채로 etcd에 저장된다.
@@ -164,6 +166,7 @@ SIGTERM을 잘 처리해도 요청이 일부 실패할 수 있다.
 - [Kubernetes Docs: Pods](https://kubernetes.io/docs/concepts/workloads/pods/)
 - [Kubernetes Docs: Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
 - [Kubernetes Docs: Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)
+- [Kubernetes Docs: Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)
 - [Kubernetes Docs: Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 - [Kubernetes Docs: Termination of Pods](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)
 - [Kubernetes Docs: ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)

@@ -31,7 +31,12 @@ Strangler Fig는 기능을 하나씩 새 시스템으로 옮기고, 옮기지 �
 
 파울러도 이 방식이 전환을 쉽게 만들지는 않는다고 말한다. 투자와 효과를 조금씩 나눌 뿐이고, 그 덕분에 실패의 영향을 옮긴 조각 하나로 줄이기 쉽고 먼저 옮긴 기능부터 효과를 본다.
 
-## 흐름을 가로채는 세 위치
+### 먼저 옮길 기능의 선택
+
+첫 조각은 경계가 분명하고, 잘못돼도 영향이 작으면서, 옮긴 효과가 현업에 보이는 기능이 좋다. 쇼핑몰이라면 데이터를 바꾸지 않는 상품 조회가 주문보다 먼저다.
+주문은 재고, 회원 등급, 정산까지 얽혀 있어서 먼저 옮기면 레거시를 부르는 코드부터 잔뜩 만들게 된다. 반대로 아무도 쓰지 않는 기능은 옮기기 쉬워도 얻을 것이 없으니, 옮기지 말고 버릴 후보로 둔다.
+
+## 흐름을 가로채는 위치와 결과 검증
 
 **레거시의 기존 흐름에서 경계(seam)를 찾아 흐름을 가로채고, 책임을 조금씩 새 시스템으로 옮긴다.** 요청이 한 입구로 들어오는지, 시스템끼리 데이터를 주고받는지, 바꿀 대상이 코드 안쪽에 있는지에 따라 가로챌 위치가 달라진다.
 
@@ -46,7 +51,26 @@ flowchart LR
   F -->|남은 기능| L[레거시]
 ```
 
-퍼사드가 기능마다 어디로 보낼지 정하므로 호출하는 쪽은 기능이 옮겨져도 바꿀 것이 없다. 대신 모든 요청이 지나가는 만큼 단일 장애 지점이나 병목이 될 수 있다.
+퍼사드가 기능마다 어디로 보낼지 정하므로 호출하는 쪽은 기능이 옮겨져도 바꿀 것이 없다. Nginx로 만든다면 상품 조회의 10%만 새 시스템으로 보내는 설정은 이렇다.
+
+```nginx
+# 같은 사용자는 항상 같은 쪽으로 간다
+split_clients "$cookie_uid" $product_backend {
+    10%     new_system;
+    *       legacy;
+}
+
+server {
+    listen 80;
+    location /products/ { proxy_pass http://$product_backend; }
+    location /          { proxy_pass http://legacy; }
+}
+```
+
+문제가 생기면 `10%` 줄을 지워 모두 레거시로 되돌리고, 괜찮으면 비율을 올린다. 다만 이렇게 쉽게 되돌리는 건 조회라서 가능하다.
+주문처럼 데이터를 쓰는 기능은 새 시스템이 받은 주문이 레거시에도 있어야 되돌릴 수 있다. 그래서 되돌아갈 길을 남기려면 새 시스템에서 레거시로 거꾸로 맞추는 동기화까지 준비하고, 언제 그 길을 닫을지도 정한다.
+
+모든 요청이 지나가는 만큼 퍼사드 자체도 살펴야 한다. 이중화하지 않으면 단일 장애 지점이 되고, 용량이 모자라면 병목이 된다.
 
 ### 메시지 큐와 DB 변경
 
@@ -58,6 +82,26 @@ flowchart LR
 ### 코드 안쪽의 Branch by Abstraction
 
 바꿀 대상이 애플리케이션 안의 모듈이면 그 앞에 추상화 계층을 둔다. 주문 서비스가 레거시 결제 모듈을 직접 부르고 있었다면 `PaymentGateway`라는 추상화를 거치게 하고, 그 뒤의 구현을 새 결제 모듈로 조금씩 바꾼다. 주문 서비스는 어느 쪽이 처리하는지 알 필요가 없다.
+
+### 새 구현과 레거시의 결과 비교
+
+추상화 계층이 있으면 바꾸기 전에 새 구현이 맞는지도 확인할 수 있다. 결과는 레거시 것을 돌려주면서 새 구현도 함께 불러 둘을 비교한다. 상품 가격 계산을 옮기는 경우라면 이런 모양이다.
+
+```java
+public Price priceOf(long productId) {
+    Price expected = legacy.priceOf(productId);
+    try {
+        Price actual = renewed.priceOf(productId);
+        if (!expected.equals(actual)) mismatchLog.record(productId, expected, actual);
+    } catch (Exception e) {
+        mismatchLog.recordError(productId, e);   // 새 구현이 실패해도 사용자는 모른다
+    }
+    return expected;
+}
+```
+
+GitHub도 권한 검사 코드를 새로 쓸 때 [이 방식](https://github.blog/engineering/infrastructure/scientist/)으로 두 코드의 차이를 모아, 차이가 없어질 때까지 고쳤다.
+단, 결제처럼 부작용이 있는 코드에 쓰면 결제가 두 번 나간다. GitHub도 읽기 작업에만 쓴다고 밝혔다. 위 코드는 새 구현을 기다리는 만큼 응답도 늦어지므로 일부 요청에만 켠다.
 
 ## 과도기 아키텍처와 Anti-Corruption Layer
 
@@ -103,3 +147,5 @@ flowchart LR
 - [Martin Fowler: Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html)
 - [Patterns of Legacy Displacement](https://martinfowler.com/articles/patterns-legacy-displacement/)
 - [Patterns of Legacy Displacement: Event Interception](https://martinfowler.com/articles/patterns-legacy-displacement/event-interception.html)
+- [Azure Architecture Center: Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig)
+- [GitHub Blog: Scientist: Measure Twice, Cut Over Once](https://github.blog/engineering/infrastructure/scientist/)

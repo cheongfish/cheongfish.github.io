@@ -32,6 +32,22 @@ header:
 대가는 네트워크에서 온다. 일부만 실패하는 부분 실패가 생기고, 여러 서비스에 걸친 작업을 하나의 트랜잭션으로 묶기 어려워지며, 한 요청의 흔적도 여러 서비스에 흩어진다.
 분산 시스템을 처음 만들 때 흔히 하는 잘못된 가정을 모은 '분산 컴퓨팅의 오류(Fallacies)'도 같은 이야기를 한다. 네트워크는 안정적이고, 지연은 0이고, 안전하며, 서버 구성은 바뀌지 않는다는 가정이 모두 틀린다.
 
+### 타임아웃 뒤의 재시도와 멱등 키
+
+처음의 결제 호출로 돌아가 보자. 결과를 모르니 다시 부르고 싶지만, 첫 요청이 이미 처리됐다면 결제가 두 번 된다. 그렇다고 포기하면 돈은 나갔는데 주문은 실패로 남을 수 있다.
+그래서 부르는 쪽이 요청마다 고유한 멱등 키(Idempotency Key)를 만들어 보내고, 다시 부를 때도 같은 키를 쓴다.
+
+```http
+POST /payments HTTP/1.1
+Idempotency-Key: 3f1c9a52-7f0e-4b7e-8f57-2f1d6c0b9e11
+Content-Type: application/json
+
+{"orderId": 9001, "amount": 30000}
+```
+
+결제 서비스는 키와 처리 결과를 함께 저장해 두고, 같은 키가 다시 오면 결제를 새로 하지 않고 저장한 결과를 돌려준다. Stripe의 [결제 API](https://docs.stripe.com/api/idempotent_requests)도 연결이 끊겼을 때 같은 키로 안전하게 다시 요청하도록 안내한다.
+키는 재시도할 때마다 새로 만들면 소용이 없으므로, 주문 서비스는 결제를 부르기 전에 키를 주문과 함께 저장한다. 몇 번을 불러도 답이 없으면 주문을 '결제 확인 중'으로 두고 나중에 다시 확인한다. **네트워크 너머의 실패는 성공과 실패 말고 '아직 모름'까지 상태로 다뤄야 한다.**
+
 ## 서비스 기반, 이벤트 주도, 마이크로서비스의 차이
 
 세 스타일은 DB를 어디까지 나누는지, 서비스끼리 어떻게 말을 거는지에서 갈린다.
@@ -80,6 +96,7 @@ DB 서버가 몇 대인지가 기준은 아니라서, 같은 서버 안에서 �
 | 바뀌는 속도가 크게 다른가? | 하나로 유지 | 그 경계로 분리 검토 |
 | 부하가 한곳에 몰리는가? | 전체를 늘려도 충분 | 그 부분의 독립 확장 검토 |
 
+느낌 대신 기록으로 답하는 편이 낫다. 최근 배포 이력에서 다른 팀을 기다리느라 미룬 배포가 몇 번인지 세어 보고, 피크 시간에 어느 기능이 CPU와 DB를 가장 많이 쓰는지 잰다. 미룬 배포가 거의 없고 부하도 고르다면 나눠서 줄일 비용이 없는 셈이다.
 여기에 성능, 가용성, 일관성 같은 품질 요구를 겹쳐 최종 판단한다.
 
 반면 "큰 회사들이 다 쓰니까"는 이유가 되기 어렵다. 그 회사들에는 수백 명의 개발자와 갖춰진 운영 기반이 있었다.
@@ -93,14 +110,16 @@ DB 서버가 몇 대인지가 기준은 아니라서, 같은 서버 안에서 �
 배포 단위를 나누면 새로 풀어야 할 문제들이 따라온다. 대부분은 이미 많은 팀이 겪은 문제라 정리된 해결 아이디어가 있고, 이것이 아키텍처 패턴이다.
 패턴은 이름이 아니라 푸는 문제로 찾는다. 강의에서는 대표 패턴 24개를 여섯 영역으로 나눈다.
 
+이 시리즈에서 다루는 패턴만 옮기면 이렇다.
+
 | 문제 영역 | 다루는 문제 | 패턴 |
 | --- | --- | --- |
-| 데이터·상태 | 나뉜 데이터의 저장과 정합성 | CQRS, Saga, Transactional Outbox, Idempotent Consumer, Event Sourcing, Database per Service |
-| 복원력 | 장애의 확산 | Circuit Breaker, Bulkhead, Retry, Timeout, Rate Limiting |
-| 연동·통신 | 서비스와 외부의 연결 | API Gateway, BFF, API Composition, Publish-Subscribe |
-| 구조 | 코드와 의존성의 얽힘 | Ports and Adapters, Dependency Injection, Plugin, MVC 계열 |
-| 전환·레거시 | 기존 시스템의 교체 | Strangler Fig, Anti-Corruption Layer |
-| 성능·확장성 | 처리량과 속도 | Cache-Aside, Sharding, Queue-Based Load Leveling |
+| 데이터·상태 | 여러 서비스에 걸친 작업의 취소, 이벤트 유실과 중복 | [Saga, Transactional Outbox, Idempotent Consumer](/sa-saga/) |
+| 데이터·상태 | 요구가 다른 읽기와 쓰기 | [CQRS](/sa-cqrs/) |
+| 연동·통신, 복원력 | 흩어진 진입점, 번지는 장애 | [API Gateway, Circuit Breaker](/sa-api-gateway-circuit-breaker/) |
+| 성능·확장성 | 순간적으로 몰리는 요청 | [Queue-Based Load Leveling](/sa-queue-load-leveling/) |
+| 전환·레거시 | 기존 시스템의 교체 | [Strangler Fig, Anti-Corruption Layer](/sa-strangler-fig/) |
+| 구조 | 기술과 얽힌 업무 로직 | [Ports and Adapters](/sa-hexagonal/) |
 
 표준 분류는 아니고 한 패턴이 여러 영역에 걸치기도 한다. Transactional Outbox는 데이터 정합성 문제이면서 메시징 문제다.
 
@@ -109,7 +128,7 @@ DB 서버가 몇 대인지가 기준은 아니라서, 같은 서버 안에서 �
 
 ## 마무리
 
-결제 호출의 결과에 '모름'이 더해지는 건 배포 단위를 나누는 순간부터 계속 따라다니는 비용이다. 독립 배포와 독립 확장이 그 비용보다 값질 때 나누는 쪽이 맞고, 나누더라도 DB를 함께 쓰는 서비스 기반에서 멈출 수 있다.
+결제 호출의 결과에 '모름'이 더해지는 건 배포 단위를 나누는 순간부터 계속 따라다니는 비용이다. 멱등 키로 다시 물어볼 수는 있어도 그 키를 만들고 저장하는 일이 호출마다 붙는다. 독립 배포와 독립 확장이 그 비용보다 값질 때 나누는 쪽이 맞고, 나누더라도 DB를 함께 쓰는 서비스 기반에서 멈출 수 있다.
 
 나누기로 했다면 얽힌 경계부터 정리한다. 얽힘은 서비스로 쪼갠다고 사라지지 않고, 공유 테이블은 서비스를 나눈 뒤에도 여러 서비스를 함께 흔든다. 그다음 생기는 문제는 어느 영역에 속하는지부터 가린 뒤 패턴을 고르면 된다.
 
@@ -120,3 +139,4 @@ DB 서버가 몇 대인지가 기준은 아니라서, 같은 서버 안에서 �
 - [우아한형제들 기술블로그: 메인 데이터베이스 IDC 탈출 성공기](https://techblog.woowahan.com/2656/)
 - [Martin Fowler: Microservice Prerequisites](https://martinfowler.com/bliki/MicroservicePrerequisites.html)
 - [Martin Fowler: Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)
+- [Stripe API Reference: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)

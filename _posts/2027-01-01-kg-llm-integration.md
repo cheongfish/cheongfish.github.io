@@ -40,11 +40,33 @@ LLM과 지식그래프의 결합 연구를 정리한 서베이 논문 "Unifying 
 a와 b는 화살표가 한 방향이고 c는 양방향이다. 입력이 일반 텍스트인지 KG 과업인지도 a와 b가 다르다. 출처: [DSBA 세미나 31강](https://www.youtube.com/watch?v=6ancD8gHALc&t=408s)
 {: .image-source}
 
+### KG-enhanced LLMs
+
 KG-enhanced LLMs는 지식그래프로 LLM을 개선한다. 펌프 위치를 LLM에 학습시키거나, 질문이 들어왔을 때 관련 트리플을 찾아 함께 넣어 주는 방식이다. 모델이 어떤 사실을 알고 있는지 지식그래프로 검사하는 연구도 여기에 들어간다.
+
+### LLM-augmented KGs
 
 LLM-augmented KGs는 방향이 반대라서 LLM이 지식그래프의 일을 돕는다. 작업 기록에서 펌프와 장소를 찾아 트리플로 만들거나 그래프에 빠진 사실을 예측하는 일이 대표적이다. 다만 LLM이 뽑은 트리플은 원문에 근거가 있는지, `Pump17`이 기존 개체와 같은 것인지, 스키마에서 허용한 관계인지 확인한 뒤에 넣어야 한다. 형식 검사를 통과했더라도 실제 위치와 다를 수 있으니 현장 정보와도 맞춰 봐야 한다.
 
+작업 기록 한 줄을 처리한다면 이런 식이다.
+
+```text
+[허용한 관계] installedIn(Pump, Station), inspectedBy(Pump, Person)
+[작업 기록]   17번 펌프를 StationB로 옮김. 점검은 김 기사.
+
+[LLM 출력]
+(17번 펌프, installedIn, StationB)   근거: "17번 펌프를 StationB로 옮김"
+(17번 펌프, inspectedBy, 김 기사)     근거: "점검은 김 기사"
+(17번 펌프, movedFrom, StationA)     근거: 없음
+```
+
+세 번째는 허용한 관계도 아니고 원문에 근거도 없으니 버린다. 첫 번째는 '17번 펌프'를 `Pump17`에 연결한 뒤 `(Pump17, installedIn, StationA)`를 대신하게 한다.
+이때 옛 트리플을 지우지 않고 새것만 더하면 펌프가 두 곳에 설치된 그래프가 된다.
+
+### Synergized LLMs + KGs
+
 Synergized LLMs + KGs에서는 둘이 정보를 주고받는다. 텍스트와 그래프의 표현을 함께 학습하는 방법도 있고, LLM이 Agent가 되어 지식그래프를 여러 번 조회하는 방법도 있다. Agent는 `Pump17`에서 시작해 어떤 관계를 따라갈지 고르고, 돌아온 결과를 본 뒤 더 찾을지 답할지 정한다. 그래프 전체를 한 번에 넣을 필요가 없는 대신, 시작 개체를 잘못 잡으면 엉뚱한 길로 가기 때문에 언제 탐색을 멈출지도 정해 두어야 한다.
+예를 들어 답에 필요한 관계를 찾았거나, 정한 횟수만큼 조회했거나, 새로 나온 트리플이 없으면 멈춘다. 횟수는 예상 질문에 답하려면 관계를 몇 번 따라가야 하는지 세어 보고 정한다. "17번 펌프가 있는 곳의 담당자는?"은 `installedIn`과 담당자 관계를 거치니 두 번이면 되고, 한두 번 여유를 둔다. 끝까지 찾지 못했다면 짐작하지 않고 모른다고 답하게 한다.
 
 ## GraphRAG로 보는 분류의 겹침
 
@@ -56,6 +78,7 @@ Synergized LLMs + KGs에서는 둘이 정보를 주고받는다. 텍스트와 �
 {: .image-source}
 
 GraphRAG는 먼저 LLM으로 문서에서 개체와 관계를 뽑아 지식그래프를 만들고, 서로 가까운 개체를 커뮤니티로 묶어 요약해 둔다. LLM이 그래프를 만드는 일이니 세미나에서는 이 구간을 LLM-augmented KGs로 본다. 질문을 받으면 커뮤니티 요약마다 부분 답을 만든 뒤 하나로 합치는데, 이때는 그래프에서 나온 정보가 LLM의 답을 돕기 때문에 KG-enhanced LLMs와 연결된다.
+다만 모든 요약을 훑는 이 방식(Global Search)은 "자주 반복되는 고장은?"처럼 문서 전체를 봐야 하는 질문에 맞고 비용도 많이 든다. 17번 펌프 하나를 묻는 질문이라면 그 개체 주변의 관계와 원문을 가져오는 [Local Search](https://microsoft.github.io/graphrag/query/overview/)가 맞다.
 
 이렇게 구간을 나눠 두면 문제가 생긴 곳을 찾기도 쉬워진다. 작업 기록 전체에서 자주 반복되는 고장 유형을 물었는데 답이 이상하다면, 트리플을 잘못 뽑았을 수도 있고 요약을 합치는 과정에서 내용이 빠졌을 수도 있다. **같은 시스템이라도 어느 분류에 해당하는지는 그 구간에서 누가 누구를 돕는지에 따라 달라진다.**
 
@@ -68,13 +91,31 @@ GraphRAG는 먼저 LLM으로 문서에서 개체와 관계를 뽑아 지식그�
 두 번째 줄의 지식 갱신을 보면 왼쪽은 모델을, 오른쪽은 KG와 검색 인덱스를 고친다. 출처: [DSBA 세미나 31강](https://www.youtube.com/watch?v=6ancD8gHALc&t=1028s)
 {: .image-source}
 
-답변할 때 지식을 넣으면 트리플과 검색 인덱스를 StationB로 고치는 것으로 갱신이 끝난다. 대신 질문마다 검색하고 추가 입력을 처리하는 비용이 들고, 다른 펌프를 찾아오거나 필요한 트리플을 놓치면 답도 틀릴 수 있다. 반면 학습할 때 넣으면 모델이 지식을 활용하는 법까지 훈련받기 때문에, 논문은 지식이 많이 필요한 과업의 성능에는 이쪽이 유리하다고 본다.
+### 프롬프트에 넣는 트리플
+
+답변할 때 지식을 넣으면 트리플과 검색 인덱스를 StationB로 고치는 것으로 갱신이 끝난다. 질문이 들어오면 '17번 펌프'를 `Pump17`로 찾고, 그 개체의 트리플을 조회해 프롬프트에 함께 넣는다.
+
+```text
+아래 사실만 근거로 답하라. 사실에 없으면 모른다고 답하라.
+
+[사실]
+(Pump17, installedIn, StationB)  출처: 작업 기록 2026-12-20
+
+[질문] 17번 펌프 지금 어디 있어?
+[답변] StationB에 있습니다. (작업 기록 2026-12-20)
+```
+
+모델이 StationA로 학습했더라도 눈앞의 사실을 보고 답하게 하는 것이다. 지시를 적었다고 늘 따르는 건 아니라서, 답에 나온 위치가 넣어 준 트리플에 있는지 코드로 한 번 더 확인하면 안전하다.
+
+대신 질문마다 검색하고 추가 입력을 처리하는 비용이 들고, 다른 펌프를 찾아오거나 필요한 트리플을 놓치면 답도 틀릴 수 있다. 반면 학습할 때 넣으면 모델이 지식을 활용하는 법까지 훈련받기 때문에, 논문은 지식이 많이 필요한 과업의 성능에는 이쪽이 유리하다고 본다.
+
+### 지식 변경 빈도에 따른 선택
 
 **논문이 제시하는 기준은 지식이 바뀌는 빈도다.** 상식이나 추론 지식처럼 시간이 지나도 잘 변하지 않는 특정 분야의 지식은 학습 시점에, 자주 갱신되는 지식은 답변 시점에 넣는 쪽을 권한다. 설비 위치는 펌프를 옮길 때마다 달라지니 답변할 때 찾아오는 편이 맞다.
 
 모델을 추가로 학습할 수 있는지도 봐야 한다. 이 논문은 2023년에 처음 공개되어 BERT와 T5까지 LLM으로 다루는데, 모델 내부를 고쳐야 하는 방법은 입출력 API만 열려 있는 모델에 적용하기 어렵다. 세미나에서도 요즘은 학습 비용이 커서 답변할 때 지식을 주는 방식으로 거의 굳어졌다고 설명한다.
 
-둘 중 하나만 골라야 하는 것은 아니다. 논문에 소개된 RoG(Reasoning on Graphs)는 질문에 답할 때 따라갈 관계 경로를 만들도록 모델을 학습시키고, 그 경로에 맞는 실제 사실은 지식그래프에서 찾는다. 펌프로 바꿔 보면 `installedIn`을 따라가야 한다는 것은 모델이 배우고, 그 끝이 StationA인지 StationB인지는 답변할 때 조회하는 셈이다.
+둘 중 하나만 골라야 하는 것은 아니다. 서베이보다 나중에 나온 [RoG(Reasoning on Graphs)](https://arxiv.org/abs/2310.01061)는 질문에 답할 때 따라갈 관계 경로를 만들도록 모델을 학습시키고, 그 경로에 맞는 실제 사실은 지식그래프에서 찾는다. 펌프로 바꿔 보면 `installedIn`을 따라가야 한다는 것은 모델이 배우고, 그 끝이 StationA인지 StationB인지는 답변할 때 조회하는 셈이다.
 
 ## 마무리
 
@@ -87,3 +128,5 @@ GraphRAG는 먼저 LLM으로 문서에서 개체와 관계를 뽑아 지식그�
 - [[DSBA Study] Ontology & Knowledge Graph 8주차 S31. LLM으로 KG 구축 ④ — LLM + KG 통합 로드맵 (Pan et al.)](https://www.youtube.com/watch?v=6ancD8gHALc)
 - [Unifying Large Language Models and Knowledge Graphs: A Roadmap (Pan et al.)](https://arxiv.org/abs/2306.08302)
 - [From Local to Global: A Graph RAG Approach to Query-Focused Summarization (Edge et al.)](https://arxiv.org/abs/2404.16130)
+- [Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (Luo et al.)](https://arxiv.org/abs/2310.01061)
+- [GraphRAG Docs: Query Engine](https://microsoft.github.io/graphrag/query/overview/)

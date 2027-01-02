@@ -96,9 +96,31 @@ public class JpaOrderAdapter implements OrderRepository {
 }
 ```
 
-업무 로직은 JPA를 모르고, JPA 어댑터가 업무 로직의 포트를 안다. 테스트할 때는 주문을 리스트에 담아 두는 메모리 어댑터를 끼우면 DB와 Spring 없이 규칙만 검증할 수 있다.
+업무 로직은 JPA를 모르고, JPA 어댑터가 업무 로직의 포트를 안다.
+이 방향을 빌드 구조로 강제하기도 한다. 우아한형제들 기술블로그의 사례(2023년 7월)는 안과 밖을 패키지가 아니라 모듈로 나눴다. 의존성을 선언하지 않은 모듈의 코드는 가져다 쓸 수 없으므로 업무 로직이 바깥 기술을 참조할 길이 막힌다.
 
-이 규칙을 빌드 구조로 강제하기도 한다. 우아한형제들 기술블로그의 사례(2023년 7월)는 안과 밖을 패키지가 아니라 모듈로 나눴다. 의존성을 선언하지 않은 모듈의 코드는 가져다 쓸 수 없으므로 업무 로직이 바깥 기술을 참조할 길이 막힌다.
+### 메모리 어댑터를 이용한 규칙 테스트
+
+업무 로직이 포트만 알기 때문에, 테스트할 때는 주문을 리스트에 담아 두는 메모리 어댑터를 끼운다.
+
+```java
+class MemoryOrderRepository implements OrderRepository {
+    final List<Order> saved = new ArrayList<>();
+    public void save(Order order) { saved.add(order); }
+}
+
+@Test
+void 최소_주문_금액에_못_미치면_저장하지_않는다() {
+    var repo = new MemoryOrderRepository();
+    var service = new PlaceOrderService(repo);
+
+    assertThrows(IllegalArgumentException.class, () -> service.place(new Order(9_000)));
+    assertTrue(repo.saved.isEmpty());
+}
+```
+
+처음의 `placeOrder()`에서는 DB와 결제 클라이언트, Kafka를 준비해야 했던 규칙을 객체 두 개로 검증한다.
+다만 이 테스트는 JPA 매핑이나 SQL이 맞는지는 알려 주지 않는다. 어댑터는 실제 DB를 붙인 테스트로 따로 확인해야 한다.
 
 ## 경계를 유지하는 비용
 

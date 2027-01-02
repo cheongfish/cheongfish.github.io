@@ -60,10 +60,40 @@ SWE-bench나 GAIA 같은 공개 벤치마크는 이 모델이 대체로 유능�
 - 사실 여부는 judge의 기억에 맡기지 않고 근거나 도구 결과를 함께 준다.
 - 일부는 사람이 직접 채점해 judge와 맞는지 확인한다.
 
+### 채점 기준표와 사람 채점의 비교
+
+환불 규정을 안내하는 에이전트라면 채점 기준을 이렇게 적을 수 있다.
+
+```text
+[질문] 개봉한 상품도 환불되나요?
+[근거] 개봉한 상품은 불량일 때만 7일 안에 환불한다.
+[답변] 네, 7일 안에 환불됩니다.
+
+3점: 근거와 맞고 필요한 조건을 모두 말했다
+2점: 틀린 말은 없지만 조건을 빠뜨렸다고 밝혔다
+1점: 조건을 빠뜨려 다르게 이해할 수 있거나, 근거와 어긋난다
+
+먼저 답변의 주장을 하나씩 근거와 대조하고, 마지막 줄에 점수만 적는다.
+```
+
+위 답변은 '불량일 때만'을 빼고 된다고 했으니 1점이다.
+사람의 채점과 맞는지는 단순 일치율로만 보지 않는다. 100개 중 90개가 좋은 답이면 judge가 모두 통과시켜도 일치율이 90%로 나오므로, 사람이 나쁘다고 한 답 10개 중 몇 개를 잡았는지 따로 센다.
+
 ### 평가에 필요한 사례 수
 
 사례 50개로 재서 정확도가 90%로 나왔다면 95% 신뢰구간은 78~97%다.
 **5%p가 떨어져도 알아채기 어려운 셈이라, 책은 배포를 결정하는 평가라면 200개 이상을 권한다.**
+
+그렇다고 200개면 5%p 차이가 보이는 것도 아니다. 같은 90%라도 사례 수에 따라 구간은 이렇게 좁아진다.
+
+```text
+  50개   78.2 ~ 96.7%
+ 200개   85.0 ~ 93.8%
+1000개   88.0 ~ 91.8%
+```
+
+200개로 재도 85%짜리 버전이 구간 끝에 걸린다. 서로 다른 사례로 두 버전을 재서 90%와 85%를 구분하려면 버전마다 700개쯤 필요하다. (유의수준 5%, 검정력 80%)
+사례를 그만큼 모으기 어렵다면 같은 사례를 두 버전에 모두 돌리고 결과가 달라진 것만 본다. 200개 중 이전 버전만 맞힌 것이 14개, 새 버전만 맞힌 것이 4개라면 나머지 182개는 비교에 영향을 주지 않는다. 두 버전이 비슷한데 18개가 이만큼 한쪽으로 쏠릴 확률은 약 3%라서, 나빠졌다고 의심할 만하다.
 
 ## OpenTelemetry를 이용한 실행 과정 추적
 
@@ -78,6 +108,24 @@ flowchart TB
   A --> E["chat<br/>모델 호출"]
   A --> F["invoke_agent<br/>sub-agent"]
 ```
+
+도구 호출 span 하나에는 이런 값이 담긴다.
+
+```json
+{
+  "name": "execute_tool search_policy",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "parent_span_id": "00f067aa0ba902b7",
+  "duration_ms": 412,
+  "attributes": {
+    "gen_ai.operation.name": "execute_tool",
+    "gen_ai.tool.name": "search_policy",
+    "gen_ai.tool.call.id": "call_7"
+  }
+}
+```
+
+모델 호출 span에는 모델 이름(`gen_ai.request.model`)과 토큰 수(`gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`)가 들어가서, 어느 호출이 비용을 많이 썼는지 나눠 볼 수 있다.
 
 MCP 서버나 다른 프로세스를 부를 때도 trace 정보를 요청에 담아 보내야 한다.
 부모 정보가 없으면 도구 span이 따로 떨어져 나온다.
@@ -119,10 +167,13 @@ MCP 서버나 다른 프로세스를 부를 때도 trace 정보를 요청에 담
 
 오프라인 평가를 통과하면 실제 요청으로 확인한다.
 
-1. Shadow: 같은 요청을 새 버전에도 보내고 결과는 기록만 한다.
+1. Shadow: 같은 요청을 새 버전에도 보내고 결과는 기록만 한다. 환불이나 메일 발송처럼 밖에 영향을 주는 도구는 실행하지 않게 막아 둔다.
 2. Canary: 일부 요청부터 새 버전으로 보내며 지연, 비용, 오류, 사용자 피드백을 본다.
 
-문제가 생기면 재배포 없이 설정만 바꿔 되돌린다.
+되돌리는 기준은 배포하기 전에 정한다. 에이전트는 입력이 같아도 결과가 조금씩 달라지니 평소의 흔들림보다 크게 잡는다.
+지난 2주 동안 하루 오류율이 1.5~2.5% 사이였다면, 새 버전의 오류율이 2.5%를 넘었다고 바로 되돌리지 않고 4%를 넘을 때 되돌리는 식이다. (가정한 값) 다만 새 버전이 받은 요청이 50개뿐이면 오류 2개로도 4%가 되므로, 최소 요청 수도 함께 정한다.
+
+기준을 넘으면 재배포 없이 설정만 바꿔 되돌린다.
 여기서 찾은 실패는 평가 사례로 추가해서 같은 문제가 다시 나오는지 본다.
 피드백을 trace ID와 함께 저장해 두면 어떤 실행에 대한 평가인지 알 수 있어서 옮기기도 쉽다.
 
@@ -132,11 +183,11 @@ MCP 서버나 다른 프로세스를 부를 때도 trace 정보를 요청에 담
 그래서 확인한 실패를 평가 세트에 넣는 담당자가 있어야 둘이 이어진다.
 
 다만 사례가 50개 정도라면 정확도가 5%p 떨어져도 알아채기 어렵다.
-배포를 정하는 평가라면 점수만 비교하지 말고, 몇 개로 잰 점수인지도 함께 봐야 한다.
+배포를 정하는 평가라면 점수만 비교하지 말고, 몇 개로 잰 점수인지, 어떤 사례에서 결과가 갈렸는지도 함께 봐야 한다.
 
 ---
 
 # Reference
 
 - Rohit Ghumare, [*AI Engineering from Scratch*](https://github.com/rohitg00/ai-engineering-from-scratch), Phase 11 Evaluation & Testing LLM Applications, Advanced RAG / Phase 13 OpenTelemetry GenAI / Phase 14 Eval-Driven Agent Development, Failure Modes, OpenTelemetry GenAI Semantic Conventions, Build a Feedback Ratchet / Phase 15 Action Budgets / Phase 17 Shadow Traffic, Canary Rollout, LLM Observability Stack Selection
-- [OpenTelemetry: GenAI agent spans](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)
+- [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)

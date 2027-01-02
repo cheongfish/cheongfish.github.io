@@ -93,7 +93,24 @@ header:
 
 ### 결제 승인 계약 작성 예시
 
-주문이 주문번호, 금액(KRW), 요청 ID를 보내면 결제는 결과와 결제번호(승인일 때), 거절 사유(거절일 때)를 돌려준다. 응답 시간 목표도 함께 적는다. 결제 결과에 따라 주문의 후속 처리가 달라진다.
+주문이 주문번호, 금액(KRW), 요청 ID를 보내면 결제는 결과와 결제번호(승인일 때), 거절 사유(거절일 때)를 돌려준다. REST API로 만든다면 주고받는 메시지는 이런 모양이다.
+
+```http
+POST /payments HTTP/1.1
+Content-Type: application/json
+
+{"requestId": "7c9e6679", "orderId": "ORD-501", "amount": 30000}
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"result": "APPROVED", "paymentId": "PAY-1024"}
+```
+
+거절이면 `{"result": "DECLINED", "reason": "INSUFFICIENT_BALANCE"}`가, 결과를 확정할 수 없으면 `{"result": "UNKNOWN"}`이 온다.
+응답 시간 목표도 "요청의 99%에 2초 안에 응답한다"처럼 적는다. (가정한 값) 그러면 주문은 타임아웃을 2초보다 짧게 잡으면 안 된다는 것을 안다.
+
+결제 결과에 따라 주문의 후속 처리가 달라진다.
 
 - 승인: 결제 승인이 확인됐으니 주문을 확정한다.
 - 거절: 결제되지 않았으니 사유를 고객에게 안내한다.
@@ -102,6 +119,28 @@ header:
 
 '확인 필요'와 '응답 없음'을 실패로 단정하면 안 된다. PG사에서는 승인됐을 수도 있어서, 실패로 보고 다시 결제하면 이중 결제가 되기 때문이다.
 그래서 같은 요청 ID로 다시 보내도 새 결제를 만들지 않는다는 조건을 계약에 적는다. 같은 요청 ID인데 금액이나 주문번호가 다르면 잘못된 재사용으로 처리하는 규칙도 따로 둔다.
+
+### 요청 ID를 이용한 중복 결제 방지
+
+같은 요청 ID로 새 결제를 만들지 않으려면, 결제는 PG사를 부르기 전에 요청 ID부터 저장한다.
+
+```sql
+CREATE TABLE payment_request (
+  request_id  text PRIMARY KEY,
+  order_id    text   NOT NULL,
+  amount      bigint NOT NULL CHECK (amount > 0),
+  result      text   NOT NULL DEFAULT 'UNKNOWN',
+  payment_id  text
+);
+
+INSERT INTO payment_request (request_id, order_id, amount)
+VALUES ('7c9e6679', 'ORD-501', 30000)
+ON CONFLICT (request_id) DO NOTHING;
+```
+
+한 행이 들어갔다면 처음 온 요청이니 PG사를 부르고 결과를 적는다. 들어가지 않았다면 PG사를 부르지 않고 저장된 행을 읽는다. 금액과 주문번호가 같으면 그 결과를 돌려주고, 다르면 오류로 답한다.
+똑같은 요청 두 개가 동시에 와도 기본 키 때문에 한쪽만 들어가므로 PG사는 한 번만 불린다. 나머지 한쪽은 아직 결과가 없어 '확인 필요'를 받는다.
+저장한 직후 결제 서비스가 죽으면 '확인 필요'가 그대로 남는다. 이런 행은 PG사에 거래를 조회해서 나중에 확정해야 한다.
 
 ## 계약 변경 방법
 
@@ -121,9 +160,16 @@ header:
 
 호환성을 꼭 깨야 한다면 병행 변경(Parallel Change, Expand and Contract)으로 나눠서 적용한다. 해외 결제를 지원하려고 원화 숫자 하나였던 금액을 금액 + 통화 묶음으로 바꾸는 경우다.
 
-1. 확장(Expand): 새 형식을 추가하고 옛 형식도 그대로 받는다. 옛 형식으로 들어온 요청은 원화로 처리한다.
+```text
+옛 형식  {"orderId": "ORD-501", "amount": 30000}
+새 형식  {"orderId": "ORD-501", "money": {"value": 30000, "currency": "KRW"}}
+```
+
+1. 확장(Expand): `money`를 추가하고 `amount`도 그대로 받는다. `amount`로 들어온 요청은 원화로 처리한다.
 2. 이전(Migrate): 사용하는 쪽을 새 형식으로 하나씩 옮긴다.
-3. 축소(Contract): 모두 옮겼다면 옛 형식을 제거한다.
+3. 축소(Contract): 모두 옮겼다면 `amount`를 제거한다.
+
+모두 옮겼는지는 짐작하지 않고 센다. 확장 단계부터 `amount`로 들어온 요청 수를 호출한 쪽별로 기록하고, 0건이 이어지는지 본다. 월말 정산처럼 한 달에 한 번만 부르는 쪽이 있다면 적어도 한 달은 지켜봐야 한다.
 
 축소를 빼먹으면 두 형식을 계속 유지해야 해서 시작하기 전보다 더 복잡해진다. 외부 사용자가 많아 모두 옮기기 어렵다면 새 버전의 API를 따로 여는 방법도 있다.
 
@@ -140,3 +186,10 @@ header:
 PG사를 바꾸는 일이 주문, 환불, 정산까지 번진 건 컴포넌트를 나눠 두고도 PG사의 형식을 경계 밖으로 그대로 넘겼기 때문이다. 결제가 업무 언어로 된 계약을 가지고 어댑터가 그 계약에 맞추면, 같은 변경이 어댑터 교체로 끝난다.
 
 그래도 계약이 영영 그대로일 수는 없어서, 새 PG사의 처리 방식이 맞지 않으면 계약을 고쳐야 할 수도 있다. 호환성을 깨야 한다면 옛 형식을 받아 주는 기간을 두고 하나씩 옮긴 뒤, 마지막에 옛 형식을 제거하는 것까지 빼먹지 않는다.
+
+---
+
+# Reference
+
+- [Martin Fowler: Parallel Change](https://martinfowler.com/bliki/ParallelChange.html)
+- [Hyrum's Law](https://www.hyrumslaw.com/)
